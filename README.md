@@ -23,3 +23,18 @@ npm run render -- BlackoutPart2 out/blackout-part2.mp4
 ```
 
 Narration lines and voices: `part2/lines.tsv` (regenerate one with `npx hyperframes tts`). Scenes: `src/blackout/`.
+
+## Next Door (two looks)
+
+```bash
+cd nextdoor && python3 build_audio.py   # voice.mp3 -> soundtrack + word timings
+```
+```bash
+npm run render -- NextDoorFlat out/next-door-flat.mp4   # clean outlined cartoon
+```
+```bash
+npm run render -- NextDoorFilm out/next-door-film.mp4   # same drawings, film lighting + grade
+```
+
+Scenes: `src/nextdoor/scenes.tsx`; characters: `chars.tsx`; phone UI: `phone.tsx`; look switch + lights: `kit.tsx`.
+Quick check frames: `node scripts/stills.mjs out/stills NextDoorFlat,NextDoorFilm 5,20,40`.
