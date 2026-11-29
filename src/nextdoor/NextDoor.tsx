@@ -138,8 +138,9 @@ export const NextDoor: React.FC<{ look: Look }> = ({ look }) => {
             <Grain frame={frame} o={0.28} />
           </>
         )}
+        {endCard && <AbsoluteFill style={{ background: "rgba(5,4,10,.62)", opacity: ease(ramp(t, 57.9, 58.2)) }} />}
         {endCard ? (
-          <div style={{ position: "absolute", top: 260, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, transform: `scale(${0.8 + 0.2 * ease(ramp(t, 57.9, 58.2))})` }}>
+          <div style={{ position: "absolute", top: 700, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, transform: `scale(${0.8 + 0.2 * ease(ramp(t, 57.9, 58.2))})` }}>
             <div style={{ fontFamily: CAP, fontWeight: 800, fontSize: 70, color: "#fff", WebkitTextStroke: `14px ${INK}`, paintOrder: "stroke" }}>FOLLOW FOR</div>
             <div
               style={{
