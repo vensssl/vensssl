@@ -210,7 +210,14 @@ export const Cop: React.FC<{ face?: Face; write?: number }> = ({ face = {}, writ
   const sk = "#c68a62";
   return (
     <g>
+      {/* legs + boots */}
+      <Limb pts={[[-52, 450], [-56, 580], [-58, 690]]} w={66} color="#1d2a48" />
+      <Limb pts={[[52, 450], [56, 580], [58, 690]]} w={66} color="#1d2a48" />
+      <Sh d={rr(-118, 676, 98, 46, 20)} fill="#111318" />
+      <Sh d={rr(20, 676, 98, 46, 20)} fill="#111318" />
       <Sh d="M -110 128 C -140 140 -146 200 -140 270 L -128 470 L 128 470 L 140 270 C 146 200 140 140 110 128 Q 0 154 -110 128 Z" fill="#26365a" />
+      <Sh d={rr(-132, 430, 264, 40, 8)} fill="#141414" />
+      <Sh d={rr(-22, 432, 44, 36, 6)} fill="#c9a66a" />
       <Sh d="M -36 128 L 0 176 L 36 128 Z" fill="#dfe4ec" />
       <path d="M 0 176 L -10 240 L 0 300 L 10 240 Z" fill="#141c30" stroke={INK} strokeWidth={4} />
       <Sh d="M 52 200 L 86 196 L 92 232 L 70 250 L 48 232 Z" fill="#e2b64a" />

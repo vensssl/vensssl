@@ -529,19 +529,27 @@ export const S15Coffee: React.FC<SP> = ({ t, s }) => (
 
 const talk = (t: number) => (Math.floor(t * 9) % 3 === 0 ? "o" : Math.floor(t * 9) % 3 === 1 ? "flat" : "tight");
 export const S16Cop: React.FC<SP> = ({ t, s }) => (
-  <Stage cam={{ x: lerp(520, 560, s / 1.5), y: 960, s: 1.02 }} bg="#d9c8a2" dir="tr">
+  <Stage cam={{ x: lerp(520, 560, s / 1.5), y: 1240, s: 1.12 }} bg="#d9c8a2" dir="tr">
     <Far strong>
       <Corridor t={t} day open={0.9} inside={<Inside />} />
     </Far>
-    <Contact x={330} y={1720} rx={300} />
-    <g transform="translate(330 920) scale(1.25)">
+    <Contact x={330} y={1810} rx={190} o={0.6} />
+    <Contact x={800} y={1790} rx={170} o={0.6} />
+    {/* flat: simple floor shadows so they stand on the carpet */}
+    {useLook() === "flat" && (
+      <g fill="#000" opacity={0.18}>
+        <ellipse cx={330} cy={1812} rx={170} ry={22} />
+        <ellipse cx={800} cy={1792} rx={150} ry={20} />
+      </g>
+    )}
+    <g transform="translate(330 1090)">
       <Cop face={{ mouth: t < 44.67 ? talk(t) : "tight", gaze: [0.6, 0] }} write={s / 1.5} />
     </g>
-    <g transform="translate(900 1060) scale(1.3)">
-      <HeroBody arm="down" legs={false} />
+    <g transform="translate(800 1118)">
+      <HeroBody arm="down" />
       <HeroHead gaze={[-0.8, 0]} brow={0.9} mouth="frown" lid={0.15} />
     </g>
-    <Lights id="cop" dark={0.26} tint="#2a1a10" lights={[{ x: 540, y: 500, r: 1000, c: "#fff2d0", i: 0.9, g: 0.3 }]} />
+    <Lights id="cop" dark={0.26} tint="#2a1a10" lights={[{ x: 540, y: 700, r: 1100, c: "#fff2d0", i: 0.9, g: 0.3 }]} />
   </Stage>
 );
 
