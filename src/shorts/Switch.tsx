@@ -37,7 +37,7 @@ const Battery: React.FC<{ t: number; x: number; y: number; s: number; v: number;
   );
 };
 
-const Toggle: React.FC<{ x: number; y: number; s: number; on: number; op?: number }> = ({ x, y, s, on, op = 1 }) => {
+export const Toggle: React.FC<{ x: number; y: number; s: number; on: number; op?: number }> = ({ x, y, s, on, op = 1 }) => {
   const col = on > 0.5 ? CYAN : C.dim;
   return (
     <g transform={`translate(${x},${y}) scale(${s})`} opacity={op}>
@@ -50,7 +50,7 @@ const Toggle: React.FC<{ x: number; y: number; s: number; on: number; op?: numbe
   );
 };
 
-const Rain: React.FC<{ t: number; amt: number }> = ({ t, amt }) => {
+export const Rain: React.FC<{ t: number; amt: number }> = ({ t, amt }) => {
   if (amt <= 0) return null;
   const drops = [];
   for (let i = 0; i < 90; i++) {
