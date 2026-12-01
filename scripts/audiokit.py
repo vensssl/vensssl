@@ -118,6 +118,7 @@ class Track:
         self.bed *= np.clip((self.end - tt)/1.8, 0, 1)
         vel = lp(np.abs(self.vo), 6); vel /= vel.max()+1e-9
         self.bed *= 1 - duck*np.clip(vel*3, 0, 1)
+        if os.environ.get("VOICE_ONLY") == "1": self.bed[:] = 0; self.sfx[:] = 0   # narration only
         mix = np.tanh((self.vo*1.05 + self.sfx + self.bed*0.9)*1.05)*0.89
         os.makedirs(out_dir, exist_ok=True)
         sf.write(f'{out_dir}/audio.wav', mix.astype(np.float32), SR)

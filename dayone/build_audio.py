@@ -153,6 +153,7 @@ if os.environ.get("STYLE") == "epic":
 vel = lp(np.abs(vo), 6); vel /= vel.max()+1e-9
 bed *= 1 - (0.4 if os.environ.get("STYLE") == "epic" else 0.35)*np.clip(vel*3, 0, 1)
 
+if os.environ.get("VOICE_ONLY") == "1": bed[:] = 0; sfx[:] = 0   # narration only
 mix = vo*1.05 + sfx + bed*0.9
 mix = np.tanh(mix*1.05)*0.89
 os.makedirs('../public/dayone', exist_ok=True)
