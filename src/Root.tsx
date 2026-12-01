@@ -3,6 +3,7 @@ import { ALL_FORMATS, Input, UrlSource } from "mediabunny";
 import { TikTok, TikTokProps } from "./TikTok";
 import { BlackoutPart2, BLACKOUT_P2_FRAMES } from "./blackout/BlackoutPart2";
 import { NextDoor, NEXT_DOOR_FRAMES } from "./nextdoor/NextDoor";
+import { Cover } from "./nextdoor/Cover";
 
 const FPS = 30;
 
@@ -18,6 +19,7 @@ export const RemotionRoot: React.FC = () => (
   />
   <Composition id="NextDoorFlat" component={NextDoor} width={1080} height={1920} fps={FPS} durationInFrames={NEXT_DOOR_FRAMES} defaultProps={{ look: "flat" as const }} />
   <Composition id="NextDoorFilm" component={NextDoor} width={1080} height={1920} fps={FPS} durationInFrames={NEXT_DOOR_FRAMES} defaultProps={{ look: "film" as const }} />
+  <Composition id="NextDoorCover" component={Cover} width={1080} height={1920} fps={FPS} durationInFrames={1} />
   <Composition
     id="TikTok"
     component={TikTok}
