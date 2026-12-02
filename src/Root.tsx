@@ -6,11 +6,15 @@ import { DayOne, DAYONE_FRAMES } from "./dayone/DayOne";
 import { TheWall, WALL_FRAMES } from "./shorts/Wall";
 import { TheSwitch, SWITCH_FRAMES } from "./shorts/Switch";
 import { SwitchCover } from "./shorts/SwitchCover";
+import { GetUp, GETUP_FRAMES } from "./getup/GetUp";
+import { GetUpCover } from "./getup/GetUpCover";
 
 const FPS = 30;
 
 export const RemotionRoot: React.FC = () => (
   <>
+  <Composition id="GetUp" component={GetUp} width={1080} height={1920} fps={FPS} durationInFrames={GETUP_FRAMES} />
+  <Still id="GetUpCover" component={GetUpCover} width={1080} height={1920} />
   <Composition id="TheWall" component={TheWall} width={1080} height={1920} fps={FPS} durationInFrames={WALL_FRAMES} />
   <Still id="SwitchCover" component={SwitchCover} width={1080} height={1920} />
   <Composition id="TheSwitch" component={TheSwitch} width={1080} height={1920} fps={FPS} durationInFrames={SWITCH_FRAMES} />

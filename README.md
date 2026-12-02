@@ -36,3 +36,15 @@ npx remotion render DayOne out/01-day-one.mp4      # TheWall, TheSwitch
 ```
 
 Scenes: `src/dayone/` (shared drawing kit in `kit.tsx`), `src/shorts/`.
+
+## Get Up (music only)
+
+A 29 s, music-only short. Part 1 is a stick-figure parable: four runners called Talent, Luck, Motivation and You fall again and again, and only You keeps getting back up. Part 2 is a fast montage of quote cards, cut on the beat. There is no narration; all the text is on screen. The score is beat-locked at 120 BPM: an epic bed plus a phonk-style 808 and cowbell layer for the montage.
+
+```bash
+cd getup && python3 build_audio.py               # -> public/getup/audio.wav + timing.json (beat-locked events)
+npx remotion render GetUp out/04-get-up.mp4
+npx remotion still GetUpCover out/getup-cover.png
+```
+
+Scenes: `src/getup/` (`Stick.tsx` poses, `Cards.tsx` quote cards, `GetUp.tsx` timeline, `GetUpCover.tsx`).
