@@ -307,7 +307,15 @@ export const Silhouette: React.FC<{ o: number }> = ({ o }) => {
   });
   return (
     <g opacity={o} fill="#05040a">
+      {/* legs + feet, standing on the floor at y ~1060 */}
+      <path d="M -92 760 L -100 1036 Q -104 1060 -150 1062 L -150 1074 L -52 1074 L -50 1040 L -34 760 Z" />
+      <path d="M 92 760 L 100 1036 Q 104 1060 150 1062 L 150 1074 L 52 1074 L 50 1040 L 34 760 Z" />
+      {/* long dress, arms hanging at her sides */}
+      <path d="M -190 300 Q -200 560 -220 840 Q 0 880 220 840 Q 200 560 190 300 Z" />
+      <path d="M -200 260 Q -250 480 -240 720 Q -228 760 -204 730 Q -200 500 -160 300 Z" />
+      <path d="M 200 260 Q 250 480 240 720 Q 228 760 204 730 Q 200 500 160 300 Z" />
       <path d="M -260 600 Q -250 230 -110 190 Q 0 170 110 190 Q 250 230 260 600 Z" />
+      <path d="M -170 120 H 170 V 330 H -170 Z" />
       <path d={ell(0, 10, 104, 122)} />
       {curls.map(([x, y], i) => (
         <path key={i} d={ell(x, y, 44)} />

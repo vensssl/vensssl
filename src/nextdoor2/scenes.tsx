@@ -477,8 +477,16 @@ export const S17Behind: React.FC<SP> = ({ t, s }) => {
           </radialGradient>
         </defs>
         <rect x={650} y={290} width={340} height={1070} fill="url(#hallglow)" />
+        {/* light spilling on the hallway floor behind her, so her legs and feet show against it */}
+        <defs>
+          <linearGradient id="hallfloor" x1={0} y1={0} x2={0} y2={1}>
+            <stop offset="0" stopColor="#3a4670" stopOpacity={0} />
+            <stop offset="1" stopColor="#6878b0" stopOpacity={0.9} />
+          </linearGradient>
+        </defs>
+        <rect x={650} y={1060} width={340} height={300} fill="url(#hallfloor)" />
         <g transform={`translate(820 ${620 + 8 * Math.sin(t)}) scale(0.7)`}>
-          <Silhouette o={0.92 * appear} />
+          <Silhouette o={appear} />
         </g>
         <Sh d={poly([[650, 290], [600, 250], [600, 1400], [650, 1360]])} fill="#5a4a3e" />
         <rect x={-500} y={1360} width={2100} height={900} fill="#2a2230" />
@@ -497,6 +505,7 @@ export const S17Behind: React.FC<SP> = ({ t, s }) => {
         lights={[
           { x: 380, y: 1500, r: 900, c: "#9fd0ff", i: 1, g: 0.45 },
           { x: 820, y: 640, r: 520, c: "#7d8cc0", i: 0.85, g: 0.15 },
+          { x: 820, y: 1300, r: 380, c: "#7d8cc0", i: 0.8, g: 0.12 },
         ]}
       />
     </Stage>
