@@ -48,3 +48,5 @@ npx remotion still GetUpCover out/getup-cover.png
 ```
 
 Scenes: `src/getup/` (`Stick.tsx` poses, `Cards.tsx` quote cards, `GetUp.tsx` timeline, `GetUpCover.tsx`).
+
+Narrated version (deep male kokoro blend am_onyx + am_fenrir, pitched down 2.5 semitones, compressed, short dark room): `cd getup && python3 narrate.py samples` writes the voice candidates; `python3 narrate.py build onyx-fenrir` places the lines on the scene beats and card cuts, ducks the score under them, normalises to about −16 LUFS, and muxes `out/04-get-up-voice.mp4`.
