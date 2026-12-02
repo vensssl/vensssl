@@ -1,0 +1,830 @@
+[
+{
+"text": "My",
+"start": 0.9,
+"end": 1.108,
+"line": "p01"
+},
+{
+"text": "name",
+"start": 1.108,
+"end": 1.523,
+"line": "p01"
+},
+{
+"text": "is",
+"start": 1.523,
+"end": 1.73,
+"line": "p01"
+},
+{
+"text": "Ethan.",
+"start": 1.73,
+"end": 2.16,
+"line": "p01"
+},
+{
+"text": "Two",
+"start": 2.65,
+"end": 2.865,
+"line": "p02"
+},
+{
+"text": "nights",
+"start": 2.865,
+"end": 3.122,
+"line": "p02"
+},
+{
+"text": "ago,",
+"start": 3.122,
+"end": 3.51,
+"line": "p02"
+},
+{
+"text": "I",
+"start": 3.8,
+"end": 3.981,
+"line": "p03"
+},
+{
+"text": "got",
+"start": 3.981,
+"end": 4.189,
+"line": "p03"
+},
+{
+"text": "a",
+"start": 4.189,
+"end": 4.37,
+"line": "p03"
+},
+{
+"text": "text",
+"start": 4.37,
+"end": 4.591,
+"line": "p03"
+},
+{
+"text": "from",
+"start": 4.591,
+"end": 4.812,
+"line": "p03"
+},
+{
+"text": "my",
+"start": 4.812,
+"end": 5.007,
+"line": "p03"
+},
+{
+"text": "own",
+"start": 5.007,
+"end": 5.214,
+"line": "p03"
+},
+{
+"text": "number.",
+"start": 5.214,
+"end": 5.63,
+"line": "p03"
+},
+{
+"text": "From",
+"start": 6.1,
+"end": 6.403,
+"line": "p04"
+},
+{
+"text": "me.",
+"start": 6.403,
+"end": 6.67,
+"line": "p04"
+},
+{
+"text": "Eleven",
+"start": 7.15,
+"end": 7.677,
+"line": "p05"
+},
+{
+"text": "hours",
+"start": 7.677,
+"end": 7.889,
+"line": "p05"
+},
+{
+"text": "in",
+"start": 7.889,
+"end": 8.065,
+"line": "p05"
+},
+{
+"text": "the",
+"start": 8.065,
+"end": 8.253,
+"line": "p05"
+},
+{
+"text": "future.",
+"start": 8.253,
+"end": 8.78,
+"line": "p05"
+},
+{
+"text": "It",
+"start": 9.25,
+"end": 9.503,
+"line": "p06"
+},
+{
+"text": "said:",
+"start": 9.503,
+"end": 9.79,
+"line": "p06"
+},
+{
+"text": "Don't",
+"start": 10.12,
+"end": 10.411,
+"line": "p07"
+},
+{
+"text": "answer",
+"start": 10.411,
+"end": 10.927,
+"line": "p07"
+},
+{
+"text": "when",
+"start": 10.927,
+"end": 11.201,
+"line": "p07"
+},
+{
+"text": "Mom",
+"start": 11.201,
+"end": 11.459,
+"line": "p07"
+},
+{
+"text": "calls.",
+"start": 11.459,
+"end": 11.75,
+"line": "p07"
+},
+{
+"text": "My",
+"start": 12.2,
+"end": 12.437,
+"line": "p08"
+},
+{
+"text": "mom",
+"start": 12.437,
+"end": 12.689,
+"line": "p08"
+},
+{
+"text": "died",
+"start": 12.689,
+"end": 12.959,
+"line": "p08"
+},
+{
+"text": "four",
+"start": 12.959,
+"end": 13.228,
+"line": "p08"
+},
+{
+"text": "years",
+"start": 13.228,
+"end": 13.513,
+"line": "p08"
+},
+{
+"text": "ago.",
+"start": 13.513,
+"end": 13.97,
+"line": "p08"
+},
+{
+"text": "At",
+"start": 14.48,
+"end": 14.764,
+"line": "p09"
+},
+{
+"text": "6:40",
+"start": 14.764,
+"end": 15.067,
+"line": "p09"
+},
+{
+"text": "p.m.,",
+"start": 15.067,
+"end": 15.351,
+"line": "p09"
+},
+{
+"text": "my",
+"start": 15.351,
+"end": 15.635,
+"line": "p09"
+},
+{
+"text": "phone",
+"start": 15.635,
+"end": 16.223,
+"line": "p09"
+},
+{
+"text": "lit",
+"start": 16.223,
+"end": 16.526,
+"line": "p09"
+},
+{
+"text": "up.",
+"start": 16.526,
+"end": 16.81,
+"line": "p09"
+},
+{
+"text": "Mom.",
+"start": 17.56,
+"end": 17.94,
+"line": "p10"
+},
+{
+"text": "Same",
+"start": 18.44,
+"end": 18.841,
+"line": "p11"
+},
+{
+"text": "contact",
+"start": 18.841,
+"end": 19.284,
+"line": "p11"
+},
+{
+"text": "photo",
+"start": 19.284,
+"end": 19.699,
+"line": "p11"
+},
+{
+"text": "I",
+"start": 19.699,
+"end": 19.886,
+"line": "p11"
+},
+{
+"text": "saved",
+"start": 19.886,
+"end": 20.301,
+"line": "p11"
+},
+{
+"text": "years",
+"start": 20.301,
+"end": 20.543,
+"line": "p11"
+},
+{
+"text": "ago.",
+"start": 20.543,
+"end": 20.93,
+"line": "p11"
+},
+{
+"text": "Her,",
+"start": 21.43,
+"end": 21.74,
+"line": "p12"
+},
+{
+"text": "smiling",
+"start": 21.98,
+"end": 22.416,
+"line": "p13"
+},
+{
+"text": "at",
+"start": 22.416,
+"end": 22.614,
+"line": "p13"
+},
+{
+"text": "the",
+"start": 22.614,
+"end": 22.825,
+"line": "p13"
+},
+{
+"text": "lake.",
+"start": 22.825,
+"end": 23.22,
+"line": "p13"
+},
+{
+"text": "I",
+"start": 23.7,
+"end": 23.9,
+"line": "p14"
+},
+{
+"text": "let",
+"start": 23.9,
+"end": 24.13,
+"line": "p14"
+},
+{
+"text": "it",
+"start": 24.13,
+"end": 24.345,
+"line": "p14"
+},
+{
+"text": "ring.",
+"start": 24.345,
+"end": 24.59,
+"line": "p14"
+},
+{
+"text": "Seven",
+"start": 25.07,
+"end": 25.56,
+"line": "p15"
+},
+{
+"text": "times.",
+"start": 25.56,
+"end": 26.05,
+"line": "p15"
+},
+{
+"text": "Then",
+"start": 26.51,
+"end": 26.746,
+"line": "p16"
+},
+{
+"text": "it",
+"start": 26.746,
+"end": 26.953,
+"line": "p16"
+},
+{
+"text": "stopped.",
+"start": 26.953,
+"end": 27.41,
+"line": "p16"
+},
+{
+"text": "One",
+"start": 27.89,
+"end": 28.263,
+"line": "p17"
+},
+{
+"text": "new",
+"start": 28.263,
+"end": 28.47,
+"line": "p17"
+},
+{
+"text": "voicemail.",
+"start": 28.47,
+"end": 29.09,
+"line": "p17"
+},
+{
+"text": "I",
+"start": 29.59,
+"end": 29.768,
+"line": "p18"
+},
+{
+"text": "shouldn't",
+"start": 29.768,
+"end": 30.052,
+"line": "p18"
+},
+{
+"text": "have",
+"start": 30.052,
+"end": 30.435,
+"line": "p18"
+},
+{
+"text": "played",
+"start": 30.435,
+"end": 30.679,
+"line": "p18"
+},
+{
+"text": "it.",
+"start": 30.679,
+"end": 30.87,
+"line": "p18"
+},
+{
+"text": "I",
+"start": 31.37,
+"end": 31.612,
+"line": "p19"
+},
+{
+"text": "did.",
+"start": 31.612,
+"end": 31.89,
+"line": "p19"
+},
+{
+"text": "Ethan,",
+"start": 32.83,
+"end": 33.27,
+"line": "p20"
+},
+{
+"text": "sweetheart...",
+"start": 33.5,
+"end": 34.19,
+"line": "p21"
+},
+{
+"text": "it's",
+"start": 34.44,
+"end": 34.651,
+"line": "p22"
+},
+{
+"text": "cold",
+"start": 34.651,
+"end": 34.862,
+"line": "p22"
+},
+{
+"text": "out",
+"start": 34.862,
+"end": 35.06,
+"line": "p22"
+},
+{
+"text": "here.",
+"start": 35.06,
+"end": 35.43,
+"line": "p22"
+},
+{
+"text": "Why",
+"start": 35.9,
+"end": 36.105,
+"line": "p23"
+},
+{
+"text": "won't",
+"start": 36.105,
+"end": 36.337,
+"line": "p23"
+},
+{
+"text": "you",
+"start": 36.337,
+"end": 36.542,
+"line": "p23"
+},
+{
+"text": "open",
+"start": 36.542,
+"end": 36.926,
+"line": "p23"
+},
+{
+"text": "the",
+"start": 36.926,
+"end": 37.132,
+"line": "p23"
+},
+{
+"text": "door?",
+"start": 37.132,
+"end": 37.35,
+"line": "p23"
+},
+{
+"text": "Then",
+"start": 37.79,
+"end": 38.146,
+"line": "p24"
+},
+{
+"text": "three",
+"start": 38.146,
+"end": 38.524,
+"line": "p24"
+},
+{
+"text": "slow",
+"start": 38.524,
+"end": 38.881,
+"line": "p24"
+},
+{
+"text": "knocks.",
+"start": 38.881,
+"end": 39.28,
+"line": "p24"
+},
+{
+"text": "I",
+"start": 41.64,
+"end": 41.819,
+"line": "p25"
+},
+{
+"text": "texted",
+"start": 41.819,
+"end": 42.231,
+"line": "p25"
+},
+{
+"text": "my",
+"start": 42.231,
+"end": 42.423,
+"line": "p25"
+},
+{
+"text": "own",
+"start": 42.423,
+"end": 42.629,
+"line": "p25"
+},
+{
+"text": "number:",
+"start": 42.629,
+"end": 43.04,
+"line": "p25"
+},
+{
+"text": "What",
+"start": 43.35,
+"end": 43.579,
+"line": "p26"
+},
+{
+"text": "do",
+"start": 43.579,
+"end": 43.781,
+"line": "p26"
+},
+{
+"text": "I",
+"start": 43.781,
+"end": 43.968,
+"line": "p26"
+},
+{
+"text": "do?",
+"start": 43.968,
+"end": 44.17,
+"line": "p26"
+},
+{
+"text": "Nothing.",
+"start": 44.65,
+"end": 45.14,
+"line": "p27"
+},
+{
+"text": "For",
+"start": 45.64,
+"end": 45.838,
+"line": "p28"
+},
+{
+"text": "the",
+"start": 45.838,
+"end": 46.036,
+"line": "p28"
+},
+{
+"text": "first",
+"start": 46.036,
+"end": 46.26,
+"line": "p28"
+},
+{
+"text": "time...",
+"start": 46.26,
+"end": 46.63,
+"line": "p28"
+},
+{
+"text": "no",
+"start": 46.9,
+"end": 47.123,
+"line": "p29"
+},
+{
+"text": "answer.",
+"start": 47.123,
+"end": 47.6,
+"line": "p29"
+},
+{
+"text": "Across",
+"start": 48.07,
+"end": 48.493,
+"line": "p30"
+},
+{
+"text": "the",
+"start": 48.493,
+"end": 48.705,
+"line": "p30"
+},
+{
+"text": "hall,",
+"start": 48.705,
+"end": 48.93,
+"line": "p30"
+},
+{
+"text": "my",
+"start": 49.18,
+"end": 49.371,
+"line": "p31"
+},
+{
+"text": "neighbor's",
+"start": 49.371,
+"end": 49.831,
+"line": "p31"
+},
+{
+"text": "door",
+"start": 49.831,
+"end": 50.048,
+"line": "p31"
+},
+{
+"text": "creaked",
+"start": 50.048,
+"end": 50.469,
+"line": "p31"
+},
+{
+"text": "open.",
+"start": 50.469,
+"end": 50.85,
+"line": "p31"
+},
+{
+"text": "The",
+"start": 51.15,
+"end": 51.312,
+"line": "p32"
+},
+{
+"text": "one",
+"start": 51.312,
+"end": 51.605,
+"line": "p32"
+},
+{
+"text": "the",
+"start": 51.605,
+"end": 51.768,
+"line": "p32"
+},
+{
+"text": "police",
+"start": 51.768,
+"end": 52.223,
+"line": "p32"
+},
+{
+"text": "had",
+"start": 52.223,
+"end": 52.385,
+"line": "p32"
+},
+{
+"text": "sealed.",
+"start": 52.385,
+"end": 52.71,
+"line": "p32"
+},
+{
+"text": "My",
+"start": 53.2,
+"end": 53.404,
+"line": "p33"
+},
+{
+"text": "phone",
+"start": 53.404,
+"end": 53.825,
+"line": "p33"
+},
+{
+"text": "buzzed.",
+"start": 53.825,
+"end": 54.26,
+"line": "p33"
+},
+{
+"text": "It",
+"start": 54.74,
+"end": 54.987,
+"line": "p34"
+},
+{
+"text": "wasn't",
+"start": 54.987,
+"end": 55.302,
+"line": "p34"
+},
+{
+"text": "from",
+"start": 55.302,
+"end": 55.583,
+"line": "p34"
+},
+{
+"text": "me.",
+"start": 55.583,
+"end": 55.83,
+"line": "p34"
+},
+{
+"text": "It",
+"start": 56.26,
+"end": 56.496,
+"line": "p35"
+},
+{
+"text": "was",
+"start": 56.496,
+"end": 56.749,
+"line": "p35"
+},
+{
+"text": "from",
+"start": 56.749,
+"end": 57.018,
+"line": "p35"
+},
+{
+"text": "Mom.",
+"start": 57.018,
+"end": 57.27,
+"line": "p35"
+},
+{
+"text": "I'm",
+"start": 57.7,
+"end": 57.881,
+"line": "p36"
+},
+{
+"text": "already",
+"start": 57.881,
+"end": 58.401,
+"line": "p36"
+},
+{
+"text": "inside.",
+"start": 58.401,
+"end": 58.91,
+"line": "p36"
+},
+{
+"text": "Follow",
+"start": 61.22,
+"end": 61.755,
+"line": "p37"
+},
+{
+"text": "for",
+"start": 61.755,
+"end": 62.022,
+"line": "p37"
+},
+{
+"text": "Part",
+"start": 62.022,
+"end": 62.307,
+"line": "p37"
+},
+{
+"text": "3.",
+"start": 62.307,
+"end": 62.54,
+"line": "p37"
+}
+]

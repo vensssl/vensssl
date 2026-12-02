@@ -12,9 +12,18 @@ const MSG1: Msg = { from: "them", text: "Don't open the door when they knock.", 
 // ============ shared sets ============
 
 /** Night bedroom: window, nightstand with clock / Mom's photo / phone, bed. */
-const Bedroom: React.FC<{ t: number; sitting?: boolean; buzzAt: number; face: React.ComponentProps<typeof HeroHead> }> = ({ t, sitting, buzzAt, face }) => {
+export const Bedroom: React.FC<{ t: number; sitting?: boolean; buzzAt: number; face: React.ComponentProps<typeof HeroHead>; clock?: string; screen?: string; jigEvery?: number }> = ({
+  t,
+  sitting,
+  buzzAt,
+  face,
+  clock,
+  screen = "#bfe0ff",
+  jigEvery,
+}) => {
   const lit = t >= buzzAt ? 1 : 0;
-  const jig = hit(t, buzzAt, 5, 0.5) + hit(t, buzzAt + 0.55, 5, 0.4);
+  const jt = jigEvery ? buzzAt + Math.floor(Math.max(0, t - buzzAt) / jigEvery) * jigEvery : buzzAt;
+  const jig = hit(t, jt, 5, 0.5) + hit(t, jt + 0.55, 5, 0.4);
   const breathe = Math.sin(t * 1.6) * 4;
   return (
     <g>
@@ -64,7 +73,7 @@ const Bedroom: React.FC<{ t: number; sitting?: boolean; buzzAt: number; face: Re
       <Sh d={rr(30, 960, 150, 84, 18)} fill="#24252d" />
       <rect x={44} y={974} width={122} height={56} rx={8} fill="#140708" />
       <text x={105} y={1018} textAnchor="middle" fill="#ff3b30" fontFamily="Inter" fontWeight={700} fontSize={42}>
-        {sitting ? "11:47" : "2:14"}
+        {clock ?? (sitting ? "11:47" : "2:14")}
       </text>
       {/* Mom's photo */}
       <g transform="translate(250 960) rotate(4)">
@@ -78,7 +87,7 @@ const Bedroom: React.FC<{ t: number; sitting?: boolean; buzzAt: number; face: Re
       {/* phone */}
       <g transform={`translate(${jig} 0)`}>
         <Sh d={poly([[120, 1050], [290, 1050], [306, 1068], [104, 1068]])} fill="#16171d" />
-        <path d={poly([[126, 1053], [286, 1053], [298, 1065], [112, 1065]])} fill={lit ? "#bfe0ff" : "#0a0a0d"} opacity={lit ? 0.9 + 0.1 * Math.sin(t * 10) : 1} />
+        <path d={poly([[126, 1053], [286, 1053], [298, 1065], [112, 1065]])} fill={lit ? screen : "#0a0a0d"} opacity={lit ? 0.9 + 0.1 * Math.sin(t * 10) : 1} />
       </g>
       <Lights
         id="bed"
@@ -95,7 +104,7 @@ const Bedroom: React.FC<{ t: number; sitting?: boolean; buzzAt: number; face: Re
 };
 
 /** A blurred dark room behind phone close-ups. */
-const PhoneBackdrop: React.FC<{ t: number }> = ({ t }) => (
+export const PhoneBackdrop: React.FC<{ t: number }> = ({ t }) => (
   <Far strong>
     <rect x={-600} y={-600} width={2300} height={3200} fill="#232a44" />
     <rect x={-500} y={140} width={420} height={560} fill="#0d1430" />
@@ -105,7 +114,7 @@ const PhoneBackdrop: React.FC<{ t: number }> = ({ t }) => (
   </Far>
 );
 
-const PhoneShot: React.FC<SP & { cam?: { x?: number; y?: number; s?: number; r?: number }; children: React.ReactNode; dark?: number }> = ({ t, cam, children, dark = 0.6 }) => (
+export const PhoneShot: React.FC<SP & { cam?: { x?: number; y?: number; s?: number; r?: number }; children: React.ReactNode; dark?: number }> = ({ t, cam, children, dark = 0.6 }) => (
   <Stage cam={{ x: 540, y: 1060, s: 1, r: -2, ...cam, ...{ s: (cam?.s ?? 1) * 1.12, y: (cam?.y ?? 1060) - 130 } }} bg="#141828" dir="b">
     <PhoneBackdrop t={t} />
     <g transform={`translate(${wob(t, 1) * 5} ${wob(t, 2) * 7}) rotate(${wob(t, 3) * 0.6} 540 1200)`}>
@@ -117,7 +126,7 @@ const PhoneShot: React.FC<SP & { cam?: { x?: number; y?: number; s?: number; r?:
 );
 
 /** Hero face close-up, lit from below by the phone. */
-const FaceShot: React.FC<SP & { face: React.ComponentProps<typeof HeroHead>; glow: number; zoom?: number; shake?: number }> = ({ t, s, face, glow, zoom = 0, shake = 0 }) => (
+export const FaceShot: React.FC<SP & { face: React.ComponentProps<typeof HeroHead>; glow: number; zoom?: number; shake?: number }> = ({ t, s, face, glow, zoom = 0, shake = 0 }) => (
   <Stage cam={{ x: 540 + shake * wob(t * 9, 1), y: 1000 + shake * wob(t * 9, 2), s: 1 + zoom }} bg="#1a1f33" dir="b">
     <Far strong>
       <rect x={-500} y={-500} width={2100} height={3000} fill="#262e4a" />
@@ -307,14 +316,14 @@ export const S07Frozen: React.FC<SP> = ({ t, s }) => (
 );
 
 /** Hall flicker: 1 = on. Stutters harder over "Just the hallway light, flickering." */
-const flick = (t: number) => {
+export const flick = (t: number) => {
   const k = Math.floor(t * 16);
   const hard = t > 19.9 ? 0.55 : 0.12;
   return random(`fl${k}`) < hard ? 0.15 + 0.3 * random(`fv${k}`) : 1;
 };
 
 /** Hallway seen straight across from the hero's door: opposite door 4B, lamp above. */
-const Corridor: React.FC<{ t: number; day?: boolean; open?: number; lamp?: number; inside?: React.ReactNode }> = ({ t, day, open = 0, lamp = 1, inside }) => {
+export const Corridor: React.FC<{ t: number; day?: boolean; open?: number; lamp?: number; inside?: React.ReactNode }> = ({ t, day, open = 0, lamp = 1, inside }) => {
   const wall = day ? "#d9c8a2" : "#b6a581";
   const carpet = day ? "#8a3b36" : "#6d2c2c";
   return (
@@ -466,7 +475,7 @@ export const S14Morning: React.FC<SP> = ({ t, s }) => {
   );
 };
 
-const Steam: React.FC<{ t: number; x: number; y: number }> = ({ t, x, y }) => (
+export const Steam: React.FC<{ t: number; x: number; y: number }> = ({ t, x, y }) => (
   <g fill="none" strokeLinecap="round">
     {[0, 1, 2].map((i) => {
       const ph = (t * 0.5 + i / 3) % 1;

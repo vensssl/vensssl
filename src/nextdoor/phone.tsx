@@ -31,7 +31,11 @@ export const Phone: React.FC<{
   hl?: { word: string; at: number };
   numberMark?: number;
   glow?: number;
-}> = ({ t, clock, msgs, typed, keyboard, dots, hl, numberMark, glow = 1 }) => {
+  /** Part 2: another thread (name + Mom avatar), another date line, a "Delivered" tag under my last bubble */
+  contact?: { name: string; sub: string; mom?: boolean };
+  date?: string;
+  status?: { text: string; at: number };
+}> = ({ t, clock, msgs, typed, keyboard, dots, hl, numberMark, glow = 1, contact, date = "Sun, Dec 1 · 2:14 AM", status }) => {
   const film = useLook() === "film";
   const barY = keyboard ? 1330 : 1800;
   const limit = barY - 30;
@@ -52,6 +56,9 @@ export const Phone: React.FC<{
     y += (b.h + 20) * clamp(b.p);
     return yy;
   });
+  const showStatus = status && t >= status.at && shown.length > 0;
+  const statusY = y - 6;
+  if (showStatus) y += 44;
   const dotsY = y;
   if (showDots) y += 110;
   const shift = Math.max(0, y - limit);
@@ -83,8 +90,13 @@ export const Phone: React.FC<{
           {/* messages, scrolled */}
           <g transform={`translate(0 ${-shift})`}>
             <text x={540} y={905} textAnchor="middle" fill="#8e8e96" fontFamily={UI} fontWeight={600} fontSize={25}>
-              Sun, Dec 1 · 2:14 AM
+              {date}
             </text>
+            {showStatus && (
+              <text x={884} y={statusY + 26} textAnchor="end" fill="#8e8e96" fontFamily={UI} fontWeight={600} fontSize={26} opacity={ramp(t, status!.at, status!.at + 0.25)}>
+                {status!.text}
+              </text>
+            )}
             {shown.map((b, i) => {
               const me = b.m.from === "me";
               const x = me ? 890 - b.w : 190;
@@ -120,15 +132,31 @@ export const Phone: React.FC<{
 
           {/* header (over the scrolled list) */}
           <rect x={166} y={496} width={748} height={330} fill="#0c0c10" opacity={0.96} />
-          <circle cx={540} cy={660} r={58} fill="#6c707d" />
-          <text x={540} y={676} textAnchor="middle" fill="#fff" fontFamily={UI} fontWeight={600} fontSize={42}>
-            ME
-          </text>
+          {contact?.mom ? (
+            <g transform="translate(540 660)">
+              <clipPath id="hav">
+                <circle r={58} />
+              </clipPath>
+              <g clipPath="url(#hav)">
+                <circle r={58} fill="#a9c6d8" />
+                <g transform="translate(0 16) scale(0.33)">
+                  <MomHead />
+                </g>
+              </g>
+            </g>
+          ) : (
+            <>
+              <circle cx={540} cy={660} r={58} fill="#6c707d" />
+              <text x={540} y={676} textAnchor="middle" fill="#fff" fontFamily={UI} fontWeight={600} fontSize={42}>
+                ME
+              </text>
+            </>
+          )}
           <text x={540} y={765} textAnchor="middle" fill="#fff" fontFamily={UI} fontWeight={600} fontSize={32}>
-            +1 (555) 214-0930
+            {contact?.name ?? "+1 (555) 214-0930"}
           </text>
           <text x={540} y={802} textAnchor="middle" fill="#8e8e96" fontFamily={UI} fontWeight={500} fontSize={24}>
-            My Number
+            {contact?.sub ?? "My Number"}
           </text>
           {numberMark !== undefined && t >= numberMark && (
             <path
