@@ -5,6 +5,7 @@ import { BlackoutPart2, BLACKOUT_P2_FRAMES } from "./blackout/BlackoutPart2";
 import { NextDoor, NEXT_DOOR_FRAMES } from "./nextdoor/NextDoor";
 import { Cover } from "./nextdoor/Cover";
 import { NextDoor2, NEXT_DOOR_2_FRAMES } from "./nextdoor2/NextDoor2";
+import { Cover2 } from "./nextdoor2/Cover2";
 
 const FPS = 30;
 
@@ -21,6 +22,7 @@ export const RemotionRoot: React.FC = () => (
   <Composition id="NextDoorFlat" component={NextDoor} width={1080} height={1920} fps={FPS} durationInFrames={NEXT_DOOR_FRAMES} defaultProps={{ look: "flat" as const }} />
   <Composition id="NextDoorFilm" component={NextDoor} width={1080} height={1920} fps={FPS} durationInFrames={NEXT_DOOR_FRAMES} defaultProps={{ look: "film" as const }} />
   <Composition id="NextDoor2" component={NextDoor2} width={1080} height={1920} fps={FPS} durationInFrames={NEXT_DOOR_2_FRAMES} defaultProps={{ look: "film" as const }} />
+  <Composition id="NextDoor2Cover" component={Cover2} width={1080} height={1920} fps={FPS} durationInFrames={1} />
   <Composition id="NextDoorCover" component={Cover} width={1080} height={1920} fps={FPS} durationInFrames={1} />
   <Composition
     id="TikTok"
