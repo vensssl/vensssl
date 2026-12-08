@@ -1,5 +1,5 @@
 """Builds the Great Emu War soundtrack: ElevenLabs narration + synthesized
-music bed, comedy SFX, end-card sting. Normalized to -16 LUFS.
+comedy SFX (music bed + end-card sting optional, off by default). Normalized to -16 LUFS.
 Writes ../public/emu/{audio.wav,words.json,timing.json}."""
 import json, subprocess, numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy.signal import butter, sosfilt
@@ -136,7 +136,8 @@ put(mus, endcard_start, pluck(36, 1.4, 0.2), 0.5)
 # duck music under the voice
 vo_env = np.sqrt(np.maximum(lp(vo**2, 6), 0))
 duck = 1 - 0.55 * np.clip(vo_env / (np.max(vo_env) * 0.25), 0, 1)
-mix = vo * 1.0 + sfx * 0.55 + mus * 0.45 * duck
+USE_MUSIC = False  # user asked for no background music; set True to bring the bed + sting back
+mix = vo * 1.0 + sfx * 0.55 + (mus * 0.45 * duck if USE_MUSIC else 0)
 
 # loudness: -16 LUFS integrated, true-peak-ish safety
 meter = pyln.Meter(SR)
