@@ -3,11 +3,17 @@ import { ALL_FORMATS, Input, UrlSource } from "mediabunny";
 import { TikTok, TikTokProps } from "./TikTok";
 import { BlackoutPart2, BLACKOUT_P2_FRAMES } from "./blackout/BlackoutPart2";
 import { EmuWar, EMU_WAR_FRAMES } from "./emu/EmuWar";
+import { ArchiveAvatar, WideBanner, YouTubeBanner } from "./brand/archive";
+import { EmuCover } from "./emu/Cover";
 
 const FPS = 30;
 
 export const RemotionRoot: React.FC = () => (
   <>
+  <Composition id="YouTubeBanner" component={YouTubeBanner} width={2560} height={1440} fps={FPS} durationInFrames={1} />
+  <Composition id="WideBanner" component={WideBanner} width={1500} height={500} fps={FPS} durationInFrames={1} />
+  <Composition id="ArchiveAvatar" component={ArchiveAvatar} width={1080} height={1080} fps={FPS} durationInFrames={1} />
+  <Composition id="EmuCover" component={EmuCover} width={1080} height={1920} fps={FPS} durationInFrames={1} />
   <Composition id="EmuWar" component={EmuWar} width={1080} height={1920} fps={FPS} durationInFrames={EMU_WAR_FRAMES} />
   <Composition
     id="BlackoutPart2"

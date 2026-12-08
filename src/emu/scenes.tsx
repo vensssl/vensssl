@@ -315,30 +315,3 @@ export const SceneVictory: React.FC<P> = ({ t }) => {
     </Svg>
   );
 };
-
-/* ---------- End card ---------- */
-export const EndCard: React.FC<P> = ({ t }) => {
-  const s = TM.endCardStart;
-  const k = ease(ramp(t, s, s + 0.5));
-  const k2 = ease(ramp(t, s + 0.45, s + 1.0));
-  return (
-    <div style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 50% 40%, ${E.sunset1} 0%, ${E.dirt2} 70%)` }}>
-      <Svg style={{ opacity: k, transform: `translateY(${lerp(30, 0, k)}px)` }}>
-        <Emu x={540} y={830} s={1.35} mood="sneaky" flag={1} t={t} tilt={Math.sin(t * 2) * 5} />
-      </Svg>
-      <div style={{ position: "absolute", top: 880, width: W, textAlign: "center", fontFamily: F.display, fontSize: 124, lineHeight: 1.02, letterSpacing: 4, color: E.white, WebkitTextStroke: `12px ${E.ink}`, paintOrder: "stroke", opacity: k }}>
-        THE GREAT
-        <br />
-        EMU WAR
-      </div>
-      <div style={{ position: "absolute", top: 1160, width: W, display: "flex", justifyContent: "center", opacity: k2 }}>
-        <div style={{ padding: "14px 34px", borderRadius: 14, background: E.red, border: `5px solid ${E.ink}`, fontFamily: F.body, fontWeight: 800, fontSize: 44, letterSpacing: 4, color: "#fff" }}>
-          1932 · TRUE STORY
-        </div>
-      </div>
-      <div style={{ position: "absolute", top: 1270, width: W, textAlign: "center", fontFamily: F.body, fontWeight: 800, fontSize: 36, letterSpacing: 6, color: E.white, WebkitTextStroke: `6px ${E.ink}`, paintOrder: "stroke", opacity: k2 }}>
-        FOLLOW FOR MORE WEIRD HISTORY
-      </div>
-    </div>
-  );
-};

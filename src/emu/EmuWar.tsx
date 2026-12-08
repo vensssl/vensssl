@@ -3,7 +3,8 @@ import { AbsoluteFill, Audio, continueRender, delayRender, staticFile, useCurren
 import { F } from "../blackout/theme";
 import words from "../../public/emu/words.json";
 import { E, TM, ease, ramp } from "./art";
-import { EndCard, SceneFarm, SceneGeneral, SceneGun, SceneScatter, SceneVictory } from "./scenes";
+import { BrandEndCard, SeriesTag } from "../brand/archive";
+import { SceneFarm, SceneGeneral, SceneGun, SceneScatter, SceneVictory } from "./scenes";
 
 type Word = { text: string; start: number; end: number };
 const AUDIO = staticFile("emu/audio.wav");
@@ -15,7 +16,7 @@ const SCENES: { from: number; render: (t: number) => React.ReactNode }[] = [
   { from: TM.cuts[1], render: (t) => <SceneGun t={t} /> },
   { from: TM.cuts[2], render: (t) => <SceneScatter t={t} /> },
   { from: TM.cuts[3], render: (t) => <SceneVictory t={t} /> },
-  { from: TM.endCardStart, render: (t) => <EndCard t={t} /> },
+  { from: TM.endCardStart, render: (t) => <BrandEndCard t={t} start={TM.endCardStart} file="001" /> },
 ];
 
 // Caption groups: up to 3 words, break on punctuation (same rules as BLACKOUT).
@@ -104,11 +105,7 @@ export const EmuWar: React.FC = () => {
         <>
           <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.35) 100%)" }} />
           <Grain frame={frame} />
-          {/* series tag, inside the top safe line */}
-          <div style={{ position: "absolute", top: 300, width: 1080, display: "flex", justifyContent: "center", gap: 14, alignItems: "center" }}>
-            <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: 30, letterSpacing: 6, color: E.white, WebkitTextStroke: "5px #1d140c", paintOrder: "stroke" }}>WEIRD HISTORY</div>
-            <div style={{ padding: "4px 14px", borderRadius: 8, background: E.red, border: "3px solid #1d140c", fontFamily: F.body, fontWeight: 800, fontSize: 26, letterSpacing: 3, color: "#fff" }}>1932</div>
-          </div>
+          <SeriesTag file="001" />
           <Captions t={t} />
         </>
       )}
