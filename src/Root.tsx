@@ -2,11 +2,13 @@ import { Composition, staticFile } from "remotion";
 import { ALL_FORMATS, Input, UrlSource } from "mediabunny";
 import { TikTok, TikTokProps } from "./TikTok";
 import { BlackoutPart2, BLACKOUT_P2_FRAMES } from "./blackout/BlackoutPart2";
+import { EmuWar, EMU_WAR_FRAMES } from "./emu/EmuWar";
 
 const FPS = 30;
 
 export const RemotionRoot: React.FC = () => (
   <>
+  <Composition id="EmuWar" component={EmuWar} width={1080} height={1920} fps={FPS} durationInFrames={EMU_WAR_FRAMES} />
   <Composition
     id="BlackoutPart2"
     component={BlackoutPart2}
