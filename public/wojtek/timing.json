@@ -1,0 +1,36 @@
+{
+ "offset": 0.5,
+ "cuts": [
+  3.31,
+  8.46,
+  11.18,
+  16.3,
+  25.03,
+  26.88
+ ],
+ "marks": {
+  "bear": 2.42,
+  "year": 3.62,
+  "cub": 6.82,
+  "name": 7.46,
+  "problem": 8.82,
+  "pets": 10.02,
+  "allowed": 10.26,
+  "drafted": 12.02,
+  "paybook": 14.26,
+  "serial": 15.14,
+  "monte": 17.06,
+  "carried": 19.02,
+  "kilos": 21.26,
+  "never": 23.62,
+  "dropped": 23.94,
+  "corporal": 26.02,
+  "cigs": 27.38,
+  "beer": 28.18,
+  "arm": 28.94,
+  "usually": 30.18,
+  "won": 30.58
+ },
+ "endCardStart": 31.74,
+ "duration": 34.94
+}
