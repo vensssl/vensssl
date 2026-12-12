@@ -7,6 +7,8 @@ import { ArchiveAvatar, WideBanner, YouTubeBanner } from "./brand/archive";
 import { EmuCover } from "./emu/Cover";
 import { Wojtek, WOJTEK_FRAMES } from "./wojtek/Wojtek";
 import { WojtekCover } from "./wojtek/Cover";
+import { Swiss, SWISS_FRAMES } from "./swiss/Swiss";
+import { SwissCover } from "./swiss/Cover";
 
 const FPS = 30;
 
@@ -18,6 +20,8 @@ export const RemotionRoot: React.FC = () => (
   <Composition id="EmuCover" component={EmuCover} width={1080} height={1920} fps={FPS} durationInFrames={1} />
   <Composition id="Wojtek" component={Wojtek} width={1080} height={1920} fps={FPS} durationInFrames={WOJTEK_FRAMES} />
   <Composition id="WojtekCover" component={WojtekCover} width={1080} height={1920} fps={FPS} durationInFrames={1} />
+  <Composition id="Swiss" component={Swiss} width={1080} height={1920} fps={FPS} durationInFrames={SWISS_FRAMES} />
+  <Composition id="SwissCover" component={SwissCover} width={1080} height={1920} fps={FPS} durationInFrames={1} />
   <Composition id="EmuWar" component={EmuWar} width={1080} height={1920} fps={FPS} durationInFrames={EMU_WAR_FRAMES} />
   <Composition
     id="BlackoutPart2"
