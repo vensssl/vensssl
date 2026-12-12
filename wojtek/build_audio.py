@@ -7,8 +7,8 @@ from scipy.signal import butter, sosfilt
 
 warnings.filterwarnings('ignore')
 SR = 48000
-OFFSET = 0.5          # narration starts here
-ENDCARD = 3.2         # seconds of end card after the last word
+OFFSET = 0.04         # narration starts on (almost) frame 1 — no dead air
+ENDCARD = 2.0         # seconds of end card after the last word
 rng = np.random.default_rng(2)
 OUT = '../public/wojtek'
 
@@ -18,7 +18,7 @@ vo_clip = np.frombuffer(raw, np.float32).astype(np.float64)
 
 WORDS = json.load(open('assets/words_raw.json'))
 words = [dict(text=w['text'], start=round(w['start'] + OFFSET, 3), end=round(w['end'] + OFFSET, 3)) for w in WORDS]
-endcard_start = words[-1]['end'] + 0.6
+endcard_start = words[-1]['end'] + 0.45
 end = endcard_start + ENDCARD
 N = int(end * SR)
 
@@ -143,15 +143,20 @@ put(sfx, marks['beer'], squeak(), 0.8)
 put(sfx, marks['arm'], strain(marks['won'] - marks['arm']), 1.0)
 put(sfx, marks['won'] + 0.08, thud(70), 1.2)
 put(sfx, marks['won'] + 0.12, cheer(), 0.7)
-# end card sting (short, no music bed)
-put(sfx, endcard_start, chord(72, 0.5), 0.5)
+# end card: whoosh in, box lid pops (boing), wordmark stamp, short fanfare tail — no silent card
+put(sfx, endcard_start - 0.1, whoosh(0.3), 0.6)
+put(sfx, endcard_start + 0.25, boing(), 0.9)
+put(sfx, endcard_start + 0.38, stamp(), 1.0)
+for i, (m, d) in enumerate([(67, 0.12), (67, 0.12), (72, 0.9)]):
+    put(sfx, endcard_start + 0.7 + [0, 0.13, 0.27][i], chord(m, d), 0.9)
+put(sfx, endcard_start + 0.97, snare(), 0.7)
 
 mix = vo + sfx * 0.55
 meter = pyln.Meter(SR)
 for _ in range(4):
     mix = pyln.normalize.loudness(mix, meter.integrated_loudness(mix), -16.0)
     mix = 0.95 * np.tanh(mix / 0.95)
-fade = int(0.3 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
+fade = int(0.15 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
 
 sf.write(f'{OUT}/audio.wav', mix.astype(np.float32), SR)
 json.dump(words, open(f'{OUT}/words.json', 'w'), indent=1)

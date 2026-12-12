@@ -34,7 +34,7 @@ const Confetti: React.FC<{ t: number; at: number; n?: number }> = ({ t, at, n = 
         const vx = (rnd(`vx${i}`) - 0.5) * 1500;
         const vy = -900 - rnd(`vy${i}`) * 900;
         const x = x0 + vx * lt;
-        const y = 760 + vy * lt + 1300 * lt * lt;
+        const y = 680 + vy * lt + 1300 * lt * lt;
         return <rect key={i} x={x} y={y} width={20} height={12} rx={3} fill={cols[i % 4]} stroke={K.ink} strokeWidth={2.5} transform={`rotate(${lt * 500 + i * 40} ${x + 10} ${y + 6})`} />;
       })}
     </>
@@ -59,11 +59,11 @@ export const SceneHook: React.FC<P> = ({ t }) => {
     <Svg>
       <rect width={W} height={H} fill={K.paper} />
       <Push t={t} from={0} to={C[0]} a={1.0} b={1.08}>
-        <Rays x={540} y={900} t={t} op={0.35 + 0.25 * ramp(t, stamp, stamp + 0.2)} />
-        <Ground y={1470} c={K.grass} c2={K.tree} />
-        <Bear x={540} y={1530} s={1.5} hat="cap" chevrons={1} armR={lerp(10, 158, salute)} armL={10} mouth={t > stamp ? "grin" : "smile"} blink={t > 1.6 && t < 1.75} t={t} />
+        <Rays x={540} y={760} t={t} op={0.35 + 0.25 * ramp(t, stamp, stamp + 0.2)} />
+        <Ground y={1240} c={K.grass} c2={K.tree} />
+        <Bear x={540} y={1290} s={1.25} hat="cap" chevrons={1} armR={lerp(10, 158, salute)} armL={10} mouth={t > stamp ? "grin" : "smile"} blink={t > 1.6 && t < 1.75} t={t} />
         <Stamp x={540} y={500} text="PROMOTED!" t={t} at={stamp} rot={-8} size={110} />
-        <Ticks x={540} y={880} r={250} t={t} on={t > stamp ? 1 : 0} />
+        <Ticks x={540} y={760} r={210} t={t} on={t > stamp ? 1 : 0} />
       </Push>
       <Confetti t={t} at={stamp + 0.1} />
     </Svg>
@@ -86,18 +86,18 @@ export const SceneCamp: React.FC<P> = ({ t }) => {
         <Tent x={900} y={1210} s={0.65} />
         <Palm x={1000} y={1240} s={1.1} t={t} />
         <Ground y={1250} />
-        <Soldier x={800} y={1600} s={1.15} face={t > M.name ? "grin" : "smile"} armL={t > M.name ? 150 + Math.sin(t * 12) * 10 : 8} armR={8} look={-1} />
-        <Soldier x={330} y={1580} s={1.2} face="grin" armL={lerp(6, 162, lift)} armR={lerp(6, 162, lift)} hair="#2e241c" />
+        <Soldier x={800} y={1440} s={1.15} face={t > M.name ? "grin" : "smile"} armL={t > M.name ? 150 + Math.sin(t * 12) * 10 : 8} armR={8} look={-1} />
+        <Soldier x={330} y={1420} s={1.2} face="grin" armL={lerp(6, 162, lift)} armR={lerp(6, 162, lift)} hair="#2e241c" />
         {/* cub held up high */}
         <g transform={`translate(0 ${lerp(500, 0, lift) - hop})`}>
-          <Bear x={330} y={920} s={0.62} cub armL={t > M.cub ? 120 : 40} armR={t > M.cub ? 120 : 40} mouth={t > M.cub ? "grin" : "o"} t={t} />
+          <Bear x={330} y={760} s={0.62} cub armL={t > M.cub ? 120 : 40} armR={t > M.cub ? 120 : 40} mouth={t > M.cub ? "grin" : "o"} t={t} />
         </g>
         {t > M.cub && [0, 1, 2].map((k) => {
           const a = ((t - M.cub) * 0.8 + k * 0.33) % 1;
-          return <path key={k} transform={`translate(${250 + k * 80} ${600 - a * 160}) scale(${0.8 + a * 0.4})`} opacity={1 - a} d="M 0 10 C -30 -16 -10 -40 0 -22 C 10 -40 30 -16 0 10 Z" fill={K.red} stroke={K.ink} strokeWidth={3} />;
+          return <path key={k} transform={`translate(${250 + k * 80} ${450 - a * 160}) scale(${0.8 + a * 0.4})`} opacity={1 - a} d="M 0 10 C -30 -16 -10 -40 0 -22 C 10 -40 30 -16 0 10 Z" fill={K.red} stroke={K.ink} strokeWidth={3} />;
         })}
-        <Stamp x={790} y={560} text="1942" t={t} at={M.year + 0.05} rot={8} size={120} />
-        <Bubble x={780} y={770} text="WOJTEK!" t={t} at={M.name} w={380} tx={20} ty={120} size={80} />
+        <Stamp x={800} y={470} text="1942" t={t} at={M.year + 0.05} rot={8} size={120} />
+        <Bubble x={790} y={630} text="WOJTEK!" t={t} at={M.name} w={380} tx={20} ty={120} size={80} />
       </Push>
     </Svg>
   );
@@ -150,7 +150,7 @@ export const SceneDrafted: React.FC<P> = ({ t }) => {
   const helmet = easeIO(ramp(t, M.drafted - 0.25, M.drafted + 0.1));
   const salute = ease(ramp(t, M.drafted + 0.25, M.drafted + 0.55));
   const book = ease(ramp(t, M.drafted - 0.55, M.drafted - 0.1));
-  const typed = Math.floor(clamp((t - M.serial - 0.05) / 0.1, 0, SERIAL.length));
+  const typed = Math.floor(clamp((t - M.serial - 0.02) / 0.045, 0, SERIAL.length));
   return (
     <Svg>
       <rect width={W} height={H} fill={K.paper} />
@@ -170,15 +170,15 @@ export const SceneDrafted: React.FC<P> = ({ t }) => {
           <text x={-165} y={-105} textAnchor="middle" fontFamily={HAND} fontSize={40} fill={K.ink}>PAY BOOK</text>
           <path d="M -230 -60 L -100 -60" stroke={K.ink} strokeWidth={3} />
           {/* paw print */}
-          <g transform="translate(-165 60) scale(1.3)" fill={K.fur} opacity={0.85}>
+          <g transform="translate(-165 150) scale(0.85)" fill={K.fur} opacity={0.85}>
             <ellipse cx={0} cy={10} rx={34} ry={28} />
             {[-34, -12, 12, 34].map((x, i) => <ellipse key={i} cx={x} cy={i === 0 || i === 3 ? -24 : -38} rx={12} ry={15} />)}
           </g>
           <text x={40} y={-140} fontFamily={HAND} fontSize={46} fill={K.ink}>NAME: <tspan fill={K.red2}>WOJTEK</tspan></text>
           <text x={40} y={-60} fontFamily={HAND} fontSize={46} fill={K.ink}>RANK: <tspan fill={K.red2}>PRIVATE</tspan></text>
           <text x={40} y={20} fontFamily={HAND} fontSize={46} fill={K.ink}>SPECIES: <tspan fill={K.red2}>yes</tspan></text>
-          <Stamp x={-165} y={40} text="DRAFTED" t={t} at={M.drafted + 0.15} rot={-14} size={64} />
-          <text x={40} y={110} fontFamily="'Courier New', monospace" fontWeight={700} fontSize={40} fill={K.ink}>{SERIAL.slice(0, typed)}{typed < SERIAL.length && t > M.serial && Math.floor(t * 6) % 2 ? "|" : ""}</text>
+          <Stamp x={-165} y={10} text="DRAFTED" t={t} at={M.drafted + 0.15} rot={-14} size={64} />
+          <text x={40} y={110} fontFamily="'Courier New', monospace" fontWeight={700} fontSize={34} fill={K.ink}>{SERIAL.slice(0, typed)}{typed < SERIAL.length && t > M.serial && Math.floor(t * 6) % 2 ? "|" : ""}</text>
         </g>
       </Push>
     </Svg>
@@ -198,8 +198,8 @@ const Monastery: React.FC = () => (
 );
 export const SceneCassino: React.FC<P> = ({ t }) => {
   const s0 = C[3];
-  const walkIn = clamp(ramp(t, s0 + 0.3, M.kilos + 0.3));
-  const bx = lerp(-180, 540, easeIO(walkIn));
+  const walkIn = clamp(ramp(t, s0, M.kilos + 0.3));
+  const bx = lerp(170, 540, walkIn);
   const walking = walkIn < 1;
   const proud = t > M.never;
   const stackN = 1 + (t > M.carried + 1.2 ? 1 : 0) + (t > M.kilos ? 1 : 0) + (t > M.never ? 1 : 0);
@@ -252,9 +252,9 @@ export const SceneCorporal: React.FC<P> = ({ t }) => {
     <Svg>
       <rect width={W} height={H} fill={K.paper} />
       <Push t={t} from={s0} to={C[5]} a={1.08} b={1.0}>
-        <Rays x={540} y={860} t={t} op={0.5} />
-        <Ground y={1480} c={K.grass} c2={K.tree} />
-        <Bear x={540} y={1560} s={1.5} hat="cap" chevrons={stripes} armL={lerp(8, 30, stripes)} armR={lerp(10, 158, salute)} mouth={salute > 0.5 ? "grin" : "o"} t={t} />
+        <Rays x={540} y={760} t={t} op={0.5} />
+        <Ground y={1240} c={K.grass} c2={K.tree} />
+        <Bear x={540} y={1290} s={1.25} hat="cap" chevrons={stripes} armL={lerp(8, 30, stripes)} armR={lerp(10, 158, salute)} mouth={salute > 0.5 ? "grin" : "o"} t={t} />
         <Stamp x={540} y={520} text="CORPORAL" t={t} at={M.corporal + 0.35} rot={-7} size={110} />
       </Push>
       <Confetti t={t} at={M.corporal + 0.4} />
@@ -272,8 +272,8 @@ export const SceneArm: React.FC<P> = ({ t }) => {
   const ang = ((theta - 80 * win) * Math.PI) / 180;
   const pv = { x: 540, y: 1270 };
   const cx = pv.x + Math.sin(ang) * 175, cy = pv.y - Math.cos(ang) * 175;
-  const mug = ease(ramp(t, M.beer - 0.1, M.beer + 0.15));
-  const cig = ease(ramp(t, M.cigs - 0.1, M.cigs + 0.15));
+  const mug = ease(ramp(t, M.beer - 0.25, M.beer));
+  const cig = ease(ramp(t, s0 + 0.05, s0 + 0.3));
   return (
     <Svg>
       <rect width={W} height={H} fill={K.paper} />
@@ -316,7 +316,7 @@ export const SceneArm: React.FC<P> = ({ t }) => {
         )}
         <Ticks x={cx} y={cy} r={70} t={t} on={strain ? 1 : 0} />
         </g>
-        <Stamp x={540} y={560} text="UNDEFEATED" t={t} at={M.won + 0.35} rot={-6} size={100} />
+        <Stamp x={540} y={560} text="CHAMPION" t={t} at={M.won + 0.35} rot={-6} size={100} />
       </Push>
     </Svg>
   );

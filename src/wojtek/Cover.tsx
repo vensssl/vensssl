@@ -7,7 +7,7 @@ import { SceneCorporal } from "./scenes";
 /** 9:16 cover for File #002: saluting corporal Wojtek + big headline + brand lockup. */
 export const WojtekCover: React.FC = () => (
   <AbsoluteFill style={{ background: "#fbf8f0" }}>
-    <AbsoluteFill style={{ transform: "translateY(260px)" }}>
+    <AbsoluteFill style={{ transform: "translateY(470px)" }}>
       <SceneCorporal t={M.corporal + 0.33} />
     </AbsoluteFill>
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(29,20,12,.5) 0%, rgba(29,20,12,0) 40%)" }} />
