@@ -215,3 +215,170 @@ export const Hand: React.FC<{ x: number; y: number; size?: number; children: Rea
 );
 
 export { ease };
+
+/* ---------------- extra detail props ---------------- */
+
+/** Swiss/Liechtenstein chalet; origin = bottom centre */
+export const Chalet: React.FC<{ x: number; y: number; s?: number; lit?: boolean; flip?: boolean }> = ({ x, y, s = 1, lit = false, flip = false }) => (
+  <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <Sh d="M -90 0 L -90 -110 L 90 -110 L 90 0 Z" fill="#efe3c8" sw={4} />
+    <Sh d="M -90 -110 L -90 -170 L 90 -170 L 90 -110 Z" fill={K.wood} sw={4} />
+    <Ln d="M -90 -140 L 90 -140" sw={3} />
+    <Sh d="M -120 -160 L 0 -240 L 120 -160 L 104 -150 L 0 -220 L -104 -150 Z" fill={K.roof} sw={4} />
+    {/* balcony */}
+    <Ln d="M -80 -112 L 80 -112 M -80 -112 L -80 -128 M -50 -112 L -50 -128 M -20 -112 L -20 -128 M 10 -112 L 10 -128 M 40 -112 L 40 -128 M 70 -112 L 70 -128 M -80 -128 L 80 -128" sw={3} />
+    {[-50, 40].map((wx) => (
+      <g key={wx}>
+        <Sh d={rr(wx - 18, -88, 36, 40, 3)} fill={lit ? K.yellow : K.sky2} sw={3} op={1} />
+        <Ln d={`M ${wx} -88 L ${wx} -48 M ${wx - 18} -68 L ${wx + 18} -68`} sw={2} />
+        <rect x={wx - 26} y={-48} width={52} height={10} fill={K.red} opacity={0.8} />
+      </g>
+    ))}
+    <Sh d={rr(-14, -54, 28, 54, 3)} fill={K.wood2} sw={3} />
+    <Sh d={rr(40, -260, 22, 50, 2)} fill={K.stone} sw={3} />
+  </g>
+);
+
+/** Vaduz Castle on its hill; origin = hill base centre */
+export const Castle: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <Sh d="M -260 0 Q -150 -120 0 -140 Q 150 -120 260 0 Z" fill={K.tree} sw={4} op={0.85} />
+    {[-180, -120, 110, 170].map((tx, i) => <Sh key={i} d={`M ${tx - 20} ${-40 - i * 6} L ${tx} ${-100 - i * 6} L ${tx + 20} ${-40 - i * 6} Z`} fill={S.pine} sw={3} />)}
+    <Sh d="M -110 -130 L -110 -230 L 110 -230 L 110 -130 Z" fill={K.white} sw={4} op={1} />
+    <Sh d="M -120 -230 L -90 -270 L 90 -270 L 120 -230 Z" fill={K.roof} sw={4} />
+    <Sh d="M -40 -270 L -40 -340 L 30 -340 L 30 -270 Z" fill={K.white} sw={4} op={1} />
+    <Sh d="M -50 -340 L -5 -390 L 40 -340 Z" fill={K.roof} sw={4} />
+    <Sh d="M 70 -230 L 70 -300 L 120 -300 L 120 -230 Z" fill={K.white} sw={4} op={1} />
+    <Sh d="M 64 -300 L 95 -330 L 126 -300 Z" fill={K.roof} sw={4} />
+    {[-80, -40, 0, 40, 80].map((wx) => <rect key={wx} x={wx - 6} y={-200} width={12} height={20} fill={K.ink} opacity={0.75} />)}
+    <rect x={-12} y={-322} width={10} height={16} fill={K.ink} opacity={0.75} />
+    <Ln d="M -5 -390 L -5 -430" sw={3} />
+    <path d="M -5 -430 L 30 -424 L 30 -416 L -5 -410 Z" fill={S.lieBlue} />
+    <path d="M -5 -420 L 30 -420 L 30 -412 L -5 -410 Z" fill={S.lieRed} />
+  </g>
+);
+
+/** cartoon cow; origin = between feet */
+export const Cow: React.FC<{ x: number; y: number; s?: number; t?: number; flip?: boolean; umbrella?: boolean; chew?: boolean }> = ({ x, y, s = 1, t = 0, flip = false, umbrella = false, chew = true }) => {
+  const jaw = chew ? Math.sin(t * 8) * 3 : 0;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+      <ellipse cx={0} cy={4} rx={110} ry={12} fill="#000" opacity={0.08} />
+      {[-70, -40, 40, 70].map((lx) => <Sh key={lx} d={rr(lx - 10, -60, 20, 60, 6)} fill={K.white} sw={4} op={1} />)}
+      <Sh d={rr(-110, -150, 220, 100, 46)} fill={K.white} op={1} />
+      <Sh d="M -60 -148 Q -30 -120 -50 -96 Q -80 -110 -84 -140 Z" fill={K.ink} op={0.85} noInk />
+      <Sh d="M 30 -150 Q 60 -126 40 -100 Q 16 -116 20 -146 Z" fill={K.ink} op={0.85} noInk />
+      <Ln d="M -110 -120 q -30 10 -26 50" sw={4} />
+      <g transform={`translate(116 -150)`}>
+        <Sh d={ell(0, 0, 44, 40)} fill={K.white} op={1} />
+        <Sh d={ell(10, 22 + jaw, 34, 20)} fill="#f2b8b0" sw={4} op={1} />
+        <circle cx={0} cy={18 + jaw} r={4} fill={K.ink} /><circle cx={22} cy={18 + jaw} r={4} fill={K.ink} />
+        <circle cx={-8} cy={-10} r={6} fill={K.ink} /><circle cx={20} cy={-10} r={6} fill={K.ink} />
+        <Ln d="M -26 -30 q -14 -18 -2 -26 M 30 -30 q 14 -18 2 -26" sw={5} c={K.sand2} />
+        <Sh d={ell(-44, -16, 14, 8)} fill={K.white} sw={3} op={1} />
+        <g transform="translate(-4 42)">
+          <Sh d="M -14 0 L 14 0 L 18 26 L -18 26 Z" fill={S.gold} sw={3} />
+          <Ln d="M -24 -8 Q 0 6 24 -8" sw={3} />
+        </g>
+      </g>
+      {umbrella && (
+        <g transform="translate(20 -70)">
+          <Ln d="M 0 0 L 0 -150" sw={4} />
+          <Sh d="M -130 -130 Q 0 -230 130 -130 Q 100 -146 65 -130 Q 32 -146 0 -130 Q -32 -146 -65 -130 Q -100 -146 -130 -130 Z" fill={K.red} sw={4} />
+        </g>
+      )}
+    </g>
+  );
+};
+
+export const GrassTufts: React.FC<{ y: number; n?: number; seed?: string; c?: string; spread?: number }> = ({ y, n = 22, seed = "g", c = K.tree, spread = 500 }) => (
+  <g>
+    {Array.from({ length: n }).map((_, i) => {
+      const x = rnd(`${seed}x${i}`) * 1100 - 10;
+      const yy = y + rnd(`${seed}y${i}`) * spread;
+      const k = 0.7 + rnd(`${seed}k${i}`) * 0.8;
+      return (
+        <g key={i} transform={`translate(${x} ${yy}) scale(${k})`}>
+          <path d="M -12 0 Q -14 -20 -20 -30 M 0 0 Q 0 -24 2 -38 M 12 0 Q 14 -20 22 -28" stroke={c} strokeWidth={5} fill="none" strokeLinecap="round" />
+          {i % 4 === 0 && <circle cx={2} cy={-40} r={7} fill={i % 8 === 0 ? K.yellow : K.white} stroke={K.ink} strokeWidth={2} />}
+        </g>
+      );
+    })}
+  </g>
+);
+
+/** raindrop splashes on the ground */
+export const Splashes: React.FC<{ t: number; y: number; spread?: number; n?: number }> = ({ t, y, spread = 800, n = 26 }) => (
+  <g>
+    {Array.from({ length: n }).map((_, i) => {
+      const per = 0.5 + rnd(`sp${i}`) * 0.4;
+      const a = ((t + rnd(`so${i}`) * 3) % per) / per;
+      const x = rnd(`sx${i}`) * 1080;
+      const yy = y + rnd(`sy${i}`) * spread;
+      return <ellipse key={i} cx={x} cy={yy} rx={6 + a * 26} ry={2 + a * 7} fill="none" stroke={S.rain} strokeWidth={3} opacity={(1 - a) * 0.8} />;
+    })}
+  </g>
+);
+
+export const Bird: React.FC<{ x: number; y: number; s?: number; t: number }> = ({ x, y, s = 1, t }) => {
+  const f = Math.sin(t * 14) * 14;
+  return <path d={`M ${x - 22 * s} ${y - f * s * 0.5} Q ${x - 10 * s} ${y - 12 * s} ${x} ${y} Q ${x + 10 * s} ${y - 12 * s} ${x + 22 * s} ${y - f * s * 0.5}`} stroke={K.ink} strokeWidth={4} fill="none" strokeLinecap="round" />;
+};
+
+export const Fence: React.FC<{ x0: number; x1: number; y: number }> = ({ x0, x1, y }) => {
+  const posts = [];
+  for (let x = x0; x <= x1; x += 70) posts.push(x);
+  return (
+    <g>
+      <Ln d={`M ${x0} ${y - 40} L ${x1} ${y - 40} M ${x0} ${y - 20} L ${x1} ${y - 20}`} sw={4} c={K.wood2} />
+      {posts.map((x) => <Sh key={x} d={rr(x - 6, y - 56, 12, 58, 3)} fill={K.wood} sw={3} />)}
+    </g>
+  );
+};
+
+export const Signpost: React.FC<{ x: number; y: number; arms: { text: string; dir: 1 | -1; c?: string }[] }> = ({ x, y, arms }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <Sh d={rr(-8, -260, 16, 260, 4)} fill={K.wood2} sw={4} />
+    {arms.map((a, i) => {
+      const yy = -240 + i * 66;
+      const w = a.text.length * 17 + 40;
+      const d = a.dir === 1 ? `M 0 ${yy} L ${w} ${yy} L ${w + 26} ${yy + 24} L ${w} ${yy + 48} L 0 ${yy + 48} Z` : `M 0 ${yy} L ${-w} ${yy} L ${-w - 26} ${yy + 24} L ${-w} ${yy + 48} L 0 ${yy + 48} Z`;
+      return (
+        <g key={i}>
+          <Sh d={d} fill={a.c ?? K.yellow} sw={4} op={1} />
+          <Hand x={a.dir * (w / 2 + 6)} y={yy + 36} size={32}>{a.text}</Hand>
+        </g>
+      );
+    })}
+  </g>
+);
+
+/** press camera on a tripod (foreground silhouette) */
+export const PressCam: React.FC<{ x: number; y: number; s?: number; flash?: number; flip?: boolean }> = ({ x, y, s = 1, flash = 0, flip = false }) => (
+  <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <Ln d="M 0 0 L -60 200 M 0 0 L 60 200 M 0 0 L 0 210" sw={7} />
+    <Sh d={rr(-80, -90, 160, 90, 10)} fill="#4a4a4f" op={1} />
+    <Sh d={ell(90, -45, 30, 30)} fill="#2e2e33" op={1} />
+    <Sh d={ell(90, -45, 16, 16)} fill={K.sky} op={1} sw={3} />
+    <Sh d={rr(-40, -120, 60, 30, 6)} fill="#4a4a4f" op={1} sw={3} />
+    {flash > 0 && (
+      <g opacity={flash}>
+        <circle cx={-10} cy={-105} r={60 * flash + 10} fill={K.white} opacity={0.9} />
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+          <line key={a} x1={-10} y1={-105} x2={-10 + Math.cos((a * Math.PI) / 180) * 110} y2={-105 + Math.sin((a * Math.PI) / 180) * 110} stroke={K.yellow} strokeWidth={6} strokeLinecap="round" />
+        ))}
+      </g>
+    )}
+  </g>
+);
+
+/** handheld reporter microphone poking in from the edge */
+export const Mic: React.FC<{ x: number; y: number; rot: number; c: string; label: string }> = ({ x, y, rot, c, label }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    <Sh d={rr(-14, 0, 28, 260, 10)} fill="#2e2e33" op={1} />
+    <Sh d={rr(-34, 40, 68, 50, 8)} fill={c} op={1} sw={4} />
+    <text x={0} y={74} textAnchor="middle" fontFamily="Anton, sans-serif" fontSize={22} fill={K.white}>{label}</text>
+    <Sh d={ell(0, -10, 30, 34)} fill="#5a5a60" op={1} />
+    <Ln d="M -20 -24 L 20 4 M -24 -4 L 16 24 M -10 -38 L 26 -14" sw={2} c="#2e2e33" />
+  </g>
+);

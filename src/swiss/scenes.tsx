@@ -1,6 +1,6 @@
 import React from "react";
 import { Cloud, H, K, Ln, Sh, SkyWash, Smoke, Stamp, Svg, Ticks, W, clamp, ease, easeIO, ell, lerp, ramp, rnd, rr } from "../wojtek/art";
-import { Flames, Hand, LieFlag, M, Pine, PoleFlag, Rain, S, Suit, SwissFlag, TM, Trooper } from "./art";
+import { Bird, Castle, Chalet, Cow, Fence, Flames, GrassTufts, Hand, LieFlag, M, Mic, Pine, PoleFlag, PressCam, Rain, S, Signpost, Splashes, Suit, SwissFlag, TM, Trooper } from "./art";
 
 type P = { t: number };
 const C = TM.cuts;
@@ -48,7 +48,26 @@ export const SceneHook: React.FC<P> = ({ t }) => {
         <Hand x={1000} y={700} size={40} fill="#9c917a" rot={-6}>AUSTRIA</Hand>
         <Hand x={120} y={560} size={40} fill="#9c917a" rot={-4}>FRANCE</Hand>
         <Hand x={700} y={1000} size={40} fill="#9c917a" rot={3}>ITALY</Hand>
+        <Ln d="M 360 380 L 360 1560 M 720 380 L 720 1560 M -20 1000 L 1100 1000" sw={2} c="#e4dcc8" />
+        <Sh d="M 700 600 Q 760 560 840 580 Q 880 600 820 612 Q 760 618 700 600 Z" fill={K.sky} op={0.9} sw={3} />
+        <Hand x={660} y={596} size={24} fill="#5c7d99">Lake Constance</Hand>
+        <path d="M 880 612 Q 878 650 872 690 Q 866 730 880 780" stroke={K.blue} strokeWidth={6} fill="none" opacity={0.8} />
         <Sh d={CH} fill={S.swiss} op={0.85} />
+        <Sh d="M 150 880 Q 200 850 250 868 Q 220 892 180 900 Q 150 900 150 880 Z" fill={K.sky} op={1} sw={3} />
+        <Sh d="M 560 676 Q 600 690 620 720 Q 600 724 570 700 Z" fill={K.sky} op={1} sw={3} />
+        <Sh d="M 260 740 Q 300 728 320 760 Q 296 770 268 758 Z" fill={K.sky} op={1} sw={3} />
+        {[[260, 900], [340, 890], [610, 880], [690, 850], [760, 850], [420, 905], [560, 900]].map(([mx, my], i) => (
+          <g key={i} transform={`translate(${mx} ${my}) scale(${0.55 + (i % 3) * 0.12})`}>
+            <path d="M -40 0 L 0 -56 L 40 0 Z" fill="#f2e6e0" stroke={K.ink} strokeWidth={4} filter="url(#ink)" />
+            <path d="M -14 -36 L 0 -56 L 14 -36 L 6 -32 L 0 -40 L -6 -32 Z" fill={K.white} />
+          </g>
+        ))}
+        {([["Basel", 395, 670], ["Zurich", 600, 700], ["Bern", 335, 800], ["Geneva", 190, 860], ["Lugano", 640, 905]] as [string, number, number][]).map(([n, cx, cy]) => (
+          <g key={n}>
+            <circle cx={cx} cy={cy} r={8} fill={K.ink} />
+            <Hand x={cx + 12} y={cy - 8} size={26} anchor="start" fill={K.white}>{n}</Hand>
+          </g>
+        ))}
         <SwissFlag x={500} y={790} a={130} />
         <Hand x={500} y={720} size={54} rot={-3}>SWITZERLAND</Hand>
         {/* halo: neutral */}
@@ -71,6 +90,20 @@ export const SceneHook: React.FC<P> = ({ t }) => {
           fill="none" stroke={K.ink} strokeWidth={22} strokeLinecap="round" strokeDasharray={len} strokeDashoffset={len * (1 - arrow)} filter="url(#ink)"
         />
         {arrow > 0.95 && <path d="M 840 650 L 892 694 L 828 712 Z" fill={K.ink} filter="url(#ink)" />}
+        {arrow > 0 && [0, 1, 2, 3, 4].map((i) => {
+          const f = clamp(((arrow * 1.2 + t * 0.15) % 1) - i * 0.12);
+          const hx = 560 + (870 - 560) * f, hy = 760 - Math.sin(Math.PI * f * 0.9) * 90 - 70 * f;
+          return <path key={i} transform={`translate(${hx} ${hy - 26}) scale(0.32)`} d="M -76 -20 Q 0 0 76 -20 Q 68 -34 52 -36 Q 42 -92 0 -94 Q -42 -92 -52 -36 Q -68 -34 -76 -20 Z" fill={K.olive} stroke={K.ink} strokeWidth={8} />;
+        })}
+        <g transform="translate(900 1640) rotate(-6)">
+          <Sh d="M 0 -90 L 18 -18 L 90 0 L 18 18 L 0 90 L -18 18 L -90 0 L -18 -18 Z" fill={K.sand} op={1} sw={4} />
+          <Sh d="M 0 -90 L 18 -18 L 0 0 L -18 -18 Z" fill={K.red} op={1} sw={3} />
+          <Hand x={0} y={-104} size={40}>N</Hand>
+        </g>
+        <g transform="translate(110 1660)">
+          <rect x={0} y={0} width={120} height={16} fill={K.ink} /><rect x={120} y={0} width={120} height={16} fill={K.white} stroke={K.ink} strokeWidth={4} />
+          <Hand x={0} y={60} size={30} anchor="start">0</Hand><Hand x={240} y={60} size={30} anchor="end">50 km</Hand>
+        </g>
         <Stamp x={540} y={1430} text="INVADED" t={t} at={M.invaded + 0.05} rot={-8} size={120} />
         <Stamp x={240} y={500} text="x2" t={t} at={M.once + 0.05} rot={10} size={110} />
         <Ticks x={890} y={700} r={60} t={t} on={t > M.invaded + 0.4 ? 1 : 0} />
@@ -110,7 +143,21 @@ export const SceneMarch: React.FC<P> = ({ t }) => {
       <Cloud x={820 - pan * 0.3} y={420} s={1.3} />
       <Push t={t} from={s0} to={C[1]} a={1} b={1.06} cy={800}>
         <Mountains y={900} c="#b4bccb" />
+        <Chalet x={130} y={905} s={0.4} lit />
+        <Chalet x={260} y={898} s={0.33} />
+        <g transform="translate(940 905) scale(0.5)">
+          <Sh d="M -60 0 L -60 -160 L 60 -160 L 60 0 Z" fill="#efe3c8" sw={5} />
+          <Sh d="M -30 -160 L -30 -290 L 30 -290 L 30 -160 Z" fill="#efe3c8" sw={5} />
+          <Sh d="M -40 -290 L 0 -380 L 40 -290 Z" fill={K.roof} sw={5} />
+          <Sh d={ell(0, -240, 16, 16)} fill={K.white} sw={4} op={1} />
+          <Sh d="M -76 -150 L 0 -200 L 76 -150 Z" fill={K.roof} sw={5} />
+        </g>
+        <Chalet x={820} y={902} s={0.36} lit />
         <Ground y={980} c={K.grass} />
+        <Fence x0={-20} x1={1100} y={960} />
+        {Array.from({ length: 12 }).map((_, i) => (
+          <Trooper key={`f${i}`} x={((i * 100 + pan * 0.6) % 1260) - 90} y={880} s={0.26} t={t} phase={i * 0.9} face={lost ? "lost" : "calm"} />
+        ))}
         {/* back row (smaller), then front row */}
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <Trooper key={`b${i}`} x={((80 + i * 190 + pan) % 1260) - 90} y={920} s={0.45} t={t} phase={i * 1.3 + 0.5} face={lost ? "lost" : "calm"} />
@@ -125,8 +172,12 @@ export const SceneMarch: React.FC<P> = ({ t }) => {
           </g>
         ))}
         <Puddles />
+        <GrassTufts y={1060} seed="m" />
+        <Splashes t={t} y={1040} spread={800} />
+        <Cow x={800} y={1660} s={0.85} t={t} umbrella flip />
+        <Hand x={330} y={1560} size={44} fill="#6a6f80" rot={-4}>moo?</Hand>
       </Push>
-      <Rain t={t} />
+      <Rain t={t} n={130} />
       <Stamp x={800} y={470} text="2007" t={t} at={M.y2007 + 0.05} rot={8} size={100} />
       <Counter t={t} at={M.n170} to={170} x={300} y={480} />
     </Svg>
@@ -155,8 +206,17 @@ export const SceneBorder: React.FC<P> = ({ t }) => {
       <rect width={W} height={H} fill="#e8e9e6" />
       <SkyWash y={80} h={900} c={S.storm} />
       <Mountains y={900} c="#b4bccb" />
+      <Castle x={980 - scroll * 0.25} y={930} s={0.62} />
       <Ground y={980} c={K.grass} />
       <g transform={`translate(${-scroll} 0)`}>
+        <Fence x0={-200} x1={620} y={965} />
+        <Signpost x={560} y={985} arms={[{ text: "VADUZ 3 km", dir: 1, c: K.sky2 }, { text: "SCHWEIZ", dir: -1, c: "#f3c7c0" }]} />
+        <Chalet x={1380} y={975} s={0.45} lit />
+        <Cow x={1900} y={1450} s={0.7} t={t} />
+        <Cow x={2300} y={1600} s={0.8} t={t} flip />
+        {Array.from({ length: 26 }).map((_, i) => (
+          <ellipse key={i} cx={-200 + i * 70} cy={1080 + (i % 2) * 34} rx={16} ry={9} fill={S.mud} opacity={0.6} />
+        ))}
         {/* border stone (unmarked line in the grass) */}
         <Ln d="M 700 960 L 700 1250" sw={4} c="#8a7f68" />
         <Sh d={rr(670, 880, 60, 90, 10)} fill={K.stone} sw={4} />
@@ -171,6 +231,8 @@ export const SceneBorder: React.FC<P> = ({ t }) => {
         <PoleFlag x={1580} y={980} h={330} w={170} t={t} />
         {[1800, 2050, 2350].map((x, i) => <Pine key={i} x={x} y={985} s={0.9} />)}
       </g>
+      <GrassTufts y={1050} seed="b" />
+      <Splashes t={t} y={1040} spread={800} n={18} />
       {[0, 1, 2, 3].map((i) => (
         <Trooper key={i} x={150 + i * 240} y={1010} s={0.62} t={t} phase={i * 1.7} marching={walking} face={shocked ? "shock" : "calm"} map={i === 3} />
       ))}
@@ -225,6 +287,11 @@ export const SceneSpokesman: React.FC<P> = ({ t }) => {
         <Sh d={rr(310, 930, 460, 50, 8)} fill={K.wood2} />
         <Ln d="M 540 930 L 600 840" sw={6} />
         <Sh d={ell(606, 832, 16, 20)} fill={K.ink} inkFill />
+        <Sh d="M 400 900 L 440 900 L 436 960 L 404 960 Z" fill={K.sky2} op={1} sw={4} />
+        <Sh d="M 660 920 L 740 912 L 744 932 L 664 940 Z" fill={K.white} op={1} sw={3} />
+        <Mic x={-20} y={900} rot={-60} c={K.red} label="TV1" />
+        <Mic x={1100} y={880} rot={62} c={K.blue} label="FM" />
+        <Mic x={-10} y={1040} rot={-75} c={K.tree} label="NEWS" />
         <g transform="translate(540 1060)">
           <Sh d={rr(-150, -40, 300, 80, 8)} fill={K.white} op={1} sw={4} />
           <Hand x={0} y={16} size={40}>SPOKESMAN</Hand>
@@ -234,7 +301,8 @@ export const SceneSpokesman: React.FC<P> = ({ t }) => {
           <Sh d={ell(-200, 150, 14, 14)} fill={K.white} op={1} sw={4} />
           <Sh d={ell(-160, 110, 22, 22)} fill={K.white} op={1} sw={4} />
           <Sh d="M -150 0 Q -170 -80 -90 -90 Q -60 -150 10 -130 Q 80 -160 120 -100 Q 190 -90 170 -10 Q 200 60 120 80 Q 60 120 -10 90 Q -90 120 -120 70 Q -180 60 -150 0 Z" fill={K.white} op={1} />
-          <g transform={`translate(0 ${-6 + Math.sin(t * 8) * 6}) scale(0.8)`}><Heli t={t} /></g>
+          <g transform={`translate(-30 ${-6 + Math.sin(t * 8) * 6}) scale(0.7)`}><Heli t={t} /></g>
+          <g transform={`translate(70 ${-60 + Math.cos(t * 7) * 6}) scale(0.38)`}><Heli t={t + 0.3} /></g>
           {x && (
             <g stroke={K.red2} strokeWidth={22} strokeLinecap="round" filter="url(#ink)" opacity={xk}>
               <line x1={-120} y1={-90} x2={130} y2={80} />
@@ -243,6 +311,8 @@ export const SceneSpokesman: React.FC<P> = ({ t }) => {
           )}
         </g>
       </Push>
+      <PressCam x={190} y={1530} s={1.1} flash={[s0 + 0.4, M.spokesman, M.attack + 0.1].reduce((m, a) => Math.max(m, t > a && t < a + 0.2 ? 1 - (t - a) / 0.2 : 0), 0)} />
+      <PressCam x={880} y={1560} s={1.0} flip flash={[s0 + 1.1, M.said + 0.2, M.helicopters + 0.8].reduce((m, a) => Math.max(m, t > a && t < a + 0.2 ? 1 - (t - a) / 0.2 : 0), 0)} />
       <Stamp x={300} y={500} text="NO HARM" t={t} at={M.helicopters + 0.75} rot={-10} size={90} color={K.red2} />
     </Svg>
   );
@@ -274,6 +344,28 @@ export const SceneRewind: React.FC<P> = ({ t }) => {
           <text x={0} y={120} textAnchor="middle" fontFamily="Anton, sans-serif" fontSize={230} fill={K.ink}>{year}</text>
           {rolling && <path d={`M -260 ${-120 + flip * 340} L 260 ${-120 + flip * 340}`} stroke={K.ink} strokeWidth={4} opacity={0.4} />}
         </g>
+      </g>
+      {rolling && Array.from({ length: 6 }).map((_, i) => {
+        const a = (t * 2.2 + i / 6) % 1;
+        return (
+          <g key={i} transform={`translate(${540 + a * (i % 2 ? 420 : -420)} ${640 - a * 300 + a * a * 500}) rotate(${a * (i % 2 ? 260 : -260)})`} opacity={1 - a}>
+            <Sh d={rr(-80, -60, 160, 120, 6)} fill={K.white} op={1} sw={3} />
+            <text x={0} y={18} textAnchor="middle" fontFamily="Anton, sans-serif" fontSize={50} fill={K.ink}>{2007 - Math.floor((t * 13 + i) % 22)}</text>
+          </g>
+        );
+      })}
+      <g transform="translate(850 1680)">
+        <Sh d={ell(0, 0, 130, 130)} fill={K.white} op={1} />
+        {Array.from({ length: 12 }).map((_, i) => <line key={i} x1={Math.cos(i * 0.5236) * 100} y1={Math.sin(i * 0.5236) * 100} x2={Math.cos(i * 0.5236) * 116} y2={Math.sin(i * 0.5236) * 116} stroke={K.ink} strokeWidth={6} />)}
+        <Ln d={`M 0 0 L ${Math.sin(-t * (rolling ? 30 : 0.5)) * 90} ${-Math.cos(-t * (rolling ? 30 : 0.5)) * 90}`} sw={8} />
+        <Ln d={`M 0 0 L ${Math.sin(-t * (rolling ? 4 : 0.1)) * 60} ${-Math.cos(-t * (rolling ? 4 : 0.1)) * 60}`} sw={10} />
+        <circle r={10} fill={K.red} />
+      </g>
+      <g transform="translate(220 1680) rotate(-8)">
+        <Sh d={rr(-130, -70, 260, 140, 12)} fill="#3a3530" op={1} />
+        <Sh d={rr(-100, -40, 200, 60, 6)} fill={K.white} op={1} sw={3} />
+        <Hand x={0} y={0} size={34}>HISTORY</Hand>
+        <Sh d={ell(-60, 44, 18, 18)} fill={K.white} op={1} sw={3} /><Sh d={ell(60, 44, 18, 18)} fill={K.white} op={1} sw={3} />
       </g>
       <Stamp x={540} y={1430} text="AGAIN?!" t={t} at={M.time} rot={-6} size={110} />
     </Svg>
@@ -308,6 +400,13 @@ export const SceneStorm: React.FC<P> = ({ t }) => {
         {/* border line */}
         <path d="M 640 960 L 640 1300" stroke={K.ink} strokeWidth={6} strokeDasharray="20 18" />
         <Hand x={640} y={1340} size={40}>BORDER</Hand>
+        <Chalet x={990} y={968} s={0.42} lit />
+        <Trooper x={420} y={968} s={0.36} t={t} marching={false} face={t > boomAt ? "shock" : "calm"} />
+        <Trooper x={150} y={968} s={0.34} t={t} marching={false} face={t > boomAt ? "shock" : "calm"} />
+        {t > boomAt && [0, 1, 2, 3, 4].map((i) => {
+          const a = t - boomAt;
+          return <Bird key={i} x={820 + i * 30 + a * (120 + i * 30)} y={760 - i * 20 - a * (160 + i * 25)} s={0.9} t={t + i} />;
+        })}
         {/* Swiss side: launcher */}
         <PoleFlag x={90} y={960} h={260} w={120} t={t} swiss />
         <g transform="translate(260 950)">
@@ -324,6 +423,17 @@ export const SceneStorm: React.FC<P> = ({ t }) => {
           <Pine key={i} x={x} y={i < 3 ? 965 : 1005} s={i < 3 ? 0.9 : 1.05} burn={clamp(burn * 1.6 - i * 0.12)} t={t + i} />
         ))}
         {/* missile */}
+        {[0.12, 0.24].map((d, j) => {
+          const f2 = ramp(t, M.fired + d, M.landed + 0.25 + d);
+          if (f2 <= 0 || f2 >= 1) return null;
+          const x2 = lerp(250, 830 + j * 60, f2), y2 = 760 - Math.sin(Math.PI * f2) * (380 - j * 40) + f2 * 150;
+          return (
+            <g key={j} transform={`translate(${x2} ${y2}) rotate(${ang}) scale(1.2)`}>
+              <Sh d="M -60 -12 L 40 -12 L 70 0 L 40 12 L -60 12 Z" fill={K.white} op={1} sw={4} />
+              <Flames x={-80} y={0} s={0.22} t={t + j} />
+            </g>
+          );
+        })}
         {fly > 0 && fly < 1 && (
           <g transform={`translate(${mx} ${my}) rotate(${ang}) scale(1.6)`}>
             <Sh d="M -60 -12 L 40 -12 L 70 0 L 40 12 L -60 12 Z" fill={K.white} op={1} sw={4} />
@@ -336,10 +446,18 @@ export const SceneStorm: React.FC<P> = ({ t }) => {
           if (f <= 0 || fly >= 1) return null;
           return <circle key={i} cx={lerp(250, 860, f)} cy={760 - Math.sin(Math.PI * f) * 420 + f * 140} r={14 + i * 3} fill={K.smoke} opacity={0.4 - i * 0.04} />;
         })}
+        {t > boomAt && t < boomAt + 0.35 && (
+          <g transform={`translate(840 900) scale(${0.6 + (t - boomAt) * 3})`} opacity={1 - (t - boomAt) / 0.35}>
+            <path d="M 0 -150 L 40 -50 L 150 -60 L 60 10 L 120 110 L 0 50 L -120 110 L -60 10 L -150 -60 L -40 -50 Z" fill={K.yellow} stroke={K.ink} strokeWidth={6} />
+          </g>
+        )}
         <Smoke x={820} y={880} age={(t - boomAt) / 1.6} s={2.2} />
+        {burn > 0 && [0, 1, 2, 3].map((i) => <Smoke key={i} x={780 + i * 40} y={700} age={(t * 0.5 + i * 0.25) % 1} s={1.2 + i * 0.2} />)}
         <Smoke x={900} y={860} age={(t - boomAt - 0.15) / 1.6} s={1.6} />
       </Push>
-      <Rain t={t} op={0.5} />
+      <GrassTufts y={1050} seed="s" c={S.pine} />
+      <Splashes t={t} y={1040} spread={800} n={22} />
+      <Rain t={t} op={0.55} n={150} speed={1.3} />
       <Stamp x={300} y={480} text="1985" t={t} at={s0 + 0.05} rot={-8} size={100} />
       <Stamp x={730} y={500} text="OOPS (AGAIN)" t={t} at={M.fire} rot={6} size={60} />
     </Svg>
@@ -357,7 +475,10 @@ export const SceneNoArmy: React.FC<P> = ({ t }) => {
       <SkyWash y={80} h={900} c={K.sky2} />
       <Push t={t} from={s0} to={TM.endCardStart} a={1} b={1.06} cy={800}>
         <Mountains y={900} />
+        <Castle x={190} y={930} s={0.6} />
         <Ground y={980} c={K.grass} />
+        <Fence x0={640} x1={1100} y={975} />
+        {[0, 1, 2].map((i) => <Bird key={i} x={((t - s0) * 90 + 600 + i * 70) % 1200} y={560 + i * 30} s={0.8} t={t + i} />)}
         {/* empty sentry box */}
         <g transform="translate(540 990) scale(0.85)">
           <Sh d="M -150 0 L -150 -420 L 150 -420 L 150 0 Z" fill={K.white} op={1} />
@@ -368,6 +489,22 @@ export const SceneNoArmy: React.FC<P> = ({ t }) => {
             <Sh d={rr(-250, -50, 500, 90, 10)} fill={K.white} op={1} />
             <Hand x={0} y={20} size={50}>LIECHTENSTEIN ARMY</Hand>
           </g>
+          <g opacity={0.8}>
+            <path d="M -110 -330 L -30 -330 M -110 -330 L -110 -250 M -110 -330 L -50 -270 M -94 -330 Q -100 -310 -110 -312 M -70 -330 Q -80 -296 -110 -290 M -50 -330 Q -66 -280 -110 -266" stroke={K.white} strokeWidth={3} fill="none" />
+          </g>
+          <Ln d="M 60 -300 L 60 -284" sw={4} c={K.white} />
+          <g transform="translate(60 -262) scale(0.4)">
+            <Sh d="M -76 -20 Q 0 0 76 -20 Q 68 -34 52 -36 Q 42 -92 0 -94 Q -42 -92 -52 -36 Q -68 -34 -76 -20 Z" fill="#8f8a70" />
+          </g>
+          <g transform="translate(-40 6)">
+            <Sh d={ell(0, -26, 60, 28)} fill={K.sand2} />
+            <Sh d={ell(52, -40, 26, 22)} fill={K.sand2} />
+            <Sh d="M 34 -58 L 40 -76 L 50 -60 Z M 56 -60 L 66 -76 L 70 -56 Z" fill={K.sand2} sw={3} />
+            <Ln d="M 44 -40 q 6 4 12 0 M 60 -40 q 6 4 12 0" sw={3} />
+            <Ln d="M -56 -16 Q -90 -10 -70 -40" sw={6} />
+            <Hand x={110} y={-90 - Math.sin(t * 2) * 10} size={40} fill="#7c7c7c">z</Hand>
+            <Hand x={140} y={-130 - Math.sin(t * 2 + 1) * 10} size={52} fill="#7c7c7c">Z</Hand>
+          </g>
           {/* note pinned on the box */}
           <g opacity={note} transform={`translate(70 -230) rotate(${6 - 6 * note}) scale(${0.8 + 0.2 * note})`}>
             <Sh d={rr(-100, -70, 200, 140, 6)} fill="#fff6b8" op={1} sw={4} />
@@ -377,6 +514,8 @@ export const SceneNoArmy: React.FC<P> = ({ t }) => {
           </g>
         </g>
         <PoleFlag x={880} y={990} h={300} w={150} t={t} />
+        <Cow x={830} y={1660} s={0.9} t={t} flip />
+        <GrassTufts y={1050} seed="n" />
         {/* tumbleweed */}
         <g transform={`translate(${-150 + tw} ${950 - Math.abs(Math.sin(t * 5)) * 40}) rotate(${t * 400})`}>
           <circle r={50} fill="none" stroke={K.wood2} strokeWidth={5} filter="url(#ink)" />
