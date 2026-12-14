@@ -44,13 +44,13 @@ export const SceneHook: React.FC<{ t: number }> = ({ t }) => {
   return (
     <AbsoluteFill style={{ background: C.yellow }}>
       <Svg>
-        <g transform={`rotate(${t * 4} 540 760)`}>
+        <g transform={`rotate(${t * 4} 540 680)`}>
           {Array.from({ length: 24 }).map((_, i) => (
-            <path key={i} d="M540 760 L-1400 640 L-1400 880Z" fill="#E8A915" opacity={0.45} transform={`rotate(${i * 15} 540 760)`} />
+            <path key={i} d="M540 680 L-1400 560 L-1400 800Z" fill="#E8A915" opacity={0.45} transform={`rotate(${i * 15} 540 680)`} />
           ))}
         </g>
         <rect width={1080} height={1920} fill="url(#halftone)" />
-        <g transform={`translate(540 760) rotate(${shake}) scale(${lerp(0.8, 1, k)})`}>
+        <g transform={`translate(540 700) rotate(${shake}) scale(${lerp(0.7, 0.84, k)})`}>
           {/* motion lines */}
           {[-1, 1].map((d) => [0, 1, 2].map((i) => <path key={`${d}${i}`} d={`M${d * (330 + i * 26)} ${-60 + i * 50} q${d * 20} 30 0 60`} stroke={C.ink} strokeWidth={10} fill="none" strokeLinecap="round" opacity={0.5 + 0.5 * Math.sin(t * 12 + i)} />))}
           {/* crown + side buttons */}
@@ -87,11 +87,11 @@ export const SceneHook: React.FC<{ t: number }> = ({ t }) => {
           <path d="M-230 -110 A250 250 0 0 1 -60 -250 L-40 -210 A210 210 0 0 0 -190 -90Z" fill="#fff" opacity={0.45} />
         </g>
       </Svg>
-      <div style={{ position: "absolute", top: 1100, width: 1080, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 24, transform: `scale(${t < 2.6 ? 1 : 1 + 0.08 * Math.max(0, 1 - (t - 2.6) * 4)})` }}>
-        <span style={{ fontFamily: F.display, fontSize: 230, color: C.ink, lineHeight: 1, fontVariantNumeric: "tabular-nums", textShadow: `8px 8px 0 ${C.red}` }}>{years}</span>
+      <div style={{ position: "absolute", top: 985, width: 1080, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 24, transform: `scale(${t < 2.6 ? 1 : 1 + 0.08 * Math.max(0, 1 - (t - 2.6) * 4)})` }}>
+        <span style={{ fontFamily: F.display, fontSize: 200, color: C.ink, lineHeight: 1, fontVariantNumeric: "tabular-nums", textShadow: `8px 8px 0 ${C.red}` }}>{years}</span>
         <span style={{ fontFamily: F.display, fontSize: 110, color: C.ink, lineHeight: 1 }}>YEARS</span>
       </div>
-      <Kicker t={t} at={2.2} y={1350} bg={C.red} color="#fff">FOR ONE MARATHON</Kicker>
+      <Kicker t={t} at={2.2} y={1225} bg={C.red} color="#fff">FOR ONE MARATHON</Kicker>
     </AbsoluteFill>
   );
 };
@@ -636,27 +636,27 @@ export const SceneMissing: React.FC<{ t: number }> = ({ t }) => {
         <rect x={-50} y={-50} width={1180} height={2020} fill="url(#cork)" transform={`translate(${(t * 6) % 24 - 12} 0)`} />
         <rect x={0} y={0} width={1080} height={1920} fill="none" stroke={C.wood} strokeWidth={60} />
         {/* side papers */}
-        <g transform="translate(60 1180) rotate(-8)">
+        <g transform="translate(60 1040) rotate(-8) scale(.8)">
           <rect width={280} height={340} fill="#F4EEDC" />
           <rect x={20} y={20} width={240} height={50} fill={C.ink} />
           {Array.from({ length: 10 }).map((_, i) => <rect key={i} x={20} y={90 + i * 22} width={i % 3 === 2 ? 150 : 240} height={8} fill="#B5AE9E" />)}
           <circle cx={140} cy={8} r={12} fill="#2E6BD9" />
         </g>
-        <g transform="translate(760 1160) rotate(6)">
+        <g transform="translate(130 1180) rotate(6) scale(.7)">
           <rect width={260} height={200} fill="#FFF38A" />
           {Array.from({ length: 5 }).map((_, i) => <path key={i} d={`M20 ${50 + i * 30} q60 -8 120 0 t100 0`} stroke="#6B5A2A" strokeWidth={4} fill="none" />)}
           <circle cx={130} cy={8} r={12} fill={C.green} />
         </g>
-        <path d={`M200 1190 Q520 ${1100 + Math.sin(t * 2) * 25} 890 1170`} stroke={C.red} strokeWidth={5} fill="none" />
+        <path d={`M200 1060 Q520 ${980 + Math.sin(t * 2) * 25} 890 1040`} stroke={C.red} strokeWidth={5} fill="none" />
       </Svg>
       {/* police notice */}
-      <div style={{ position: "absolute", left: 170, top: 330, width: 740, height: 860, background: "#F7F0E1", boxShadow: "0 20px 0 rgba(0,0,0,.25)", transform: `rotate(${wob - 1.5}deg)`, textAlign: "center", border: "4px solid #D6CBB3" }}>
+      <div style={{ position: "absolute", left: 170, top: 330, width: 740, height: 780, background: "#F7F0E1", boxShadow: "0 20px 0 rgba(0,0,0,.25)", transform: `rotate(${wob - 1.5}deg)`, textAlign: "center", border: "4px solid #D6CBB3" }}>
         <div style={{ position: "absolute", left: 350, top: -18, width: 36, height: 36, borderRadius: 18, background: C.red, boxShadow: "0 4px 0 rgba(0,0,0,.3)" }} />
         <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: 24, letterSpacing: 6, color: C.mute, marginTop: 30 }}>STOCKHOLM POLICE · 1912</div>
         <div style={{ fontFamily: F.display, fontSize: 140, color: C.ink, lineHeight: 1, letterSpacing: 4 }}>SAKNAD</div>
         <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: 32, color: C.red, letterSpacing: 10 }}>MISSING PERSON</div>
-        <svg width={360} height={380} style={{ marginTop: 22, background: "#E9DFC9", border: `6px solid ${C.ink}` }}>
-          <g transform="translate(180 480) scale(1.35)" style={{ filter: "grayscale(1) sepia(.6)" }}>
+        <svg width={300} height={300} style={{ marginTop: 18, background: "#E9DFC9", border: `6px solid ${C.ink}` }}>
+          <g transform="translate(150 400) scale(1.12)" style={{ filter: "grayscale(1) sepia(.6)" }}>
             <Person x={0} y={0} kind="man" top="#FAFAF5" smile={false} />
           </g>
         </svg>
@@ -668,7 +668,7 @@ export const SceneMissing: React.FC<{ t: number }> = ({ t }) => {
       </div>
       <Stamp t={t} at={s + 1.15} text="STILL MISSING" x={560} y={900} size={110} />
       {showCal && (
-        <div style={{ position: "absolute", left: 360, top: 1150, width: 360, transform: `rotate(2deg) scale(${ease(ramp(t, L("11"), L("11") + 0.25))})` }}>
+        <div style={{ position: "absolute", left: 640, top: 1000, width: 360, transformOrigin: "top left", transform: `rotate(4deg) scale(${0.72 * ease(ramp(t, L("11"), L("11") + 0.25))})` }}>
           <div style={{ background: C.red, height: 70, borderRadius: "16px 16px 0 0", display: "flex", justifyContent: "space-around", alignItems: "center" }}>
             {[0, 1].map((i) => <div key={i} style={{ width: 20, height: 40, borderRadius: 10, background: "#555", marginTop: -40 }} />)}
           </div>
@@ -760,12 +760,12 @@ export const SceneTime: React.FC<{ t: number }> = ({ t }) => {
           </g>
         ))}
         {/* scoreboard */}
-        <rect x={115} y={400} width={850} height={1000} rx={28} fill="#2B2E3E" stroke="#4A4F66" strokeWidth={10} />
+        <rect x={115} y={400} width={850} height={860} rx={28} fill="#2B2E3E" stroke="#4A4F66" strokeWidth={10} />
         {bulbs.map((_, i) => {
           const on = Math.floor(t * 8 + i) % 3 === 0;
           const per = i / bulbs.length;
           const bx = per < 0.5 ? 145 + per * 2 * 790 : 145 + (per - 0.5) * 2 * 790;
-          const by = per < 0.5 ? 425 : 1375;
+          const by = per < 0.5 ? 425 : 1235;
           return <circle key={i} cx={bx} cy={by} r={9} fill={on ? C.yellow : "#6B5A2A"} />;
         })}
       </Svg>
@@ -776,15 +776,15 @@ export const SceneTime: React.FC<{ t: number }> = ({ t }) => {
           const rolling = t > at[i] - 0.2 && t < at[i] + 0.25;
           const shown = rolling ? n.replace(/\d/g, (_, j) => String(Math.floor(random(`d${i}${j}${Math.floor(t * 24)}`) * 10))) : t >= at[i] ? n : n.replace(/\d/g, "0");
           return (
-            <div key={u} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "10px 0", opacity: lerp(0.35, 1, k) }}>
+            <div key={u} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "4px 0", opacity: lerp(0.35, 1, k) }}>
               <div style={{ display: "flex", gap: 8 }}>
                 {shown.split("").map((ch, j) =>
                   ch === "." ? (
-                    <span key={j} style={{ fontFamily: F.display, fontSize: 90, color: C.paper, alignSelf: "flex-end" }}>.</span>
+                    <span key={j} style={{ fontFamily: F.display, fontSize: 80, color: C.paper, alignSelf: "flex-end" }}>.</span>
                   ) : (
-                    <div key={j} style={{ position: "relative", width: 82, height: 118, background: "#15161F", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "inset 0 -4px 0 #000" }}>
-                      <span style={{ fontFamily: F.display, fontSize: 96, color: i === 0 ? C.yellow : C.paper }}>{ch}</span>
-                      <div style={{ position: "absolute", left: 0, right: 0, top: 57, height: 4, background: "#000" }} />
+                    <div key={j} style={{ position: "relative", width: 76, height: 104, background: "#15161F", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "inset 0 -4px 0 #000" }}>
+                      <span style={{ fontFamily: F.display, fontSize: 84, color: i === 0 ? C.yellow : C.paper }}>{ch}</span>
+                      <div style={{ position: "absolute", left: 0, right: 0, top: 50, height: 4, background: "#000" }} />
                     </div>
                   ),
                 )}
@@ -794,7 +794,7 @@ export const SceneTime: React.FC<{ t: number }> = ({ t }) => {
           );
         })}
       </div>
-      <Stamp t={t} at={LE("15") + 0.05} text="WORLD'S SLOWEST" x={540} y={1410} color={C.yellow} size={80} rot={-5} solid />
+      <Stamp t={t} at={LE("15") + 0.05} text="WORLD'S SLOWEST" x={540} y={1240} color={C.yellow} size={76} rot={-5} solid />
     </AbsoluteFill>
   );
 };
@@ -805,12 +805,12 @@ export const SceneFamily: React.FC<{ t: number }> = ({ t }) => {
   const span = LE("16") - s;
   const tops = ["#C0392B", "#2E6BD9", "#E9C46A", "#3B9C6B", "#6C4F8C", "#D97E3A", "#F4F1EA", "#E85D75", "#4AA3A2", "#8B5A2B"];
   type P = { x: number; y: number; s: number; kind: "man" | "woman" | "kid" | "old" | "oldwoman"; at: number; top: string; hair?: string };
-  const back: P[] = Array.from({ length: 6 }, (_, i) => ({ x: 210 + i * 132, y: 1070, s: 0.62, kind: i % 2 ? "woman" : "man", at: s + 0.5 * span + i * 0.1, top: tops[i] }));
+  const back: P[] = Array.from({ length: 6 }, (_, i) => ({ x: 210 + i * 132, y: 940, s: 0.56, kind: i % 2 ? "woman" : "man", at: s + 0.5 * span + i * 0.1, top: tops[i] }));
   const mid: P[] = [
-    { x: 450, y: 1225, s: 0.7, kind: "old", at: s + 0.05, top: "#3A3A46" },
-    { x: 630, y: 1225, s: 0.7, kind: "oldwoman", at: s + 0.35 * span, top: "#8E3B46" },
+    { x: 455, y: 1085, s: 0.62, kind: "old", at: s + 0.05, top: "#3A3A46" },
+    { x: 625, y: 1085, s: 0.62, kind: "oldwoman", at: s + 0.35 * span, top: "#8E3B46" },
   ];
-  const front: P[] = Array.from({ length: 10 }, (_, i) => ({ x: 200 + i * 76, y: 1375, s: 0.56, kind: "kid", at: s + 0.72 * span + i * 0.06, top: tops[(i + 3) % tops.length], hair: ["#1E1A1A", "#2A1A10", "#3A2A1A"][i % 3] }));
+  const front: P[] = Array.from({ length: 10 }, (_, i) => ({ x: 200 + i * 76, y: 1225, s: 0.5, kind: "kid", at: s + 0.72 * span + i * 0.06, top: tops[(i + 3) % tops.length], hair: ["#1E1A1A", "#2A1A10", "#3A2A1A"][i % 3] }));
   const draw = (p: P, i: number) => {
     const k = ease(ramp(t, p.at, p.at + 0.25));
     if (k === 0) return null;
@@ -826,19 +826,19 @@ export const SceneFamily: React.FC<{ t: number }> = ({ t }) => {
       <Svg>
         <rect x={-100} y={-100} width={1280} height={2120} fill="url(#wallpaper)" transform={`translate(${(t * 12) % 90 - 45} ${(t * 8) % 90 - 45})`} />
         {/* ornate frame */}
-        <rect x={60} y={500} width={960} height={960} rx={20} fill="#B8862E" />
-        <rect x={80} y={520} width={920} height={920} rx={12} fill="none" stroke="#E8C46A" strokeWidth={10} />
-        {[[80, 520], [1000, 520], [80, 1440], [1000, 1440]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={34} fill="#E8C46A" stroke="#8A6420" strokeWidth={6} />)}
-        <rect x={110} y={550} width={860} height={860} fill="#D7C7A6" />
-        <path d="M110 1150 Q540 1080 970 1150 V1410 H110Z" fill="#B9A47D" />
-        <rect x={110} y={550} width={860} height={860} fill="url(#halftone)" />
+        <rect x={60} y={490} width={960} height={810} rx={20} fill="#B8862E" />
+        <rect x={80} y={510} width={920} height={770} rx={12} fill="none" stroke="#E8C46A" strokeWidth={10} />
+        {[[80, 510], [1000, 510], [80, 1280], [1000, 1280]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={34} fill="#E8C46A" stroke="#8A6420" strokeWidth={6} />)}
+        <rect x={110} y={540} width={860} height={710} fill="#D7C7A6" />
+        <path d="M110 1020 Q540 960 970 1020 V1250 H110Z" fill="#B9A47D" />
+        <rect x={110} y={540} width={860} height={710} fill="url(#halftone)" />
         <Motes t={t} n={18} c="#E8C46A" o={0.6} seed="fm" />
         {back.map(draw)}
         {mid.map(draw)}
         {front.map(draw)}
       </Svg>
-      <div style={{ position: "absolute", top: 320, width: 1080, textAlign: "center", fontFamily: F.display, fontSize: 92, color: C.ink, opacity: ease(ramp(t, s, s + 0.3)), textShadow: `5px 5px 0 ${C.yellow}` }}>“IT WAS A LONG TRIP.”</div>
-      <div style={{ position: "absolute", top: 1418, width: 1080, display: "flex", justifyContent: "center", gap: 18 }}>
+      <div style={{ position: "absolute", top: 320, width: 1080, textAlign: "center", fontFamily: F.display, fontSize: 76, color: C.ink, opacity: ease(ramp(t, s, s + 0.3)), textShadow: `5px 5px 0 ${C.yellow}` }}>“IT WAS A LONG TRIP.”</div>
+      <div style={{ position: "absolute", top: 418, width: 1080, display: "flex", justifyContent: "center", gap: 18 }}>
         {[
           ["1", "WIFE", mid.slice(1)],
           [String(count(back)), "KIDS", back],

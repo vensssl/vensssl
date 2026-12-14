@@ -35,7 +35,8 @@ const GROUPS: Group[] = (() => {
   ws.forEach((w, i) => {
     cur.push(w);
     const next = ws[i + 1];
-    if (cur.length >= 3 || /[.,!?…]$/.test(w.text) || !next || next.line !== w.line) {
+    const len = cur.map((x) => x.text).join(" ").length;
+    if (cur.length >= 3 || /[.,!?…]$/.test(w.text) || !next || next.line !== w.line || len + 1 + next.text.length > 16) {
       out.push({ words: cur, start: cur[0].start, end: w.end });
       cur = [];
     }
