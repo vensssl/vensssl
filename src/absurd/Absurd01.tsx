@@ -4,10 +4,10 @@ import "@fontsource/montserrat/800.css";
 import React, { useEffect, useState } from "react";
 import { AbsoluteFill, Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import words from "../../public/absurd-01/words.json";
-import { ease, lerp, ramp } from "../blackout/theme";
+import { clamp, ease, easeIO, lerp, ramp } from "../blackout/theme";
 
 // ABSURD brand: warm paper, heavy ink, one loud yellow.
-import { C, F } from "./art";
+import { C, F, Motes } from "./art";
 import { EndCard, L, SceneCouch, SceneFamily, SceneFinish, SceneHeat, SceneHome, SceneHook, SceneMissing, SceneRoute, SceneStockholm, SceneTime, T } from "./scenes";
 const AUDIO = staticFile("absurd-01/audio.wav");
 
@@ -64,6 +64,19 @@ const Captions: React.FC<{ t: number; dark: boolean }> = ({ t, dark }) => {
   );
 };
 
+// Slow camera on every scene: push in, drift sideways (alternating), tiny handheld sway.
+const camera = (t: number, idx: number, k: number) => {
+  const from = SCENES[idx].from;
+  const to = SCENES[idx + 1]?.from ?? T.duration;
+  const u = clamp((t - from) / Math.max(0.5, to - from));
+  const dir = idx % 2 ? 1 : -1;
+  const zoom = lerp(1.09, 1.17, easeIO(u)) * lerp(1.06, 1, k);
+  const px = dir * lerp(-28, 28, easeIO(u)) + Math.sin(t * 0.9) * 6;
+  const py = lerp(12, -18, easeIO(u)) + Math.sin(t * 1.3 + 1) * 5;
+  const rot = Math.sin(t * 0.6 + idx) * 0.35;
+  return `translate(${px}px, ${py}px) scale(${zoom}) rotate(${rot}deg)`;
+};
+
 export const Absurd01: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -82,7 +95,12 @@ export const Absurd01: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.ink }}>
       <Audio src={AUDIO} />
-      <AbsoluteFill style={{ transform: `scale(${lerp(1.06, 1, k)})` }}>{SCENES[idx].render(t)}</AbsoluteFill>
+      <AbsoluteFill style={{ transform: camera(t, idx, k), transformOrigin: "50% 24%" }}>{SCENES[idx].render(t)}</AbsoluteFill>
+      {inStory && (
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+          <Motes t={t} n={20} c={dark ? "#FFC531" : "#ffffff"} o={0.35} seed="g" />
+        </svg>
+      )}
       {inStory && (
         <>
           {/* paper texture */}

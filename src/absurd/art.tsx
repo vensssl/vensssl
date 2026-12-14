@@ -181,8 +181,8 @@ export const Cloud: React.FC<{ x: number; y: number; s?: number; o?: number }> =
   </g>
 );
 
-export const Pine: React.FC<{ x: number; y: number; s?: number; c?: string }> = ({ x, y, s = 1, c = "#3E6B3A" }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
+export const Pine: React.FC<{ x: number; y: number; s?: number; c?: string; t?: number }> = ({ x, y, s = 1, c = "#3E6B3A", t = 0 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s}) skewX(${Math.sin(t * 1.4 + x * 0.01) * 3})`}>
     <rect x={-8} y={-30} width={16} height={34} fill={C.woodD} />
     <path d="M0 -230 L-60 -110 L60 -110Z" fill={c} />
     <path d="M0 -180 L-76 -60 L76 -60Z" fill={c} />
@@ -191,8 +191,8 @@ export const Pine: React.FC<{ x: number; y: number; s?: number; c?: string }> = 
   </g>
 );
 
-export const Birch: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
+export const Birch: React.FC<{ x: number; y: number; s?: number; t?: number }> = ({ x, y, s = 1, t = 0 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s}) skewX(${Math.sin(t * 1.2 + x * 0.02) * 4})`}>
     <rect x={-10} y={-200} width={20} height={204} fill="#F2EEE6" />
     {[-180, -140, -96, -60, -24].map((yy, i) => <rect key={i} x={i % 2 ? -10 : -2} y={yy} width={12} height={5} fill="#333" />)}
     <circle cx={-40} cy={-220} r={58} fill="#8DBA5A" />
@@ -315,4 +315,29 @@ export const Defs: React.FC = () => (
       ))}
     </pattern>
   </defs>
+);
+
+/** a small flock crossing the sky */
+export const Birds: React.FC<{ t: number; y: number; n?: number; speed?: number; seed?: string; c?: string }> = ({ t, y, n = 4, speed = 70, seed = "b", c = "#2B2B33" }) => (
+  <g>
+    {Array.from({ length: n }).map((_, i) => {
+      const x = ((t * speed + random(seed + i) * 1400) % 1400) - 160;
+      const yy = y + random(seed + "y" + i) * 160 + Math.sin(t * 2 + i) * 10;
+      const f = Math.sin(t * 12 + i * 2) * 12;
+      return <path key={i} d={`M${x - 22} ${yy - f} Q${x - 10} ${yy - 8} ${x} ${yy} Q${x + 10} ${yy - 8} ${x + 22} ${yy - f}`} stroke={c} strokeWidth={5} fill="none" strokeLinecap="round" />;
+    })}
+  </g>
+);
+
+/** floating dust / sparkle motes, drifting up with a little wobble */
+export const Motes: React.FC<{ t: number; n?: number; c?: string; o?: number; seed?: string }> = ({ t, n = 26, c = "#fff", o = 0.5, seed = "m" }) => (
+  <g>
+    {Array.from({ length: n }).map((_, i) => {
+      const sp = 20 + random(seed + "s" + i) * 50;
+      const x = random(seed + "x" + i) * 1080 + Math.sin(t * 0.8 + i) * 30;
+      const y = 1920 - ((t * sp + random(seed + "y" + i) * 1920) % 1920);
+      const r = 2 + random(seed + "r" + i) * 5;
+      return <circle key={i} cx={x} cy={y} r={r} fill={c} opacity={o * (0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + i)))} />;
+    })}
+  </g>
 );

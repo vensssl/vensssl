@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, random } from "remotion";
 import timing from "../../public/absurd-01/timing.json";
 import { clamp, ease, easeIO, lerp, ramp } from "../blackout/theme";
-import { Birch, C, Cloud, Crowd, Defs, F, Flag, Person, Pine, Runner, Sun } from "./art";
+import { Birch, Birds, C, Cloud, Crowd, Defs, F, Flag, Motes, Person, Pine, Runner, Sun } from "./art";
 
 export const T = timing as unknown as { lines: Record<string, [number, number]>; endCardStart: number; duration: number };
 export const L = (id: string) => T.lines[id][0];
@@ -102,6 +102,7 @@ const Stadium: React.FC<{ t: number; cheer?: number; modern?: boolean }> = ({ t,
     <rect width={1080} height={1920} fill="url(#skyDay)" />
     <Cloud x={(200 + t * 18) % 1400 - 160} y={420} s={0.9} />
     <Cloud x={(760 + t * 12) % 1400 - 160} y={340} s={0.7} o={0.9} />
+    <Birds t={t} y={300} n={5} seed={modern ? "bm" : "bs"} />
     {/* towers */}
     {[90, 990].map((x, i) => (
       <g key={i} transform={`translate(${x} 0)`}>
@@ -139,6 +140,13 @@ const Stadium: React.FC<{ t: number; cheer?: number; modern?: boolean }> = ({ t,
     {/* cinder track */}
     <rect x={0} y={1100} width={1080} height={820} fill={modern ? "#B5583F" : "#B98A5E"} />
     {Array.from({ length: 6 }).map((_, i) => <rect key={i} x={0} y={1130 + i * 70 + i * i * 6} width={1080} height={5 + i} fill="#F6EFE2" opacity={0.75} />)}
+    {/* track texture rushing past */}
+    {Array.from({ length: 30 }).map((_, i) => {
+      const row = i % 6;
+      const sp = 180 + row * 70;
+      const x = 1200 - ((t * sp + random(`tk${i}`) * 1300) % 1300);
+      return <rect key={`k${i}`} x={x} y={1150 + row * 75 + row * row * 6} width={30 + row * 8} height={4 + row} rx={2} fill="#00000022" />;
+    })}
     <rect x={0} y={1100} width={1080} height={820} fill="url(#halftone)" />
   </>
 );
@@ -174,7 +182,7 @@ export const SceneStockholm: React.FC<{ t: number }> = ({ t }) => {
       </div>
       {/* vintage ticket */}
       {t > s + 2.3 && (
-        <div style={{ position: "absolute", top: 330, width: 1080, display: "flex", justifyContent: "center" }}>
+        <div style={{ position: "absolute", top: 395, width: 1080, display: "flex", justifyContent: "center" }}>
           <div style={{ transform: `scale(${lerp(0.5, 1, ease(ramp(t, s + 2.3, s + 2.6)))}) rotate(-2deg)`, background: C.cream, border: `8px solid ${C.ink}`, borderRadius: 16, padding: "10px 40px", textAlign: "center", boxShadow: "10px 10px 0 rgba(0,0,0,.25)" }}>
             <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: 24, letterSpacing: 6, color: C.mute }}>OLYMPIC MARATHON · 14 JULY</div>
             <div style={{ fontFamily: F.display, fontSize: 110, lineHeight: 1, color: C.ink }}>
@@ -206,13 +214,18 @@ export const SceneHeat: React.FC<{ t: number }> = ({ t }) => {
         {/* hills, trees, fence */}
         <path d="M0 960 Q200 880 420 940 T820 920 T1080 930 V1920 H0Z" fill="#B7A25A" />
         <path d="M0 1010 Q260 960 540 1000 T1080 990 V1920 H0Z" fill="#C9B26A" />
-        {[60, 160, 900, 1010].map((x, i) => <Pine key={i} x={x} y={1000 + (i % 2) * 20} s={0.7 + (i % 2) * 0.15} c="#6E7B3A" />)}
-        <Birch x={250} y={1010} s={0.6} />
-        <Birch x={800} y={1000} s={0.55} />
+        {[60, 160, 900, 1010].map((x, i) => <Pine key={i} x={x} y={1000 + (i % 2) * 20} s={0.7 + (i % 2) * 0.15} c="#6E7B3A" t={t} />)}
+        <Birch x={250} y={1010} s={0.6} t={t} />
+        <Birch x={800} y={1000} s={0.55} t={t} />
         {/* dusty road */}
         <path d="M380 1010 L700 1010 L1180 1920 L-100 1920Z" fill="#D9BF87" />
-        <path d="M535 1030 L545 1030 L600 1920 L480 1920Z" fill="#C7A86E" />
-        {Array.from({ length: 8 }).map((_, i) => <rect key={i} x={20 + i * 140} y={1060} width={10} height={60} fill={C.woodD} />)}
+        {Array.from({ length: 8 }).map((_, i) => {
+          const u = ((t * 0.6 + i / 8) % 1) ** 2;
+          const y = lerp(1030, 1920, u), w = lerp(4, 40, u), h = lerp(10, 110, u);
+          return <rect key={`d${i}`} x={540 - w / 2} y={y} width={w} height={h} fill="#C7A86E" />;
+        })}
+        {Array.from({ length: 9 }).map((_, i) => <rect key={i} x={((i * 140 - t * 90) % 1260 + 1260) % 1260 - 90} y={1060} width={10} height={60} fill={C.woodD} />)}
+        <Birds t={t} y={760} n={3} seed="hb" speed={50} />
         <rect x={0} y={1072} width={1080} height={6} fill={C.woodD} />
         {/* heat haze */}
         {Array.from({ length: 6 }).map((_, i) => {
@@ -268,11 +281,13 @@ const SceneMap: React.FC<{ t: number }> = ({ t }) => {
     <AbsoluteFill>
       <Svg>
         <rect width={1080} height={1920} fill="#EADCB9" />
+        <g transform={`translate(${lerp(60, -60, prog)} ${lerp(-40, 60, prog)}) rotate(${lerp(-2, 2, prog)} 540 960)`}>
+        <rect x={-200} y={-200} width={1480} height={2320} fill="#EADCB9" />
         {/* water */}
         <path d="M0 300 Q180 420 120 620 Q60 820 260 900 Q120 1000 0 980Z" fill="#9EC3CF" />
         <path d="M1080 900 Q900 980 960 1160 Q1000 1340 820 1420 Q980 1500 1080 1480Z" fill="#9EC3CF" />
         <path d="M560 1180 q60 -30 120 0 q40 60 -20 90 q-80 20 -100 -90Z" fill="#9EC3CF" />
-        {Array.from({ length: 10 }).map((_, i) => <path key={i} d={`M${30 + (i % 3) * 50} ${400 + i * 55} q12 -8 24 0 q12 8 24 0`} stroke="#6E9AAA" strokeWidth={3} fill="none" />)}
+        {Array.from({ length: 10 }).map((_, i) => <path key={i} d={`M${30 + (i % 3) * 50 + Math.sin(t * 2 + i) * 10} ${400 + i * 55} q12 -8 24 0 q12 8 24 0`} stroke="#6E9AAA" strokeWidth={3} fill="none" />)}
         {/* forests */}
         {Array.from({ length: 34 }).map((_, i) => {
           const x = 300 + random(`tx${i}`) * 740, y = 420 + random(`ty${i}`) * 1000;
@@ -310,6 +325,7 @@ const SceneMap: React.FC<{ t: number }> = ({ t }) => {
           <path d="M0 -60 L14 0 L-14 0Z" fill={C.red} />
           <text y={-74} textAnchor="middle" fontFamily={F.display} fontSize={30} fill={C.ink}>N</text>
         </g>
+        </g>
       </Svg>
       <div style={{ position: "absolute", top: 330, width: 1080, textAlign: "center" }}>
         <span style={{ fontFamily: F.display, fontSize: 170, color: C.ink, fontVariantNumeric: "tabular-nums" }}>{km} KM</span>
@@ -337,11 +353,13 @@ const SceneFarm: React.FC<{ t: number }> = ({ t }) => {
       <Svg>
         <rect width={1080} height={1920} fill="url(#skyDay)" />
         <Sun x={900} y={420} r={60} t={t} c="#FFD35A" rays="#FFF0B0" />
-        <Cloud x={200 + t * 10} y={430} s={0.8} />
+        <Cloud x={((200 + t * 25) % 1400) - 160} y={430} s={0.8} />
+        <Cloud x={((900 + t * 15) % 1400) - 160} y={330} s={0.55} o={0.9} />
+        <Birds t={t} y={520} n={4} seed="fb" />
         <path d="M0 980 Q300 900 640 960 T1080 940 V1920 H0Z" fill={C.grass} />
-        <Pine x={70} y={1000} s={0.9} />
-        <Pine x={1010} y={990} s={0.8} />
-        <Birch x={180} y={1020} s={0.7} />
+        <Pine x={70} y={1000} s={0.9} t={t} />
+        <Pine x={1010} y={990} s={0.8} t={t} />
+        <Birch x={180} y={1020} s={0.7} t={t} />
         {/* falu-red farmhouse */}
         <g transform="translate(560 1080)">
           <rect x={-340} y={-330} width={680} height={330} fill={C.falu} />
@@ -406,7 +424,7 @@ export const SceneCouch: React.FC<{ t: number }> = ({ t }) => {
   return (
     <AbsoluteFill>
       <Svg>
-        <rect width={1080} height={1920} fill="url(#wallpaper)" />
+        <rect x={-100} y={-100} width={1280} height={2120} fill="url(#wallpaper)" transform={`translate(${(t * 12) % 90 - 45} ${(t * 8) % 90 - 45})`} />
         <rect x={0} y={1180} width={1080} height={740} fill="url(#planks)" />
         <rect x={0} y={1160} width={1080} height={26} fill={C.woodD} />
         {/* window with curtains */}
@@ -424,12 +442,13 @@ export const SceneCouch: React.FC<{ t: number }> = ({ t }) => {
           {morning > 0 && <path d="M-180 120 Q-60 70 60 110 T180 90 V170 H-180Z" fill="#7DA84F" opacity={morning} />}
           <path d="M0 -190 V170 M-180 -10 H180" stroke={C.wood} strokeWidth={14} />
           <rect x={-210} y={170} width={420} height={22} fill={C.woodD} />
-          <path d={`M-240 -230 Q-200 -20 -${lerp(170, 210, morning)} 200 L-260 200 L-260 -230Z`} fill="#B5423C" />
-          <path d={`M240 -230 Q200 -20 ${lerp(170, 210, morning)} 200 L260 200 L260 -230Z`} fill="#B5423C" />
+          <path d={`M-240 -230 Q${-200 + Math.sin(t * 1.5) * 12} -20 -${lerp(170, 210, morning)} 200 L-260 200 L-260 -230Z`} fill="#B5423C" />
+          <path d={`M240 -230 Q${200 + Math.sin(t * 1.5 + 1) * 12} -20 ${lerp(170, 210, morning)} 200 L260 200 L260 -230Z`} fill="#B5423C" />
           <rect x={-280} y={-250} width={560} height={26} rx={10} fill={C.woodD} />
         </g>
         {/* sunbeam */}
         {morning > 0 && <path d="M140 420 L480 420 L1080 1500 L560 1500Z" fill="#FFE9A0" opacity={0.28 * morning} />}
+        <g opacity={0.3 + 0.7 * morning}><Motes t={t} n={22} c="#FFF3C4" o={0.7} seed="cm" /></g>
         {/* wall clock, hands spin through the night */}
         <g transform="translate(800 470)">
           <rect x={-10} y={-120} width={20} height={20} fill={C.woodD} />
@@ -567,7 +586,7 @@ export const SceneHome: React.FC<{ t: number }> = ({ t }) => {
     <AbsoluteFill>
       <Svg>
         <rect width={1080} height={1920} fill="#9EC3CF" />
-        {Array.from({ length: 30 }).map((_, i) => <path key={i} d={`M${(i * 137) % 1080} ${300 + ((i * 251) % 1200)} q14 -10 28 0 q14 10 28 0`} stroke="#7FA9B6" strokeWidth={4} fill="none" />)}
+        {Array.from({ length: 30 }).map((_, i) => <path key={i} d={`M${(((i * 137) + t * 40) % 1140) - 60} ${300 + ((i * 251) % 1200) + Math.sin(t * 2 + i) * 6} q14 -10 28 0 q14 10 28 0`} stroke="#7FA9B6" strokeWidth={4} fill="none" />)}
         {/* Eurasia blob */}
         <path d="M80 640 Q120 520 260 540 Q340 430 520 450 Q700 400 860 470 Q980 520 990 640 Q960 760 900 820 Q860 900 780 880 Q700 960 560 920 Q420 980 300 900 Q160 900 120 800 Q60 740 80 640Z" fill="#E6D3A8" stroke="#B8A47E" strokeWidth={6} />
         <path d="M150 600 Q200 560 240 610 Q220 700 170 690Z" fill="#D9C38F" />
@@ -614,7 +633,7 @@ export const SceneMissing: React.FC<{ t: number }> = ({ t }) => {
   return (
     <AbsoluteFill>
       <Svg>
-        <rect width={1080} height={1920} fill="url(#cork)" />
+        <rect x={-50} y={-50} width={1180} height={2020} fill="url(#cork)" transform={`translate(${(t * 6) % 24 - 12} 0)`} />
         <rect x={0} y={0} width={1080} height={1920} fill="none" stroke={C.wood} strokeWidth={60} />
         {/* side papers */}
         <g transform="translate(60 1180) rotate(-8)">
@@ -628,7 +647,7 @@ export const SceneMissing: React.FC<{ t: number }> = ({ t }) => {
           {Array.from({ length: 5 }).map((_, i) => <path key={i} d={`M20 ${50 + i * 30} q60 -8 120 0 t100 0`} stroke="#6B5A2A" strokeWidth={4} fill="none" />)}
           <circle cx={130} cy={8} r={12} fill={C.green} />
         </g>
-        <path d="M200 1190 Q520 1100 890 1170" stroke={C.red} strokeWidth={5} fill="none" />
+        <path d={`M200 1190 Q520 ${1100 + Math.sin(t * 2) * 25} 890 1170`} stroke={C.red} strokeWidth={5} fill="none" />
       </Svg>
       {/* police notice */}
       <div style={{ position: "absolute", left: 170, top: 330, width: 740, height: 860, background: "#F7F0E1", boxShadow: "0 20px 0 rgba(0,0,0,.25)", transform: `rotate(${wob - 1.5}deg)`, textAlign: "center", border: "4px solid #D6CBB3" }}>
@@ -669,7 +688,7 @@ export const SceneMissing: React.FC<{ t: number }> = ({ t }) => {
 export const SceneFinish: React.FC<{ t: number }> = ({ t }) => {
   const s = L("12");
   const run = ramp(t, L("13"), L("13") + 2.0);
-  const x = lerp(-150, 640, run);
+  const x = lerp(-150, 760, run);
   const broke = run >= 1;
   const bt = t - (L("13") + 2.0);
   const cheer = broke ? 1 : 0.3;
@@ -678,16 +697,16 @@ export const SceneFinish: React.FC<{ t: number }> = ({ t }) => {
       <Svg>
         <Stadium t={t} cheer={cheer} modern />
         {/* finish arch */}
-        <rect x={720} y={880} width={22} height={420} fill="#EDEDED" stroke={C.ink} strokeWidth={4} />
-        <rect x={1020} y={880} width={22} height={420} fill="#EDEDED" stroke={C.ink} strokeWidth={4} />
-        <rect x={690} y={830} width={400} height={74} rx={8} fill={C.ink} />
-        <text x={890} y={884} textAnchor="middle" fontFamily={F.display} fontSize={52} fill={C.yellow}>MÅL · FINISH</text>
+        <rect x={630} y={880} width={22} height={420} fill="#EDEDED" stroke={C.ink} strokeWidth={4} />
+        <rect x={930} y={880} width={22} height={420} fill="#EDEDED" stroke={C.ink} strokeWidth={4} />
+        <rect x={600} y={830} width={400} height={74} rx={8} fill={C.ink} />
+        <text x={800} y={884} textAnchor="middle" fontFamily={F.display} fontSize={52} fill={C.yellow}>MÅL · FINISH</text>
         {!broke ? (
-          <path d={`M742 1170 Q880 ${1170 + Math.sin(t * 3) * 6} 1020 1170`} stroke={C.red} strokeWidth={12} fill="none" />
+          <path d={`M652 1170 Q790 ${1170 + Math.sin(t * 3) * 6} 930 1170`} stroke={C.red} strokeWidth={12} fill="none" />
         ) : (
           <>
-            <path d={`M742 1170 Q${700 - bt * 40} 1230 ${690} ${1280}`} stroke={C.red} strokeWidth={12} fill="none" />
-            <path d="M1020 1170 Q1000 1250 990 1290" stroke={C.red} strokeWidth={12} fill="none" />
+            <path d={`M652 1170 Q${610 - bt * 40} 1230 ${600} ${1280}`} stroke={C.red} strokeWidth={12} fill="none" />
+            <path d="M930 1170 Q910 1250 900 1290" stroke={C.red} strokeWidth={12} fill="none" />
           </>
         )}
         {/* the 75-year-old finisher */}
@@ -710,11 +729,11 @@ export const SceneFinish: React.FC<{ t: number }> = ({ t }) => {
         {broke &&
           Array.from({ length: 60 }).map((_, i) => {
             const vx = (random(`cx${i}`) - 0.5) * 1100, vy = -500 - random(`cy${i}`) * 800;
-            const cxp = 880 + vx * bt, cyp = 1100 + vy * bt + 1000 * bt * bt;
+            const cxp = 790 + vx * bt, cyp = 1100 + vy * bt + 1000 * bt * bt;
             return <rect key={i} x={cxp} y={cyp} width={20} height={32} fill={[C.red, C.yellow, C.blue, C.green, "#fff"][i % 5]} transform={`rotate(${bt * 500 + i * 30} ${cxp} ${cyp})`} />;
           })}
       </Svg>
-      <div style={{ position: "absolute", top: 320, width: 1080, display: "flex", justifyContent: "center", gap: 20, alignItems: "center" }}>
+      <div style={{ position: "absolute", top: 385, width: 1080, display: "flex", justifyContent: "center", gap: 20, alignItems: "center" }}>
         <div style={{ transform: `scale(${ease(ramp(t, s + 0.1, s + 0.4))}) rotate(-3deg)`, background: C.yellow, border: `8px solid ${C.ink}`, borderRadius: 16, padding: "0 30px", fontFamily: F.display, fontSize: 150, color: C.ink, boxShadow: "10px 10px 0 rgba(0,0,0,.25)" }}>1967</div>
         <div style={{ transform: `scale(${ease(ramp(t, s + 1.6, s + 1.9))}) rotate(4deg)`, background: C.red, borderRadius: 14, padding: "10px 24px", fontFamily: F.display, fontSize: 64, color: "#fff", lineHeight: 1 }}>AGE<br />75</div>
       </div>
@@ -735,23 +754,23 @@ export const SceneTime: React.FC<{ t: number }> = ({ t }) => {
         {/* stadium night lights */}
         {[120, 960].map((x, i) => (
           <g key={i}>
-            <path d={`M${x} 330 L${x + (i ? -700 : 700)} 1600 L${x + (i ? -300 : 300)} 1600Z`} fill="#FFF7D6" opacity={0.06} />
+            <path d={`M${x} 330 L${x + (i ? -700 : 700) + Math.sin(t * 0.9 + i * 2) * 260} 1700 L${x + (i ? -300 : 300) + Math.sin(t * 0.9 + i * 2) * 260} 1700Z`} fill="#FFF7D6" opacity={0.09} />
             <rect x={x - 70} y={290} width={140} height={70} rx={8} fill="#333" />
             {[0, 1, 2].map((c) => [0, 1].map((r) => <circle key={`${c}${r}`} cx={x - 44 + c * 44} cy={310 + r * 30} r={12} fill="#FFF7D6" />))}
           </g>
         ))}
         {/* scoreboard */}
-        <rect x={70} y={400} width={940} height={1000} rx={28} fill="#2B2E3E" stroke="#4A4F66" strokeWidth={10} />
+        <rect x={115} y={400} width={850} height={1000} rx={28} fill="#2B2E3E" stroke="#4A4F66" strokeWidth={10} />
         {bulbs.map((_, i) => {
           const on = Math.floor(t * 8 + i) % 3 === 0;
           const per = i / bulbs.length;
-          const bx = per < 0.5 ? 100 + per * 2 * 880 : 100 + (per - 0.5) * 2 * 880;
+          const bx = per < 0.5 ? 145 + per * 2 * 790 : 145 + (per - 0.5) * 2 * 790;
           const by = per < 0.5 ? 425 : 1375;
           return <circle key={i} cx={bx} cy={by} r={9} fill={on ? C.yellow : "#6B5A2A"} />;
         })}
       </Svg>
       <div style={{ position: "absolute", top: 450, width: 1080, textAlign: "center", fontFamily: F.body, fontWeight: 800, fontSize: 40, letterSpacing: 8, color: C.yellow, opacity: ease(ramp(t, L("14"), L("14") + 0.3)) }}>OFFICIAL FINAL TIME</div>
-      <div style={{ position: "absolute", top: 520, left: 130, right: 130 }}>
+      <div style={{ position: "absolute", top: 520, left: 165, right: 165 }}>
         {rows.map(([n, u], i) => {
           const k = ease(ramp(t, at[i], at[i] + 0.2));
           const rolling = t > at[i] - 0.2 && t < at[i] + 0.25;
@@ -805,7 +824,7 @@ export const SceneFamily: React.FC<{ t: number }> = ({ t }) => {
   return (
     <AbsoluteFill>
       <Svg>
-        <rect width={1080} height={1920} fill="url(#wallpaper)" />
+        <rect x={-100} y={-100} width={1280} height={2120} fill="url(#wallpaper)" transform={`translate(${(t * 12) % 90 - 45} ${(t * 8) % 90 - 45})`} />
         {/* ornate frame */}
         <rect x={60} y={500} width={960} height={960} rx={20} fill="#B8862E" />
         <rect x={80} y={520} width={920} height={920} rx={12} fill="none" stroke="#E8C46A" strokeWidth={10} />
@@ -813,6 +832,7 @@ export const SceneFamily: React.FC<{ t: number }> = ({ t }) => {
         <rect x={110} y={550} width={860} height={860} fill="#D7C7A6" />
         <path d="M110 1150 Q540 1080 970 1150 V1410 H110Z" fill="#B9A47D" />
         <rect x={110} y={550} width={860} height={860} fill="url(#halftone)" />
+        <Motes t={t} n={18} c="#E8C46A" o={0.6} seed="fm" />
         {back.map(draw)}
         {mid.map(draw)}
         {front.map(draw)}
