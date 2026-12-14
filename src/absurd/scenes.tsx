@@ -502,6 +502,16 @@ export const SceneCouch: React.FC<{ t: number }> = ({ t }) => {
           <rect x={-450} y={-150} width={120} height={240} rx={55} fill="#346F53" />
           <rect x={330} y={-150} width={120} height={240} rx={55} fill="#346F53" />
           {[-360, 360].map((x) => <rect key={x} x={x - 10} y={80} width={20} height={40} fill={C.woodD} />)}
+          {/* sleeper's body, lying along the cushions */}
+          <g>
+            <path d="M-190 -150 Q-200 -110 -186 -78 L10 -74 Q24 -112 10 -152 Z" fill="#FAFAF5" stroke="#00000022" strokeWidth={2} />
+            <circle cx={-90} cy={-112} r={14} fill={C.red} />
+            <path d="M6 -150 L100 -142 L104 -84 L6 -78 Z" fill={C.navy} />
+            <path d="M100 -128 L320 -120" stroke={C.skinSh} strokeWidth={22} strokeLinecap="round" />
+            <path d="M100 -98 L318 -100" stroke={C.skin} strokeWidth={22} strokeLinecap="round" />
+            <path d="M-170 -84 Q-80 -60 0 -82" stroke={C.skin} strokeWidth={18} fill="none" strokeLinecap="round" />
+            <circle cx={4} cy={-82} r={11} fill={C.skin} />
+          </g>
           {/* sleeper */}
           <g transform="translate(-250 -110)">
             <ellipse cx={0} cy={10} rx={80} ry={44} fill={C.cream} />
@@ -511,7 +521,7 @@ export const SceneCouch: React.FC<{ t: number }> = ({ t }) => {
             <ellipse cx={46} cy={4} rx={8} ry={6 + Math.max(0, Math.sin(t * 2.6)) * 4} fill="#5A2A2A" />
             <circle cx={16} cy={-4} r={8} fill={C.red} opacity={0.25} />
           </g>
-          <g transform={`translate(0 ${lerp(-200, 0, blanket)})`} opacity={blanket}>
+          <g transform={`translate(0 ${lerp(-200, 0, blanket)})`} opacity={blanket > 0 ? 1 : 0}>
             <path d={`M-190 ${-150 - breathe} Q60 ${-200 - breathe} 300 -130 L320 -40 L-200 -40Z`} fill="#E6C27A" />
             {Array.from({ length: 6 }).map((_, i) => <path key={i} d={`M${-150 + i * 80} ${-160 - breathe} L${-150 + i * 80} -40`} stroke="#C9A35A" strokeWidth={5} />)}
             <path d={`M-190 ${-110 - breathe * 0.6} L310 -90`} stroke="#C9A35A" strokeWidth={5} />
