@@ -1,0 +1,794 @@
+[
+{
+"text": "This",
+"start": 0.5,
+"end": 0.839,
+"line": "01"
+},
+{
+"text": "man",
+"start": 0.839,
+"end": 1.116,
+"line": "01"
+},
+{
+"text": "needed",
+"start": 1.116,
+"end": 1.577,
+"line": "01"
+},
+{
+"text": "54",
+"start": 1.577,
+"end": 2.224,
+"line": "01"
+},
+{
+"text": "years",
+"start": 2.224,
+"end": 2.624,
+"line": "01"
+},
+{
+"text": "to",
+"start": 2.624,
+"end": 2.84,
+"line": "01"
+},
+{
+"text": "finish",
+"start": 2.84,
+"end": 3.301,
+"line": "01"
+},
+{
+"text": "one",
+"start": 3.301,
+"end": 3.579,
+"line": "01"
+},
+{
+"text": "marathon.",
+"start": 3.579,
+"end": 4.163,
+"line": "01"
+},
+{
+"text": "Shizo",
+"start": 4.663,
+"end": 5.098,
+"line": "02"
+},
+{
+"text": "Kanakuri",
+"start": 5.098,
+"end": 5.733,
+"line": "02"
+},
+{
+"text": "ran",
+"start": 5.733,
+"end": 6.034,
+"line": "02"
+},
+{
+"text": "for",
+"start": 6.034,
+"end": 6.335,
+"line": "02"
+},
+{
+"text": "Japan",
+"start": 6.335,
+"end": 6.769,
+"line": "02"
+},
+{
+"text": "at",
+"start": 6.769,
+"end": 7.003,
+"line": "02"
+},
+{
+"text": "the",
+"start": 7.003,
+"end": 7.304,
+"line": "02"
+},
+{
+"text": "1912",
+"start": 7.304,
+"end": 8.44,
+"line": "02"
+},
+{
+"text": "Stockholm",
+"start": 8.44,
+"end": 9.142,
+"line": "02"
+},
+{
+"text": "Olympics.",
+"start": 9.142,
+"end": 9.777,
+"line": "02"
+},
+{
+"text": "It",
+"start": 10.077,
+"end": 10.274,
+"line": "03"
+},
+{
+"text": "was",
+"start": 10.274,
+"end": 10.528,
+"line": "03"
+},
+{
+"text": "brutally",
+"start": 10.528,
+"end": 11.064,
+"line": "03"
+},
+{
+"text": "hot.",
+"start": 11.064,
+"end": 11.318,
+"line": "03"
+},
+{
+"text": "Half",
+"start": 11.318,
+"end": 11.628,
+"line": "03"
+},
+{
+"text": "the",
+"start": 11.628,
+"end": 11.882,
+"line": "03"
+},
+{
+"text": "runners",
+"start": 11.882,
+"end": 12.361,
+"line": "03"
+},
+{
+"text": "never",
+"start": 12.361,
+"end": 12.727,
+"line": "03"
+},
+{
+"text": "finished.",
+"start": 12.727,
+"end": 13.263,
+"line": "03"
+},
+{
+"text": "About",
+"start": 13.563,
+"end": 13.923,
+"line": "04"
+},
+{
+"text": "30 km",
+"start": 13.923,
+"end": 14.975,
+"line": "04"
+},
+{
+"text": "in,",
+"start": 14.975,
+"end": 15.169,
+"line": "04"
+},
+{
+"text": "he",
+"start": 15.169,
+"end": 15.363,
+"line": "04"
+},
+{
+"text": "stopped",
+"start": 15.363,
+"end": 15.834,
+"line": "04"
+},
+{
+"text": "at",
+"start": 15.834,
+"end": 16.028,
+"line": "04"
+},
+{
+"text": "a",
+"start": 16.028,
+"end": 16.166,
+"line": "04"
+},
+{
+"text": "house",
+"start": 16.166,
+"end": 16.526,
+"line": "04"
+},
+{
+"text": "and",
+"start": 16.826,
+"end": 17.064,
+"line": "05"
+},
+{
+"text": "asked",
+"start": 17.064,
+"end": 17.408,
+"line": "05"
+},
+{
+"text": "for",
+"start": 17.408,
+"end": 17.646,
+"line": "05"
+},
+{
+"text": "a",
+"start": 17.646,
+"end": 17.779,
+"line": "05"
+},
+{
+"text": "glass",
+"start": 17.779,
+"end": 18.123,
+"line": "05"
+},
+{
+"text": "of",
+"start": 18.123,
+"end": 18.308,
+"line": "05"
+},
+{
+"text": "water.",
+"start": 18.308,
+"end": 18.652,
+"line": "05"
+},
+{
+"text": "Then",
+"start": 19.102,
+"end": 19.375,
+"line": "06"
+},
+{
+"text": "he",
+"start": 19.375,
+"end": 19.549,
+"line": "06"
+},
+{
+"text": "lay",
+"start": 19.549,
+"end": 19.773,
+"line": "06"
+},
+{
+"text": "down",
+"start": 19.773,
+"end": 20.046,
+"line": "06"
+},
+{
+"text": "on",
+"start": 20.046,
+"end": 20.22,
+"line": "06"
+},
+{
+"text": "their",
+"start": 20.22,
+"end": 20.543,
+"line": "06"
+},
+{
+"text": "couch.",
+"start": 20.543,
+"end": 20.867,
+"line": "06"
+},
+{
+"text": "And",
+"start": 21.167,
+"end": 21.462,
+"line": "07"
+},
+{
+"text": "fell",
+"start": 21.462,
+"end": 21.823,
+"line": "07"
+},
+{
+"text": "asleep.",
+"start": 21.823,
+"end": 22.316,
+"line": "07"
+},
+{
+"text": "He",
+"start": 22.916,
+"end": 23.089,
+"line": "08"
+},
+{
+"text": "didn't",
+"start": 23.089,
+"end": 23.411,
+"line": "08"
+},
+{
+"text": "wake",
+"start": 23.411,
+"end": 23.683,
+"line": "08"
+},
+{
+"text": "up",
+"start": 23.683,
+"end": 23.856,
+"line": "08"
+},
+{
+"text": "until",
+"start": 23.856,
+"end": 24.178,
+"line": "08"
+},
+{
+"text": "the",
+"start": 24.178,
+"end": 24.401,
+"line": "08"
+},
+{
+"text": "next",
+"start": 24.401,
+"end": 24.673,
+"line": "08"
+},
+{
+"text": "morning.",
+"start": 24.673,
+"end": 25.094,
+"line": "08"
+},
+{
+"text": "He",
+"start": 25.494,
+"end": 25.682,
+"line": "09"
+},
+{
+"text": "was",
+"start": 25.682,
+"end": 25.924,
+"line": "09"
+},
+{
+"text": "too",
+"start": 25.924,
+"end": 26.165,
+"line": "09"
+},
+{
+"text": "embarrassed",
+"start": 26.165,
+"end": 26.837,
+"line": "09"
+},
+{
+"text": "to",
+"start": 26.837,
+"end": 27.025,
+"line": "09"
+},
+{
+"text": "tell",
+"start": 27.025,
+"end": 27.32,
+"line": "09"
+},
+{
+"text": "anyone,",
+"start": 27.32,
+"end": 27.723,
+"line": "09"
+},
+{
+"text": "so",
+"start": 27.723,
+"end": 27.911,
+"line": "09"
+},
+{
+"text": "he",
+"start": 27.911,
+"end": 28.099,
+"line": "09"
+},
+{
+"text": "just",
+"start": 28.099,
+"end": 28.395,
+"line": "09"
+},
+{
+"text": "went",
+"start": 28.395,
+"end": 28.69,
+"line": "09"
+},
+{
+"text": "home.",
+"start": 28.69,
+"end": 28.986,
+"line": "09"
+},
+{
+"text": "Sweden",
+"start": 29.386,
+"end": 29.815,
+"line": "10"
+},
+{
+"text": "listed",
+"start": 29.815,
+"end": 30.245,
+"line": "10"
+},
+{
+"text": "him",
+"start": 30.245,
+"end": 30.502,
+"line": "10"
+},
+{
+"text": "as",
+"start": 30.502,
+"end": 30.703,
+"line": "10"
+},
+{
+"text": "a",
+"start": 30.703,
+"end": 30.846,
+"line": "10"
+},
+{
+"text": "missing",
+"start": 30.846,
+"end": 31.332,
+"line": "10"
+},
+{
+"text": "person.",
+"start": 31.332,
+"end": 31.762,
+"line": "10"
+},
+{
+"text": "And",
+"start": 32.062,
+"end": 32.277,
+"line": "11"
+},
+{
+"text": "he",
+"start": 32.277,
+"end": 32.445,
+"line": "11"
+},
+{
+"text": "stayed",
+"start": 32.445,
+"end": 32.805,
+"line": "11"
+},
+{
+"text": "on",
+"start": 32.805,
+"end": 32.973,
+"line": "11"
+},
+{
+"text": "that",
+"start": 32.973,
+"end": 33.236,
+"line": "11"
+},
+{
+"text": "list",
+"start": 33.236,
+"end": 33.5,
+"line": "11"
+},
+{
+"text": "for",
+"start": 33.5,
+"end": 33.716,
+"line": "11"
+},
+{
+"text": "50",
+"start": 33.716,
+"end": 34.027,
+"line": "11"
+},
+{
+"text": "years.",
+"start": 34.027,
+"end": 34.339,
+"line": "11"
+},
+{
+"text": "In",
+"start": 34.839,
+"end": 35.078,
+"line": "12"
+},
+{
+"text": "1967,",
+"start": 35.078,
+"end": 36.511,
+"line": "12"
+},
+{
+"text": "at",
+"start": 36.511,
+"end": 36.75,
+"line": "12"
+},
+{
+"text": "75",
+"start": 36.75,
+"end": 37.604,
+"line": "12"
+},
+{
+"text": "years",
+"start": 37.604,
+"end": 38.047,
+"line": "12"
+},
+{
+"text": "old,",
+"start": 38.047,
+"end": 38.354,
+"line": "12"
+},
+{
+"text": "he",
+"start": 38.654,
+"end": 38.828,
+"line": "13"
+},
+{
+"text": "went",
+"start": 38.828,
+"end": 39.1,
+"line": "13"
+},
+{
+"text": "back",
+"start": 39.1,
+"end": 39.372,
+"line": "13"
+},
+{
+"text": "to",
+"start": 39.372,
+"end": 39.546,
+"line": "13"
+},
+{
+"text": "Stockholm",
+"start": 39.546,
+"end": 40.065,
+"line": "13"
+},
+{
+"text": "and",
+"start": 40.065,
+"end": 40.288,
+"line": "13"
+},
+{
+"text": "crossed",
+"start": 40.288,
+"end": 40.709,
+"line": "13"
+},
+{
+"text": "the",
+"start": 40.709,
+"end": 40.932,
+"line": "13"
+},
+{
+"text": "finish",
+"start": 40.932,
+"end": 41.303,
+"line": "13"
+},
+{
+"text": "line.",
+"start": 41.303,
+"end": 41.575,
+"line": "13"
+},
+{
+"text": "His",
+"start": 42.075,
+"end": 42.416,
+"line": "14"
+},
+{
+"text": "final",
+"start": 42.416,
+"end": 42.909,
+"line": "14"
+},
+{
+"text": "time?",
+"start": 42.909,
+"end": 43.325,
+"line": "14"
+},
+{
+"text": "54",
+"start": 43.625,
+"end": 44.309,
+"line": "15"
+},
+{
+"text": "years,",
+"start": 44.309,
+"end": 44.733,
+"line": "15"
+},
+{
+"text": "8 months,",
+"start": 44.733,
+"end": 45.645,
+"line": "15"
+},
+{
+"text": "6 days,",
+"start": 45.645,
+"end": 46.297,
+"line": "15"
+},
+{
+"text": "5 hours,",
+"start": 46.297,
+"end": 47.078,
+"line": "15"
+},
+{
+"text": "32 minutes,",
+"start": 47.078,
+"end": 48.316,
+"line": "15"
+},
+{
+"text": "and",
+"start": 48.316,
+"end": 48.609,
+"line": "15"
+},
+{
+"text": "20.3 seconds.",
+"start": 48.609,
+"end": 50.499,
+"line": "15"
+},
+{
+"text": "He",
+"start": 51.499,
+"end": 51.7,
+"line": "16"
+},
+{
+"text": "said",
+"start": 51.7,
+"end": 52.017,
+"line": "16"
+},
+{
+"text": "it",
+"start": 52.017,
+"end": 52.218,
+"line": "16"
+},
+{
+"text": "was",
+"start": 52.218,
+"end": 52.477,
+"line": "16"
+},
+{
+"text": "a",
+"start": 52.477,
+"end": 52.621,
+"line": "16"
+},
+{
+"text": "long",
+"start": 52.621,
+"end": 52.938,
+"line": "16"
+},
+{
+"text": "trip,",
+"start": 52.938,
+"end": 53.254,
+"line": "16"
+},
+{
+"text": "with",
+"start": 53.254,
+"end": 53.571,
+"line": "16"
+},
+{
+"text": "a",
+"start": 53.571,
+"end": 53.715,
+"line": "16"
+},
+{
+"text": "wife,",
+"start": 53.715,
+"end": 54.031,
+"line": "16"
+},
+{
+"text": "6 children,",
+"start": 54.031,
+"end": 54.837,
+"line": "16"
+},
+{
+"text": "and",
+"start": 54.837,
+"end": 55.096,
+"line": "16"
+},
+{
+"text": "10 grandchildren",
+"start": 55.096,
+"end": 56.189,
+"line": "16"
+},
+{
+"text": "along",
+"start": 56.189,
+"end": 56.563,
+"line": "16"
+},
+{
+"text": "the",
+"start": 56.563,
+"end": 56.822,
+"line": "16"
+},
+{
+"text": "way.",
+"start": 56.822,
+"end": 57.081,
+"line": "16"
+}
+]

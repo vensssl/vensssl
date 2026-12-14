@@ -23,3 +23,14 @@ npm run render -- BlackoutPart2 out/blackout-part2.mp4
 ```
 
 Narration lines and voices: `part2/lines.tsv` (regenerate one with `npx hyperframes tts`). Scenes: `src/blackout/`.
+
+## ABSURD #1 — The marathon that took 54 years
+
+```bash
+cd absurd && python3 build_audio.py   # narration lines -> soundtrack + word timings
+```
+```bash
+npm run render -- Absurd01 out/absurd-01-marathon.mp4
+```
+
+Narration: `absurd/lines.tsv` (Kokoro voices via `npx hyperframes tts`). Scenes: `src/absurd/scenes.tsx`, characters and scenery: `src/absurd/art.tsx`.
