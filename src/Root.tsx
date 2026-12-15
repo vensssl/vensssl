@@ -1,13 +1,15 @@
-import { Composition, staticFile } from "remotion";
+import { Composition, Still, staticFile } from "remotion";
 import { ALL_FORMATS, Input, UrlSource } from "mediabunny";
 import { TikTok, TikTokProps } from "./TikTok";
 import { Absurd01, ABSURD_01_FRAMES } from "./absurd/Absurd01";
+import { Absurd01Cover } from "./absurd/Cover";
 import { BlackoutPart2, BLACKOUT_P2_FRAMES } from "./blackout/BlackoutPart2";
 
 const FPS = 30;
 
 export const RemotionRoot: React.FC = () => (
   <>
+  <Still id="Absurd01Cover" component={Absurd01Cover} width={1080} height={1920} />
   <Composition
     id="Absurd01"
     component={Absurd01}
