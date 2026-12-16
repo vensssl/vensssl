@@ -4,3 +4,5 @@ out/
 .tmp/
 public/*.mp4
 public/*.mov
+meat-rain/renders/*.mp4
+meat-rain/.hyperframes/
