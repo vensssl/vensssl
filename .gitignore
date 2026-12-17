@@ -4,3 +4,5 @@ out/
 .tmp/
 public/*.mp4
 public/*.mov
+koepenick/renders/*.mp4
+koepenick/.hyperframes/
