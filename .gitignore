@@ -6,3 +6,5 @@ public/*.mp4
 public/*.mov
 koepenick/renders/*.mp4
 koepenick/.hyperframes/
+koepenick/renders/work-*/
+koepenick/renders/.*hf-transaction*/
