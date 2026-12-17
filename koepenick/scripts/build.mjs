@@ -1,11 +1,11 @@
 // Generates index.html and compositions/*.html for "The Fake Captain" (Köpenick, 1906), 1080x1920.
-// Same pipeline as meat-rain: painted SVG scenes + GSAP, ElevenLabs narration with word timings, pop captions.
+// Same pipeline as meat-rain, in a clean animated-cartoon look: SVG scenes + GSAP, a living background in every shot, ElevenLabs narration with word timings, pop captions.
 // Run: node scripts/build.mjs
 import fs from "node:fs";
 import path from "node:path";
 import {
   W, H, rng, f1, pick, C, artDefs, sky, skyJs, cobbles, tree, lamp, sentryBox, townhouse, rathaus, wallInterior, windowIn, portrait,
-  coin, banknote, cashbox, person, townsperson, SOLDIER, VOIGT_CAPT, VOIGT_SHOE, MAYOR, TREASURER, KAISER, GENDARME, strokes,
+  coin, banknote, cashbox, person, townsperson, REG, resetReg, beam, leafSvg, pigeon, carriage, SOLDIER, VOIGT_CAPT, VOIGT_SHOE, MAYOR, TREASURER, KAISER, GENDARME, strokes,
 } from "./art.mjs";
 
 const OUT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -44,20 +44,20 @@ function defs(p) {
       <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.85  0 0 0 0.35 0"/>
     </filter>
     <radialGradient id="${p}-vig" cx="0.5" cy="0.48" r="0.75">
-      <stop offset="0.6" stop-color="#1a0d08" stop-opacity="0"/><stop offset="1" stop-color="#1a0d08" stop-opacity="0.5"/>
+      <stop offset="0.65" stop-color="#140a1e" stop-opacity="0"/><stop offset="1" stop-color="#140a1e" stop-opacity="0.32"/>
     </radialGradient>
   </defs>`;
 }
 function overlay(p) {
-  return `<rect width="${W}" height="${H}" filter="url(#${p}-canvas)" style="mix-blend-mode:multiply" opacity="0.85"/>
-  <rect width="${W}" height="${H}" filter="url(#${p}-grain)" style="mix-blend-mode:multiply" opacity="0.7"/>
-  <rect width="${W}" height="${H}" fill="url(#${p}-vig)"/>`;
+  return `<rect width="${W}" height="${H}" fill="url(#${p}-vig)"/>`;
 }
 const TEXT_CSS = `
     .tx { font-family: "Archivo Black", sans-serif; color: ${C.cream}; -webkit-text-stroke: 9px ${C.ink}; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(36,22,15,0.55); line-height: 0.95; text-align: center; }
     .card { position: absolute; background: ${C.paper}; border: 8px solid ${C.ink}; border-radius: 18px; box-shadow: 0 14px 0 rgba(36,22,15,0.5); font-family: "Archivo Black", sans-serif; color: ${C.ink}; }
     .stamp { position: absolute; font-family: "Archivo Black", sans-serif; color: #c4242e; border: 10px solid #c4242e; border-radius: 14px; padding: 6px 26px; text-align: center; background: rgba(255,243,220,0.85); }`;
 function scene(id, dur, svgBody, extraHtml, script, css = "") {
+  script += ambient(id, dur);
+  resetReg();
   return `<template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; background: #3a2a22; }
@@ -117,19 +117,61 @@ const armTo = (id, side, rot, t, dur = 0.25, ease = "back.out(2)") => `tl.to("#$
 const pop = (sel, t, from = 0.3) => `tl.fromTo("${sel}", { opacity: 0, scale: ${from} }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)" }, ${r2(t)});`;
 const camDrift = (p, dur, s0, s1, ox = "50%", oy = "55%", x0 = 0, x1 = 0) => `tl.fromTo("#${p}-cam", { scale: ${s0}, x: ${x0}, transformOrigin: "${ox} ${oy}" }, { scale: ${s1}, x: ${x1}, duration: ${dur}, ease: "sine.inOut" }, 0);`;
 
+// ---------- the background never stands still ----------
+function ambient(p, d) {
+  let s = "";
+  REG.peek.forEach((id, i) => { const per = r2(0.55 + (i % 5) * 0.14); s += `tl.fromTo("#${id}", { x: 0, y: 0 }, { x: ${i % 2 ? 5 : -5}, y: -8, duration: ${per}, ease: "sine.inOut", repeat: ${Math.ceil(d / per)}, yoyo: true }, ${r2((i % 7) * 0.09)});`; });
+  REG.smoke.forEach((id, j) => { for (let k = 0; k < 4; k++) s += `tl.fromTo("#${id}-${k}", { x: 0, y: 0, scale: 0.4, opacity: 0.8 }, { x: ${40 + (j % 3) * 10}, y: -200, scale: 1.9, opacity: 0, duration: 2.4, ease: "sine.out", repeat: ${Math.ceil(d / 2.4) + 1} }, ${r2(k * 0.6 - 0.0)});`; });
+  REG.trees.forEach((id, i) => { s += `tl.fromTo("#${id}", { rotation: -1.6, svgOrigin: "0 -260" }, { rotation: 1.6, svgOrigin: "0 -260", duration: ${r2(1.3 + i * 0.2)}, ease: "sine.inOut", repeat: ${Math.ceil(d / 1.3)}, yoyo: true }, 0);`; });
+  REG.people.forEach((id, i) => {
+    const per = 2.4 + (i % 5) * 0.45;
+    for (let t = 0.35 + (i % 7) * 0.31; t < d - 0.1; t += per) s += `tl.set("#${id}-blink", { opacity: 1 }, ${r2(t)}); tl.set("#${id}-blink", { opacity: 0 }, ${r2(t + 0.1)});`;
+  });
+  REG.dust.forEach((id, i) => { const per = r2(1.6 + (i % 4) * 0.35); s += `tl.fromTo("#${id}", { x: 0, y: 0, opacity: 0.25 }, { x: ${i % 2 ? 26 : -26}, y: -50, opacity: 0.9, duration: ${per}, ease: "sine.inOut", repeat: ${Math.ceil(d / per)}, yoyo: true }, ${r2((i % 5) * 0.13)});`; });
+  REG.flicker.forEach((id) => { s += `tl.fromTo("#${id}", { opacity: 0.75 }, { opacity: 1, duration: 0.9, ease: "sine.inOut", repeat: ${Math.ceil(d / 0.9)}, yoyo: true }, 0);`; });
+  REG.pigeons.forEach((id, i) => {
+    s += `tl.fromTo("#${id}-hd", { rotation: 0, svgOrigin: "18 -34" }, { rotation: 38, svgOrigin: "18 -34", duration: 0.12, ease: "power2.in", repeat: ${Math.ceil(d / 0.5) * 2}, yoyo: true, repeatDelay: 0.26 }, ${r2(i * 0.17)});`;
+    s += `tl.fromTo("#${id}", { x: 0 }, { x: ${i % 2 ? 30 : -30}, duration: ${r2(d / 2)}, ease: "steps(6)", repeat: 1, yoyo: true }, 0);`;
+  });
+  return s;
+}
+// depth: far layers drift and scale less than the camera
+const parallax = (p, d, k = 1) => `tl.fromTo("#${p}-L0", { x: 0, scale: 1, svgOrigin: "540 900" }, { x: ${-30 * k}, scale: 0.95, svgOrigin: "540 900", duration: ${d}, ease: "sine.inOut" }, 0);
+  tl.fromTo("#${p}-L1", { x: 0, scale: 1, svgOrigin: "540 1300" }, { x: ${-14 * k}, scale: 0.975, svgOrigin: "540 1300", duration: ${d}, ease: "sine.inOut" }, 0);`;
+// falling leaves in front of everything
+function leaves(p, n, seed, d) {
+  const r = rng(seed);
+  let svg = "", js = "";
+  for (let i = 0; i < n; i++) {
+    const id = `${p}-lf${i}`, x = r() * W, y0 = -60 - r() * 300, dur = 3.6 + r() * 2.4, t0 = r2(r() * Math.max(0.1, d - 2));
+    svg += `<g transform="translate(${f1(x)},${f1(y0)}) scale(${f1(1 + r() * 0.8)})">${leafSvg(id, seed + i)}</g>`;
+    js += `tl.fromTo("#${id}", { y: ${Math.round(-r() * 200)}, rotation: 0 }, { y: ${Math.round(2100 + r() * 300)}, rotation: ${Math.round(360 + r() * 540) * (i % 2 ? 1 : -1)}, duration: ${r2(dur)}, ease: "none" }, ${t0});`;
+    js += `tl.fromTo("#${id}", { x: -50 }, { x: 50, duration: ${r2(0.7 + r() * 0.5)}, ease: "sine.inOut", repeat: ${Math.ceil(dur / 0.7)}, yoyo: true }, ${t0});`;
+  }
+  return { svg, js };
+}
+// a carriage crossing: wheels roll, legs trot
+function carriageRun(id, t0, dur, dx, s) {
+  let js = `tl.fromTo("#${id}-mv", { x: 0 }, { x: ${f1(dx / s)}, duration: ${dur}, ease: "none" }, ${t0});`;
+  js += `tl.fromTo(["#${id}-wh0", "#${id}-wh1"], { rotation: 0, svgOrigin: "0 0" }, { rotation: ${Math.round((dx / s) / 3)}, svgOrigin: "0 0", duration: ${dur}, ease: "none" }, ${t0});`;
+  [0, 1, 2, 3].forEach((k) => { js += `tl.fromTo("#${id}-lg${k}", { rotation: ${k % 2 ? 22 : -22}, svgOrigin: "${[150, 180, 270, 300][k]} -150" }, { rotation: ${k % 2 ? -22 : 22}, svgOrigin: "${[150, 180, 270, 300][k]} -150", duration: 0.22, ease: "sine.inOut", repeat: ${Math.ceil(dur / 0.22)}, yoyo: true }, ${t0});`; });
+  js += `tl.fromTo("#${id}-body", { y: 0 }, { y: -6, duration: 0.11, ease: "sine.inOut", repeat: ${Math.ceil(dur / 0.11)}, yoyo: true }, ${t0});`;
+  return js;
+}
+
 const files = {};
 
 // ======================= S1: hook — Köpenick square, the fake captain leads real soldiers =======================
 function squareBg(p, seed = 1) {
-  return `<g filter="url(#${p}-paint)">
-    ${sky(p, 880, 330)}
+  return `<g id="${p}-L0">${sky(p, 880, 330)}</g>
+  <g id="${p}-L1">
     ${townhouse(p, -70, 1300, 340, 780, "#e4c89a", seed + 1, { peek: 0.6 })}
     ${townhouse(p, 810, 1300, 340, 740, "#b9c8b4", seed + 2, { peek: 0.6, roof: "flat" })}
     ${rathaus(p, 540, 1300, 0.74)}
-    ${cobbles(seed + 5, 1290, 1920)}
-    <rect x="0" y="1284" width="${W}" height="14" fill="#cdb895"/>
   </g>
-  ${tree(255, 1330, 0.62, seed + 7)}${tree(830, 1330, 0.6, seed + 8)}
+  ${cobbles(seed + 5, 1290, 1920)}
+  <rect x="0" y="1284" width="${W}" height="14" fill="#cdb895"/><rect y="1290" width="${W}" height="630" fill="url(#${p}-ground)"/>
+  ${tree(255, 1330, 0.62, seed + 7, p)}${tree(830, 1330, 0.6, seed + 8, p)}
   ${lamp(120, 1520, 0.7)}${lamp(960, 1520, 0.7)}`;
 }
 {
@@ -155,7 +197,12 @@ function squareBg(p, seed = 1) {
     noteJs.push(`tl.fromTo("#${p}-n${i}", { y: -120, rotation: ${Math.round(-40 + r() * 80)}, opacity: 1 }, { y: ${Math.round(yEnd)}, rotation: ${Math.round(-200 + r() * 400)}, duration: ${r2(4.95 - t + 0.6)}, ease: "none", immediateRender: false }, ${r2(t)});`);
     noteJs.push(`tl.fromTo("#${p}-n${i}", { x: -30 }, { x: 30, duration: 0.45, ease: "sine.inOut", repeat: 5, yoyo: true, immediateRender: false }, ${r2(t)});`);
   }
-  const body = `${squareBg(p, 1)}${crowdSvg}${marchSvg}${notes}`;
+  const lv = leaves(p, 9, 501, d);
+  const body = `${squareBg(p, 1)}
+    <g transform="translate(0,1318) scale(0.4)">${place(`${p}-car`, -500, 0, 1, carriage(`${p}-car`))}</g>
+    ${crowdSvg}${marchSvg}
+    ${pigeon(`${p}-pg0`, 930, 1890, 0.8)}${pigeon(`${p}-pg1`, 1010, 1870, 0.7, true)}
+    ${notes}${lv.svg}`;
   const html = `
     <div id="s1-title" class="clip" data-start="0" data-duration="${d}">
       <div id="s1-t1" class="tx">THE FAKE</div>
@@ -167,7 +214,7 @@ function squareBg(p, seed = 1) {
     #s1-t1 { font-size: 104px; }
     #s1-t2 { font-size: 172px; color: #f2c14e; }
     #s1-t3 { font-size: 54px; margin-top: 22px; letter-spacing: 0.08em; -webkit-text-stroke: 7px ${C.ink}; }`;
-  let js = camDrift(p, d, 1.0, 1.07, "50%", "70%") + skyJs(p, d);
+  let js = camDrift(p, d, 1.0, 1.07, "50%", "70%") + skyJs(p, d) + parallax(p, d) + lv.js + carriageRun(`${p}-car`, 0, d, 1700 / 0.4 * 0.4, 0.4);
   js += `tl.fromTo("#s1-t1", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.05);`;
   js += `tl.fromTo("#s1-t2", { opacity: 0, scale: 1.6, rotation: -6, transformOrigin: "50% 60%" }, { opacity: 1, scale: 1, rotation: -2, duration: 0.3, ease: "back.out(2.5)" }, ${r2(at("uniform") - 0.1)});`;
   js += `tl.fromTo("#s1-t3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, ${r2(at("robbed"))});`;
@@ -201,7 +248,7 @@ function squareBg(p, seed = 1) {
     <g transform="translate(820,1606)"><rect x="-50" y="-30" width="100" height="30" rx="6" fill="#7a5032"/>${[0, 1, 2, 3, 4].map((k) => `<path d="M${-36 + k * 18},-30 v-18" stroke="#9a9aa8" stroke-width="5"/>`).join("")}</g>
     <g transform="translate(210,1610)"><path d="M-70,0 q20,-50 70,-40 q50,10 70,40 z" fill="#a8774f" stroke="#6e4a30" stroke-width="4"/><path d="M-90,-10 l40,-20" stroke="#b8b8c4" stroke-width="8" stroke-linecap="round"/></g>
   </g>`;
-  const body = `<g filter="url(#${p}-paint)">
+  const body = `<g>
       ${wallInterior(p, { paper: "green-damask", wainscot: 1200, floor: 1600 })}
       ${windowIn(p, 600, 300, 340, 440)}
       <g transform="translate(600,300)"><clipPath id="${p}-wclip"><rect width="340" height="440"/></clipPath><g clip-path="url(#${p}-wclip)" opacity="0.7">
@@ -211,6 +258,7 @@ function squareBg(p, seed = 1) {
       ${shelves}
       <g transform="translate(470,1180)"><rect x="-6" y="-140" width="12" height="140" fill="${C.woodDark}"/>${[0, 1, 2].map((k) => `<path d="M${-40 + k * 40},-120 q0,30 0,60" stroke="#c8a070" stroke-width="10" stroke-linecap="round"/>`).join("")}</g>
     </g>
+    ${beam(p, 770, 560, 640, 1600, 300, 560, 16, 2)}
     <g id="${p}-lampg"><path d="M540,0 V230" stroke="#2a2a2a" stroke-width="5"/><path d="M490,230 h100 l-20,50 h-60 z" fill="#3a5a4a"/><circle cx="540" cy="292" r="16" fill="#ffe6a8"/><circle cx="540" cy="292" r="240" fill="url(#${p}-lamp)"/></g>
     ${cat}
     ${place(`${p}-v`, 540, 2190, 1.62, person(`${p}-v`, { ...VOIGT_SHOE, prop: "hammer", expr: "N" }))}
@@ -291,11 +339,12 @@ function squareBg(p, seed = 1) {
     puffs += `<g transform="translate(${x1},${y1})"><g id="${p}-puff${i}" opacity="0">${blobs}</g></g>`;
   });
   const swapT = loc(2, at("uniform", 1) + 0.82);
-  const body = `<g filter="url(#${p}-paint)">
+  const body = `<g>
       ${wallInterior(p, { paper: "damask", wainscot: 1260, floor: 1600 })}
       ${rack}${hats}${barrel}
       <g transform="translate(540,250)"><rect x="-230" y="-60" width="460" height="100" fill="${C.ink}" rx="10"/><text x="0" y="10" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="44" fill="${C.gold}">TR&#214;DEL &#183; 2ND HAND</text></g>
     </g>
+    ${beam(p, 180, 0, 520, 1600, 160, 520, 16, 3)}
     ${place(`${p}-shop`, 900, 1510, 0.8, person(`${p}-shop`, { coat: "#5a4a3a", coatDark: "#2a2018", trim: "#5a4a3a", collar: "#f0ead8", pants: "#3a3430", hat: "bowler", hatColor: "#2a2420", moustache: "walrus", hair: "#7a5a3a", belly: 1.2, belt: null, buttons: "#2a2420", shirt: "#f0ead8", tie: "#6a2a2a", expr: "H" }))}
     ${counter}
     <g id="${p}-vshoe">${place(`${p}-vs`, vx, vy, vs, person(`${p}-vs`, { ...VOIGT_SHOE, expr: "N" }))}</g>
@@ -343,21 +392,22 @@ function squareBg(p, seed = 1) {
   const soldiers = [];
   let solSvg = "";
   for (let i = 7; i >= 0; i--) { const id = `${p}-sol${i}`; soldiers.unshift(id); solSvg += place(id, 520 + i * 118, 1760 + (i % 2) * 10, 0.5, person(id, SOLDIER)); }
-  const body = `<g filter="url(#${p}-paint)">
-      ${sky(p, 200, 300)}
-      ${houses}
-      ${sentryBox(1010, 1480, 0.55)}
-      <rect x="0" y="1440" width="${W}" height="60" fill="#cdb895"/><rect x="0" y="1496" width="${W}" height="10" fill="#8a7a60"/>
-      ${cobbles(44, 1506, 1920)}
-    </g>
+  const lv = leaves(p, 10, 404, d);
+  const body = `<g id="${p}-L0">${sky(p, 200, 300)}</g>
+    <g id="${p}-L1">${houses}${sentryBox(1010, 1480, 0.55)}</g>
+    <rect x="0" y="1440" width="${W}" height="60" fill="#cdb895"/><rect x="0" y="1496" width="${W}" height="10" fill="#8a7a60"/>
+    ${cobbles(44, 1506, 1920)}<rect y="1500" width="${W}" height="420" fill="url(#${p}-ground)"/>
     ${lamp(600, 1500, 0.62)}
-    ${byst}${solSvg}
+    ${byst}
+    <g transform="translate(0,1590) scale(0.5)">${place(`${p}-car`, -420, 0, 1, carriage(`${p}-car`))}</g>
+    ${solSvg}
     ${place(`${p}-v`, 260, 1770, 0.52, person(`${p}-v`, { ...VOIGT_CAPT, expr: "G" }))}
     <g transform="translate(330,880)"><g id="${p}-bub" opacity="0"><path d="M-170,-90 Q-170,-140 -120,-140 L170,-140 Q220,-140 220,-90 L220,-10 Q220,40 170,40 L-40,40 L-90,100 L-80,40 L-120,40 Q-170,40 -170,-10 Z" fill="#fff8e8" stroke="${C.ink}" stroke-width="8"/><text x="25" y="-30" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="50" fill="${C.ink}">FOLLOW ME!</text><path d="M-80,100 L-170,470" stroke="${C.ink}" stroke-width="8" stroke-dasharray="4 16" stroke-linecap="round"/></g></g>
+    ${lv.svg}
     <g id="${p}-q" opacity="0" transform="translate(760,1300)"><text x="0" y="0" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="90" fill="${C.cream}" stroke="${C.ink}" stroke-width="8" paint-order="stroke">?</text></g>`;
   const html = `<div id="s4-real" class="stamp clip" data-start="0" data-duration="${d}">100% REAL SOLDIERS &#8600;</div>`;
   const css = `#s4-real { left: 150px; top: 560px; font-size: 54px; transform: rotate(-4deg); opacity: 0; }`;
-  let js = camDrift(p, d, 1.06, 1.0, "50%", "75%", 0, 0) + skyJs(p, d);
+  let js = camDrift(p, d, 1.06, 1.0, "50%", "75%", 0, 0) + skyJs(p, d) + parallax(p, d, -1) + lv.js + carriageRun(`${p}-car`, 0, d, 1900, 0.5);
   // soldiers march in from the right, halt, wait, then follow him out to the left
   soldiers.forEach((id, i) => {
     js += walk(id, 0, 1.5, { step: 0.3, lift: 18, arms: false }) + move(id, 0, 1.5, -300 / 0.5);
@@ -392,17 +442,18 @@ function squareBg(p, seed = 1) {
   const sign = `<g transform="translate(150,1880)"><g id="${p}-sign"><rect x="-10" y="-520" width="20" height="520" fill="#5a3d2b"/>
       <path d="M-120,-500 L190,-500 L230,-450 L190,-400 L-120,-400 Z" fill="#f4ead6" stroke="${C.ink}" stroke-width="7"/><text x="50" y="-432" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="56" fill="${C.ink}">K&#214;PENICK</text>
       <path d="M120,-380 L-190,-380 L-230,-330 L-190,-280 L120,-280 Z" fill="#e8d8b0" stroke="${C.ink}" stroke-width="6"/><text x="-50" y="-316" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="34" fill="${C.ink}">BERLIN 15 KM</text></g></g>`;
-  const body = `<g filter="url(#${p}-paint)">
-      ${sky(p, 860, 300)}
+  const lv = leaves(p, 8, 505, d);
+  const body = `<g id="${p}-L0">${sky(p, 860, 300)}</g>
+    <g id="${p}-L1">
       ${townhouse(p, -120, 1420, 300, 640, "#e4c89a", 81, { peek: 0.6 })}
       ${townhouse(p, 900, 1420, 300, 620, "#c9a9a0", 82, { peek: 0.6, roof: "flat" })}
       ${rathaus(p, 540, 1420, 0.92)}
-      ${cobbles(85, 1410, 1920)}
     </g>
-    ${crowdSvg}${mSvg}${sign}`;
+    ${cobbles(85, 1410, 1920)}<rect y="1410" width="${W}" height="510" fill="url(#${p}-ground)"/>
+    ${crowdSvg}${pigeon(`${p}-pg0`, 470, 1900, 0.75)}${mSvg}${sign}${lv.svg}`;
   const html = `<div id="s5-date" class="card clip" data-start="0" data-duration="${d}">16 OCTOBER 1906</div>`;
   const css = `#s5-date { left: 250px; top: 250px; width: 580px; font-size: 52px; text-align: center; padding: 14px 10px; transform: rotate(-2deg); }`;
-  let js = camDrift(p, d, 1.12, 1.02, "50%", "62%");
+  let js = camDrift(p, d, 1.12, 1.02, "50%", "62%") + skyJs(p, d) + parallax(p, d) + lv.js;
   marchers.forEach((m) => { const id = `${p}-${m}`; js += walk(id, 0, d, { step: 0.3, lift: 18, arms: m === "v" }) + move(id, 0, d, -380 / 0.56); });
   js += `tl.fromTo("#${p}-sign", { rotation: -24, svgOrigin: "0 0", opacity: 0 }, { rotation: 0, svgOrigin: "0 0", opacity: 1, duration: 0.45, ease: "back.out(2.6)" }, ${loc(4, at("köpenick") - 0.15)});`;
   js += pop("#s5-date", 0.1, 0.5);
@@ -414,12 +465,13 @@ function squareBg(p, seed = 1) {
 
 // ======================= S6: arrested the mayor and the treasurer for "corruption" =======================
 function officeBg(p) {
-  return `<g filter="url(#${p}-paint)">
+  return `<g>
     ${wallInterior(p, { paper: "green-damask", wainscot: 1260, floor: 1620 })}
     ${windowIn(p, 80, 330, 260, 560)}
     ${windowIn(p, 760, 330, 260, 560)}
     <g transform="translate(540,0)"><rect x="-140" y="270" width="280" height="40" fill="${C.woodLight}"/></g>
   </g>
+  ${beam(p, 210, 610, 380, 1700, 240, 460, 10, 6)}${beam(p, 890, 610, 740, 1700, 240, 460, 10, 7)}
   ${portrait(540, 520, 1.25)}
   <g transform="translate(540,1000)"><circle r="70" fill="${C.woodDark}"/><circle r="58" fill="#fbf4e2"/>${Array.from({ length: 12 }, (_, i) => `<rect x="-2.5" y="-54" width="5" height="10" fill="${C.ink}" transform="rotate(${i * 30})"/>`).join("")}<g id="${p}-clk"><rect x="-3" y="-48" width="6" height="50" rx="3" fill="${C.ink}"/></g><rect x="-4" y="-30" width="8" height="32" rx="4" fill="${C.ink}" transform="rotate(100)"/></g>`;
 }
@@ -486,7 +538,8 @@ function desk(p, { papers = true } = {}) {
     notes += `<g transform="translate(540,1560)"><g id="${p}-nt${i}" opacity="0">${banknote(0, 0, 0.9, 0, i % 3 ? "1000" : "100")}</g></g>`;
     njs += `tl.fromTo("#${p}-nt${i}", { opacity: 1, x: 0, y: 0, rotation: 0, scale: 0.6 }, { x: ${-300 + (i % 2) * 30}, y: ${-40 - i * 8}, rotation: ${Math.round(-20 + r() * 40)}, scale: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, ${r2(t)});`;
   }
-  const body = `<g filter="url(#${p}-paint)">${wallInterior(p, { paper: "green-damask", wainscot: 1100, floor: 1500 })}${windowIn(p, 760, 260, 240, 480)}</g>
+  const body = `<g>${wallInterior(p, { paper: "green-damask", wainscot: 1100, floor: 1500 })}${windowIn(p, 760, 260, 240, 480)}</g>
+    ${beam(p, 880, 500, 700, 1560, 220, 480, 14, 8)}
     ${portrait(170, 900, 0.9)}
     ${place(`${p}-t`, 880, 2080, 1.4, person(`${p}-t`, { ...TREASURER, expr: "G" }))}
     ${place(`${p}-v`, 190, 2090, 1.45, person(`${p}-v`, { ...VOIGT_CAPT, expr: "H" }))}
@@ -539,7 +592,7 @@ function desk(p, { papers = true } = {}) {
   // signature, drawn as a scribble path
   const sig = "M210,1380 c30,-80 50,-90 40,10 c-6,40 20,-60 50,-40 c20,14 -10,50 10,40 c20,-10 30,-60 50,-50 c16,8 0,50 16,46 c20,-6 24,-50 46,-46 c14,4 -4,40 14,40 c30,0 40,-70 60,-60 c18,10 -8,60 10,60 c40,0 120,-20 200,-40";
   const body = `<rect width="${W}" height="${H}" fill="${C.woodDark}"/>
-    <g filter="url(#${p}-paint)"><rect width="${W}" height="${H}" fill="url(#${p}-planks)" opacity="0.8"/></g>
+    <g><rect width="${W}" height="${H}" fill="url(#${p}-planks)" opacity="0.8"/></g>
     <g id="${p}-paper"><g transform="rotate(-2 540 960)">
       <rect x="110" y="300" width="860" height="1360" fill="#000" opacity="0.35" transform="translate(16,20)"/>
       <rect x="110" y="300" width="860" height="1360" fill="${C.paper}" stroke="${C.paperDark}" stroke-width="6"/>
@@ -588,18 +641,19 @@ function desk(p, { papers = true } = {}) {
     ${[0, 1, 2, 3, 4, 5].map((k) => `<path d="M-30,${-140 + k * 22} H220" stroke="#6a6050" stroke-width="5"/>`).join("")}
   </g></g></g>`;
   const pillars = [60, 1020].map((x) => `<g transform="translate(${x},0)"><rect x="-50" y="0" width="100" height="1640" fill="#e8d8b0"/><rect x="-50" y="0" width="22" height="1640" fill="#fff" opacity="0.3"/><rect x="18" y="0" width="32" height="1640" fill="#000" opacity="0.12"/><rect x="-66" y="0" width="132" height="70" fill="${C.gold}"/><rect x="-66" y="1580" width="132" height="60" fill="${C.gold}"/></g>`).join("");
-  const curtains = `<path d="M0,0 H330 Q270,600 210,980 Q150,1300 0,1400 Z" fill="url(#${p}-curtain)"/><path d="M${W},0 H${W - 330} Q${W - 270},600 ${W - 210},980 Q${W - 150},1300 ${W},1400 Z" fill="url(#${p}-curtain)"/>
+  const curtains = `<g id="${p}-curL"><path d="M0,0 H330 Q270,600 210,980 Q150,1300 0,1400 Z" fill="url(#${p}-curtain)"/></g><g id="${p}-curR"><path d="M${W},0 H${W - 330} Q${W - 270},600 ${W - 210},980 Q${W - 150},1300 ${W},1400 Z" fill="url(#${p}-curtain)"/></g>
     <path d="M0,0 H${W} V90 Q${W * 0.75},170 ${W / 2},100 Q${W * 0.25},170 0,90 Z" fill="#8a1520"/><path d="M0,90 Q${W * 0.25},170 ${W / 2},100 Q${W * 0.75},170 ${W},90" stroke="${C.gold}" stroke-width="10" fill="none"/>`;
   const court = [["g1", 160, 1700, 0.78, { ...SOLDIER, coat: "#f0ebe0", coatDark: "#bdb6a6", hat: "pickel", hatColor: "#c9c9d2", prop: "sword", moustache: "bushy", hair: "#8a8a8a", medals: true, epaulettes: true, belt: null, expr: "N" }],
     ["g2", 920, 1690, 0.76, { ...SOLDIER, coat: C.prussian, hat: "cap", prop: "sword", moustache: "walrus", hair: "#e8e2d8", belly: 1, medals: true, epaulettes: true, belt: null, expr: "N" }],
     ["sv", 780, 1600, 0.6, { coat: "#2a2a30", coatDark: "#141418", trim: "#2a2a30", collar: "#f4f0e6", pants: "#2a2a30", hair: "#e8e2d8", belt: null, buttons: C.gold, shirt: "#f4f0e6", tie: "#f4f0e6", moustache: "thin", expr: "N" }]];
   let courtSvg = "";
   court.forEach(([n, x, y, s, o]) => { courtSvg += place(`${p}-${n}`, x, y, s, person(`${p}-${n}`, o)); });
-  const body = `<g filter="url(#${p}-paint)"><rect width="${W}" height="1640" fill="url(#${p}-damask)"/><rect y="1640" width="${W}" height="280" fill="#7a1a22"/>${strokes(91, 16, 0, 1650, W, 1920, ["#5a0f16", "#9a2a30"], 120, 300, 10, 30, 0.5)}
+  const body = `<g><rect width="${W}" height="1640" fill="url(#${p}-damask)"/><rect y="1640" width="${W}" height="280" fill="#7a1a22"/>${strokes(91, 16, 0, 1650, W, 1920, ["#5a0f16", "#9a2a30"], 120, 300, 10, 30, 0.5)}
       <g transform="translate(540,620)"><rect x="-260" y="-300" width="520" height="560" fill="${C.goldDark}"/><rect x="-240" y="-280" width="480" height="520" fill="${C.gold}"/><rect x="-210" y="-250" width="420" height="460" fill="#3a4a5a"/><path d="M-210,210 L-60,-20 L40,120 L120,40 L210,210 Z" fill="#5a7a6a"/><circle cx="120" cy="-140" r="40" fill="#f6e0a0"/></g>
       ${pillars}</g>
     ${curtains}
     <g transform="translate(540,1250)"><circle r="200" fill="url(#${p}-lamp)"/></g>
+    ${beam(p, 540, 0, 540, 1700, 220, 760, 20, 9)}
     ${courtSvg}
     ${place(`${p}-k`, 540, 1980, 1.06, person(`${p}-k`, { ...KAISER, expr: "N" }))}
     ${paper}`;
@@ -609,6 +663,8 @@ function desk(p, { papers = true } = {}) {
     #s9-h1 { left: 120px; top: 380px; transform: rotate(-12deg); } #s9-h2 { left: 680px; top: 520px; transform: rotate(10deg); } #s9-h3 { left: 250px; top: 760px; transform: rotate(-4deg); font-size: 150px; }
     #s9-name { left: 230px; top: 290px; width: 620px; font-size: 48px; text-align: center; padding: 12px 10px; }`;
   let js = camDrift(p, d, 1.12, 1.0, "50%", "62%");
+  js += `tl.fromTo("#${p}-curL", { skewX: -2, svgOrigin: "0 0" }, { skewX: 2, svgOrigin: "0 0", duration: 1.4, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);`;
+  js += `tl.fromTo("#${p}-curR", { skewX: 2, svgOrigin: "${W} 0" }, { skewX: -2, svgOrigin: "${W} 0", duration: 1.6, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);`;
   js += pop("#s9-name", 0.1, 0.5) + `tl.to("#s9-name", { opacity: 0, duration: 0.25 }, ${r2(tLaugh - 0.3)});`;
   js += idle(`${p}-k`, 0, tLaugh, 0);
   js += face(`${p}-k`, "S", r2(tLaugh - 0.6)) + face(`${p}-k`, "H", tLaugh);
@@ -642,11 +698,13 @@ function desk(p, { papers = true } = {}) {
   let conf = "";
   for (let i = 0; i < 40; i++) conf += `<rect id="${p}-cf${i}" x="${f1(r() * W)}" y="-40" width="18" height="30" fill="${pick(r, ["#e8403a", "#f2c14e", "#3a8ae8", "#f4f0e6", "#4ab84a"])}" opacity="0"/>`;
   const bars = `<g id="${p}-bars" transform="translate(0,-1200)">${Array.from({ length: 9 }, (_, i) => `<rect x="${40 + i * 125}" y="0" width="34" height="1950" fill="#2a2a30"/><rect x="${44 + i * 125}" y="0" width="8" height="1950" fill="#6a6a78"/>`).join("")}<rect x="0" y="980" width="${W}" height="40" fill="#2a2a30"/></g>`;
+  const lv = leaves(p, 8, 1010, d);
   const body = `${squareBg(p, 3)}
+    ${pigeon(`${p}-pg0`, 140, 1900, 0.75)}
     ${crowdSvg}
     ${place(`${p}-v`, 540, 1830, 0.72, person(`${p}-v`, { ...VOIGT_CAPT, expr: "G" }))}
     ${place(`${p}-g`, 760, 1840, 0.72, person(`${p}-g`, { ...GENDARME, expr: "G" }))}
-    ${hats}${conf}${bars}
+    ${lv.svg}${hats}${conf}${bars}
     <g transform="translate(540,620)"><g id="${p}-scroll" opacity="0">
       <rect x="-330" y="-260" width="660" height="520" fill="${C.paper}" stroke="${C.paperDark}" stroke-width="8"/>
       <rect x="-360" y="-290" width="720" height="50" rx="25" fill="${C.paperDark}"/><rect x="-360" y="240" width="720" height="50" rx="25" fill="${C.paperDark}"/>
@@ -658,7 +716,7 @@ function desk(p, { papers = true } = {}) {
     </g></g>`;
   const html = `<div id="s10-hero" class="tx clip" data-start="0" data-duration="${d}">FOLK HERO!</div>`;
   const css = `#s10-hero { position: absolute; left: 0; top: 300px; width: ${W}px; font-size: 140px; color: #f2c14e; opacity: 0; }`;
-  let js = camDrift(p, d, 1.0, 1.08, "50%", "75%");
+  let js = camDrift(p, d, 1.0, 1.08, "50%", "75%") + skyJs(p, d) + parallax(p, d) + lv.js;
   // caught: the gendarme grabs him, bars slam down
   js += startAt(`${p}-g`, 500 / 0.72) + walk(`${p}-g`, 0, 0.5, { step: 0.25, arms: false }) + move(`${p}-g`, 0, 0.5, 0, 0, "power2.out");
   js += armTo(`${p}-g`, "L", 70, 0.45, 0.2);
