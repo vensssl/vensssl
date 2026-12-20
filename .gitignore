@@ -4,3 +4,7 @@ out/
 .tmp/
 public/*.mp4
 public/*.mov
+christmas-tree/renders/*.mp4
+christmas-tree/.hyperframes/
+christmas-tree/renders/work-*/
+christmas-tree/renders/.*hf-transaction*/
