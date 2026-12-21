@@ -22,4 +22,4 @@ Would you fly with them? 👇
 
 ## Pinned comment
 
-Geronimo never got a pilot's licence. Or a choice. 🦫🪂
+I'm playing with styles 🎨 My older videos were 2D, this one is 3D. Which one do you like watching more? Comment 2D or 3D 👇
