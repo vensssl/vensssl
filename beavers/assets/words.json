@@ -1,0 +1,650 @@
+[
+ {
+  "id": "w0",
+  "text": "This",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "id": "w1",
+  "text": "beaver",
+  "start": 0.32,
+  "end": 0.64
+ },
+ {
+  "id": "w2",
+  "text": "has",
+  "start": 0.72,
+  "end": 0.88
+ },
+ {
+  "id": "w3",
+  "text": "more",
+  "start": 0.96,
+  "end": 1.12
+ },
+ {
+  "id": "w4",
+  "text": "parachute",
+  "start": 1.2,
+  "end": 1.76
+ },
+ {
+  "id": "w5",
+  "text": "jumps",
+  "start": 1.84,
+  "end": 2.08
+ },
+ {
+  "id": "w6",
+  "text": "than",
+  "start": 2.16,
+  "end": 2.24
+ },
+ {
+  "id": "w7",
+  "text": "you.",
+  "start": 2.32,
+  "end": 2.84
+ },
+ {
+  "id": "w8",
+  "text": "And",
+  "start": 3.04,
+  "end": 3.12
+ },
+ {
+  "id": "w9",
+  "text": "he",
+  "start": 3.24,
+  "end": 3.36
+ },
+ {
+  "id": "w10",
+  "text": "never",
+  "start": 3.44,
+  "end": 3.68
+ },
+ {
+  "id": "w11",
+  "text": "asked",
+  "start": 3.84,
+  "end": 4.08
+ },
+ {
+  "id": "w12",
+  "text": "for",
+  "start": 4.16,
+  "end": 4.4
+ },
+ {
+  "id": "w13",
+  "text": "any",
+  "start": 4.48,
+  "end": 4.64
+ },
+ {
+  "id": "w14",
+  "text": "of",
+  "start": 4.72,
+  "end": 4.8
+ },
+ {
+  "id": "w15",
+  "text": "them.",
+  "start": 4.88,
+  "end": 5.12
+ },
+ {
+  "id": "w16",
+  "text": "In",
+  "start": 5.68,
+  "end": 5.76
+ },
+ {
+  "id": "w17",
+  "text": "1948,",
+  "start": 5.84,
+  "end": 7.04
+ },
+ {
+  "id": "w18",
+  "text": "beavers",
+  "start": 7.08,
+  "end": 7.44
+ },
+ {
+  "id": "w19",
+  "text": "were",
+  "start": 7.52,
+  "end": 7.6
+ },
+ {
+  "id": "w20",
+  "text": "annoying",
+  "start": 7.72,
+  "end": 8.08
+ },
+ {
+  "id": "w21",
+  "text": "people",
+  "start": 8.16,
+  "end": 8.48
+ },
+ {
+  "id": "w22",
+  "text": "in",
+  "start": 8.52,
+  "end": 8.56
+ },
+ {
+  "id": "w23",
+  "text": "a",
+  "start": 8.64,
+  "end": 8.72
+ },
+ {
+  "id": "w24",
+  "text": "small",
+  "start": 8.92,
+  "end": 9.12
+ },
+ {
+  "id": "w25",
+  "text": "Idaho",
+  "start": 9.2,
+  "end": 9.6
+ },
+ {
+  "id": "w26",
+  "text": "town.",
+  "start": 9.68,
+  "end": 10.16
+ },
+ {
+  "id": "w27",
+  "text": "So",
+  "start": 10.64,
+  "end": 10.72
+ },
+ {
+  "id": "w28",
+  "text": "the",
+  "start": 10.8,
+  "end": 10.84
+ },
+ {
+  "id": "w29",
+  "text": "state",
+  "start": 10.88,
+  "end": 11.12
+ },
+ {
+  "id": "w30",
+  "text": "decided",
+  "start": 11.24,
+  "end": 11.6
+ },
+ {
+  "id": "w31",
+  "text": "to",
+  "start": 11.68,
+  "end": 11.76
+ },
+ {
+  "id": "w32",
+  "text": "move",
+  "start": 11.88,
+  "end": 12.0
+ },
+ {
+  "id": "w33",
+  "text": "76",
+  "start": 12.08,
+  "end": 12.72
+ },
+ {
+  "id": "w34",
+  "text": "of",
+  "start": 12.8,
+  "end": 12.88
+ },
+ {
+  "id": "w35",
+  "text": "them",
+  "start": 12.96,
+  "end": 13.04
+ },
+ {
+  "id": "w36",
+  "text": "deep",
+  "start": 13.28,
+  "end": 13.52
+ },
+ {
+  "id": "w37",
+  "text": "into",
+  "start": 13.64,
+  "end": 13.76
+ },
+ {
+  "id": "w38",
+  "text": "the",
+  "start": 13.8,
+  "end": 13.84
+ },
+ {
+  "id": "w39",
+  "text": "wilderness.",
+  "start": 13.92,
+  "end": 14.56
+ },
+ {
+  "id": "w40",
+  "text": "One",
+  "start": 15.12,
+  "end": 15.28
+ },
+ {
+  "id": "w41",
+  "text": "problem.",
+  "start": 15.36,
+  "end": 15.84
+ },
+ {
+  "id": "w42",
+  "text": "There",
+  "start": 16.24,
+  "end": 16.32
+ },
+ {
+  "id": "w43",
+  "text": "were",
+  "start": 16.4,
+  "end": 16.48
+ },
+ {
+  "id": "w44",
+  "text": "no",
+  "start": 16.56,
+  "end": 16.64
+ },
+ {
+  "id": "w45",
+  "text": "roads.",
+  "start": 16.8,
+  "end": 17.36
+ },
+ {
+  "id": "w46",
+  "text": "And",
+  "start": 17.68,
+  "end": 17.76
+ },
+ {
+  "id": "w47",
+  "text": "the",
+  "start": 17.8,
+  "end": 17.84
+ },
+ {
+  "id": "w48",
+  "text": "horses",
+  "start": 17.92,
+  "end": 18.4
+ },
+ {
+  "id": "w49",
+  "text": "were",
+  "start": 18.48,
+  "end": 18.56
+ },
+ {
+  "id": "w50",
+  "text": "scared",
+  "start": 18.64,
+  "end": 18.96
+ },
+ {
+  "id": "w51",
+  "text": "of",
+  "start": 19.04,
+  "end": 19.12
+ },
+ {
+  "id": "w52",
+  "text": "the",
+  "start": 19.16,
+  "end": 19.2
+ },
+ {
+  "id": "w53",
+  "text": "beavers.",
+  "start": 19.24,
+  "end": 19.76
+ },
+ {
+  "id": "w54",
+  "text": "So",
+  "start": 20.24,
+  "end": 20.4
+ },
+ {
+  "id": "w55",
+  "text": "one",
+  "start": 20.48,
+  "end": 20.64
+ },
+ {
+  "id": "w56",
+  "text": "officer",
+  "start": 20.72,
+  "end": 21.12
+ },
+ {
+  "id": "w57",
+  "text": "had",
+  "start": 21.2,
+  "end": 21.36
+ },
+ {
+  "id": "w58",
+  "text": "an",
+  "start": 21.4,
+  "end": 21.44
+ },
+ {
+  "id": "w59",
+  "text": "idea.",
+  "start": 21.52,
+  "end": 22.0
+ },
+ {
+  "id": "w60",
+  "text": "Old",
+  "start": 22.4,
+  "end": 22.72
+ },
+ {
+  "id": "w61",
+  "text": "war",
+  "start": 22.8,
+  "end": 23.04
+ },
+ {
+  "id": "w62",
+  "text": "parachutes.",
+  "start": 23.12,
+  "end": 24.0
+ },
+ {
+  "id": "w63",
+  "text": "And",
+  "start": 24.16,
+  "end": 24.24
+ },
+ {
+  "id": "w64",
+  "text": "a",
+  "start": 24.32,
+  "end": 24.36
+ },
+ {
+  "id": "w65",
+  "text": "plane.",
+  "start": 24.4,
+  "end": 24.96
+ },
+ {
+  "id": "w66",
+  "text": "But",
+  "start": 25.36,
+  "end": 25.44
+ },
+ {
+  "id": "w67",
+  "text": "first,",
+  "start": 25.52,
+  "end": 26.08
+ },
+ {
+  "id": "w68",
+  "text": "he",
+  "start": 26.16,
+  "end": 26.24
+ },
+ {
+  "id": "w69",
+  "text": "needed",
+  "start": 26.36,
+  "end": 26.48
+ },
+ {
+  "id": "w70",
+  "text": "a",
+  "start": 26.52,
+  "end": 26.56
+ },
+ {
+  "id": "w71",
+  "text": "test",
+  "start": 26.64,
+  "end": 26.88
+ },
+ {
+  "id": "w72",
+  "text": "pilot.",
+  "start": 26.96,
+  "end": 27.6
+ },
+ {
+  "id": "w73",
+  "text": "Meet",
+  "start": 27.84,
+  "end": 28.08
+ },
+ {
+  "id": "w74",
+  "text": "Geronimo.",
+  "start": 28.24,
+  "end": 28.96
+ },
+ {
+  "id": "w75",
+  "text": "They",
+  "start": 29.44,
+  "end": 29.52
+ },
+ {
+  "id": "w76",
+  "text": "dropped",
+  "start": 29.6,
+  "end": 29.84
+ },
+ {
+  "id": "w77",
+  "text": "him.",
+  "start": 29.92,
+  "end": 30.16
+ },
+ {
+  "id": "w78",
+  "text": "They",
+  "start": 30.48,
+  "end": 30.56
+ },
+ {
+  "id": "w79",
+  "text": "picked",
+  "start": 30.64,
+  "end": 30.8
+ },
+ {
+  "id": "w80",
+  "text": "him",
+  "start": 30.84,
+  "end": 30.88
+ },
+ {
+  "id": "w81",
+  "text": "up.",
+  "start": 30.96,
+  "end": 31.36
+ },
+ {
+  "id": "w82",
+  "text": "And",
+  "start": 31.52,
+  "end": 31.76
+ },
+ {
+  "id": "w83",
+  "text": "they",
+  "start": 31.84,
+  "end": 31.92
+ },
+ {
+  "id": "w84",
+  "text": "dropped",
+  "start": 32.0,
+  "end": 32.16
+ },
+ {
+  "id": "w85",
+  "text": "him",
+  "start": 32.24,
+  "end": 32.32
+ },
+ {
+  "id": "w86",
+  "text": "again.",
+  "start": 32.52,
+  "end": 32.8
+ },
+ {
+  "id": "w87",
+  "text": "His",
+  "start": 33.2,
+  "end": 33.36
+ },
+ {
+  "id": "w88",
+  "text": "reward?",
+  "start": 33.6,
+  "end": 33.92
+ },
+ {
+  "id": "w89",
+  "text": "The",
+  "start": 34.24,
+  "end": 34.32
+ },
+ {
+  "id": "w90",
+  "text": "first",
+  "start": 34.48,
+  "end": 34.72
+ },
+ {
+  "id": "w91",
+  "text": "flight",
+  "start": 34.8,
+  "end": 35.12
+ },
+ {
+  "id": "w92",
+  "text": "to",
+  "start": 35.16,
+  "end": 35.2
+ },
+ {
+  "id": "w93",
+  "text": "his",
+  "start": 35.28,
+  "end": 35.44
+ },
+ {
+  "id": "w94",
+  "text": "new",
+  "start": 35.52,
+  "end": 35.6
+ },
+ {
+  "id": "w95",
+  "text": "home,",
+  "start": 35.68,
+  "end": 36.24
+ },
+ {
+  "id": "w96",
+  "text": "with",
+  "start": 36.32,
+  "end": 36.48
+ },
+ {
+  "id": "w97",
+  "text": "three",
+  "start": 36.56,
+  "end": 36.8
+ },
+ {
+  "id": "w98",
+  "text": "girlfriends.",
+  "start": 36.88,
+  "end": 37.6
+ },
+ {
+  "id": "w99",
+  "text": "76",
+  "start": 38.08,
+  "end": 38.72
+ },
+ {
+  "id": "w100",
+  "text": "beavers",
+  "start": 38.8,
+  "end": 39.2
+ },
+ {
+  "id": "w101",
+  "text": "jumped.",
+  "start": 39.28,
+  "end": 40.08
+ },
+ {
+  "id": "w102",
+  "text": "75",
+  "start": 40.12,
+  "end": 40.88
+ },
+ {
+  "id": "w103",
+  "text": "survived.",
+  "start": 40.96,
+  "end": 41.84
+ },
+ {
+  "id": "w104",
+  "text": "Best",
+  "start": 42.08,
+  "end": 42.32
+ },
+ {
+  "id": "w105",
+  "text": "airline",
+  "start": 42.4,
+  "end": 42.8
+ },
+ {
+  "id": "w106",
+  "text": "in",
+  "start": 42.84,
+  "end": 42.88
+ },
+ {
+  "id": "w107",
+  "text": "Idaho.",
+  "start": 42.96,
+  "end": 43.68
+ }
+]

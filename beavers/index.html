@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Parachuting Beavers</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>@font-face{font-family:"Archivo Black";src:url("assets/fonts/ArchivoBlack.woff2") format("woff2")}
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #1f6cc4; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="47.4" data-width="1080" data-height="1920">
+      <canvas id="film" class="clip" data-start="0" data-duration="47.4" data-track-index="1" data-layout-allow-overflow></canvas>
+      <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="47.4" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:5"></div>
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="47.4" data-track-index="3" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index:10"></div>
+      <audio id="a-vo" src="assets/vo.mp3" data-start="0.3" data-track-index="4" data-volume="1"></audio>
+      <audio id="a-music" src="assets/music.mp3" data-start="0" data-track-index="5" data-volume="0.12" data-duration="47.4" data-fade-out="1.4"></audio>
+      <audio id="a-chute0" src="assets/sfx-chute.mp3" data-start="0.02" data-track-index="6" data-volume="0.55"></audio>
+      <audio id="a-wind0" src="assets/sfx-whoosh.mp3" data-start="0" data-track-index="7" data-volume="0.2"></audio>
+      <audio id="a-gnaw" src="assets/sfx-gnaw.mp3" data-start="5.8" data-track-index="8" data-volume="1"></audio>
+      <audio id="a-fall" src="assets/sfx-crate.mp3" data-start="8.12" data-track-index="9" data-volume="0.8"></audio>
+      <audio id="a-wh3" src="assets/sfx-whoosh.mp3" data-start="13.35" data-track-index="10" data-volume="0.25"></audio>
+      <audio id="a-wh1" src="assets/sfx-whoosh.mp3" data-start="5.55" data-track-index="11" data-volume="0.18"></audio>
+      <audio id="a-truck" src="assets/sfx-crate.mp3" data-start="16.05" data-track-index="12" data-volume="0.35"></audio>
+      <audio id="a-horse" src="assets/sfx-horse.mp3" data-start="18.6" data-track-index="13" data-volume="0.5"></audio>
+      <audio id="a-ding1" src="assets/sfx-ding.mp3" data-start="21.83" data-track-index="14" data-volume="0.32"></audio>
+      <audio id="a-chute1" src="assets/sfx-chute.mp3" data-start="22.7" data-track-index="15" data-volume="0.4"></audio>
+      <audio id="a-plane1" src="assets/sfx-plane.mp3" data-start="24.2" data-track-index="16" data-volume="0.2" data-duration="3.6" data-fade-out="1.2"></audio>
+      <audio id="a-whg" src="assets/sfx-whoosh.mp3" data-start="28.0" data-track-index="17" data-volume="0.3"></audio>
+      <audio id="a-land1" src="assets/sfx-crate.mp3" data-start="30.3" data-track-index="18" data-volume="0.9"></audio>
+      <audio id="a-up" src="assets/sfx-whoosh.mp3" data-start="30.92" data-track-index="19" data-volume="0.4"></audio>
+      <audio id="a-chute2" src="assets/sfx-chute.mp3" data-start="32.0" data-track-index="20" data-volume="0.3"></audio>
+      <audio id="a-land2" src="assets/sfx-crate.mp3" data-start="32.68" data-track-index="21" data-volume="1"></audio>
+      <audio id="a-cabin" src="assets/sfx-plane.mp3" data-start="33.36" data-track-index="22" data-volume="0.09" data-duration="4.8" data-fade-out="0.5"></audio>
+      <audio id="a-ding2" src="assets/sfx-ding.mp3" data-start="34.45" data-track-index="23" data-volume="0.32"></audio>
+      <audio id="a-plane2" src="assets/sfx-plane.mp3" data-start="38.2" data-track-index="24" data-volume="0.2" data-duration="4.2" data-fade-out="1"></audio>
+      <audio id="a-chute3" src="assets/sfx-chute.mp3" data-start="38.3" data-track-index="25" data-volume="0.4"></audio>
+      <audio id="a-wh10" src="assets/sfx-whoosh.mp3" data-start="42.05" data-track-index="26" data-volume="0.2"></audio>
+      <audio id="a-plane3" src="assets/sfx-plane.mp3" data-start="42.3" data-track-index="27" data-volume="0.13" data-duration="4.6" data-fade-out="1.4"></audio>
+      <audio id="a-ding3" src="assets/sfx-ding.mp3" data-start="45.15" data-track-index="28" data-volume="0.32"></audio>
+    </div>
+    <script>window.__timelines = window.__timelines || {}; window.__timelines["main"] = gsap.timeline({ paused: true });</script>
+    <script type="module" src="assets/render.js"></script>
+  </body>
+</html>
