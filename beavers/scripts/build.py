@@ -61,6 +61,11 @@ A = [("vo", "vo", VO, 1), ("music", "music", 0, .12, END, 1.4), ("chute0", "sfx-
  ("truck", "sfx-crate", 16.05, .35), ("horse", "sfx-horse", 18.6, .5), ("ding1", "sfx-ding", 21.83, .32), ("chute1", "sfx-chute", 22.7, .4), ("plane1", "sfx-plane", 24.2, .2, 3.6, 1.2), ("whg", "sfx-whoosh", 28.0, .3), ("land1", "sfx-crate", 30.3, .9), ("up", "sfx-whoosh", 30.92, .4), ("chute2", "sfx-chute", 32.0, .3), ("land2", "sfx-crate", 32.68, 1),
  ("cabin", "sfx-plane", 33.36, .09, 4.8, .5), ("ding2", "sfx-ding", 34.45, .32), ("plane2", "sfx-plane", 38.2, .2, 4.2, 1), ("chute3", "sfx-chute", 38.3, .4), ("wh10", "sfx-whoosh", 42.05, .2), ("plane3", "sfx-plane", 42.3, .13, 4.6, 1.4), ("ding3", "sfx-ding", 45.15, .32)]
 aud = "\n".join(f'      <audio id="a-{a[0]}" src="assets/{a[1]}.mp3" data-start="{a[2]}" data-track-index="{i + 4}" data-volume="{a[3]}"' + (f' data-duration="{a[4]}" data-fade-out="{a[5]}"' if len(a) > 4 else "") + "></audio>" for i, a in enumerate(A))
+# default: the pre-rendered 3D picture (assets/film.mp4, from scripts/plate.mjs). LIVE=1: draw the 3D live in the page.
+import sys
+live = os.environ.get("LIVE") == "1"
+FILM = f'<canvas id="film" class="clip" data-start="0" data-duration="{END}" data-track-index="1" data-layout-allow-overflow></canvas>' if live else f'<video id="film" class="clip" src="assets/film.mp4" data-start="0" data-duration="{END}" data-track-index="1" muted playsinline></video>'
+LIVE = '    <script type="module" src="assets/render.js"></script>\n' if live else ""
 open("index.html", "w").write(f"""<!doctype html>
 <html lang="en">
   <head>
@@ -77,13 +82,12 @@ open("index.html", "w").write(f"""<!doctype html>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="{END}" data-width="1080" data-height="1920">
-      <canvas id="film" class="clip" data-start="0" data-duration="{END}" data-track-index="1" data-layout-allow-overflow></canvas>
+      {FILM}
       <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="{END}" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:5"></div>
       <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="{END}" data-track-index="3" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index:10"></div>
 {aud}
     </div>
     <script>window.__timelines = window.__timelines || {{}}; window.__timelines["main"] = gsap.timeline({{ paused: true }});</script>
-    <script type="module" src="assets/render.js"></script>
-  </body>
+{LIVE}  </body>
 </html>
 """)

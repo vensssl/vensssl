@@ -14,7 +14,7 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="47.4" data-width="1080" data-height="1920">
-      <canvas id="film" class="clip" data-start="0" data-duration="47.4" data-track-index="1" data-layout-allow-overflow></canvas>
+      <video id="film" class="clip" src="assets/film.mp4" data-start="0" data-duration="47.4" data-track-index="1" muted playsinline></video>
       <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="47.4" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:5"></div>
       <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="47.4" data-track-index="3" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index:10"></div>
       <audio id="a-vo" src="assets/vo.mp3" data-start="0.3" data-track-index="4" data-volume="1"></audio>
@@ -44,6 +44,5 @@
       <audio id="a-ding3" src="assets/sfx-ding.mp3" data-start="45.15" data-track-index="28" data-volume="0.32"></audio>
     </div>
     <script>window.__timelines = window.__timelines || {}; window.__timelines["main"] = gsap.timeline({ paused: true });</script>
-    <script type="module" src="assets/render.js"></script>
   </body>
 </html>

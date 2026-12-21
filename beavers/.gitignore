@@ -1,5 +1,6 @@
 .hyperframes/
 renders/*
 !renders/parachuting-beavers.mp4
+assets/film.mp4
 film.html
 __pycache__/
