@@ -10,6 +10,6 @@ for i, (n, st, v, ss, L, fi, fo) in enumerate(A):
     cmd += ["-ss", str(ss), "-t", str(L), "-i", n + ".mp3"]
     f.append(f"[{i}]aresample=48000,aformat=channel_layouts=stereo,volume={v}" + (f",afade=t=in:d={fi}" if fi else "") + (f",afade=t=out:st={L-fo}:d={fo}" if fo else "") + f",adelay={int(st*1000)}:all=1[a{i}]")
 n = len(A); cmd += ["-i", "music-1.mp3"]
-f.append("[a0]asplit[v0][key]"); f.append(f"[{n}]aresample=48000,volume=.23,atrim=0:{D},afade=t=out:st={D-1.6}:d=1.6[m]"); f.append("[m][key]sidechaincompress=threshold=.03:ratio=2.5:attack=30:release=350[md]")
+f.append(f"[a0]asplit[v0][k0];[k0]apad=whole_dur={D}[key]"); f.append(f"[{n}]aresample=48000,volume=.23,atrim=0:{D},afade=t=out:st={D-1.6}:d=1.6[m]"); f.append("[m][key]sidechaincompress=threshold=.03:ratio=2.5:attack=30:release=350[md]")
 f.append("[v0]" + "".join(f"[a{i}]" for i in range(1, n)) + f"[md]amix=inputs={n+1}:duration=longest:normalize=0,atrim=0:{D},apad=whole_dur={D},loudnorm=I=-14.5:TP=-1.5:LRA=11,aresample=48000[o]")
 subprocess.run(cmd + ["-filter_complex", ";".join(f), "-map", "[o]", sys.argv[1]], check=True)
