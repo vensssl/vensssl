@@ -63,4 +63,6 @@ const ready = (async () => { await document.fonts.load('40px "Archivo Black"'); 
 window.__hf = window.__hf || {}; (window.__hf.buildReady = window.__hf.buildReady || {}).film = ready;
 let queue = ready;
 window.addEventListener("hf-seek", (e) => { const { time } = e.detail; queue = queue.catch(() => {}).then(() => draw(time)); e.detail.waitUntil?.(queue); });
-window.__film = { draw, ready };
+const { clashes } = await import("./people.js");
+async function check(t) { const i = sceneAt(t), s = await get(i); s.update(t - SCENES[i].start, t); s.scene.updateMatrixWorld(true); return clashes(s.scene, s.things || []); }
+window.__film = { draw, ready, check };
