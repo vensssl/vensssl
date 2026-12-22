@@ -31,15 +31,15 @@ AbsurdArchive, длинное видео, около 10 минут, 16:9, 3D в 
 
 > But at least they had water. Right?
 >
-> Almost. Twenty-five miles, ninety degrees, and the runners had about two places to drink. A water tower near mile six. And a well near mile twelve. After that, good luck.
+> Almost. Twenty-five miles, ninety degrees, and there was one official place to drink. One. A well by the road, around mile twelve. After that, good luck.
 >
 > And this was not a mistake. This was the plan.
 >
-> The man in charge was James Sullivan. And Sullivan was curious about something called purposeful dehydration. In simple words: what happens to a man if he runs very far, and you don't let him drink?
+> The man in charge was James Sullivan. And Sullivan, they say, was curious about something called purposeful dehydration. In simple words: what happens to a man if he runs very far, and you don't let him drink?
 >
 > Today, we know the answer. The answer is, he falls down. But in 1904, they needed thirty-two volunteers to check.
 
-🎬 Карта-макет трассы: две крошечные капли воды и длинная пустыня после них. Салливан в котелке за столом, пьёт ледяной лимонад и ставит галочки в блокноте «EXPERIMENT». Перекати-поле у пустого колодца. 32 бегуна радостно машут ему.
+🎬 Карта-макет трассы: одна крошечная капля воды посередине и длинная пустыня после неё. Салливан в котелке за столом, пьёт ледяной лимонад и ставит галочки в блокноте «EXPERIMENT». Перекати-поле у пустого колодца. 32 бегуна радостно машут ему.
 
 ## 4. The Runners
 
@@ -79,11 +79,11 @@ AbsurdArchive, длинное видео, около 10 минут, 16:9, 3D в 
 >
 > It goes wrong immediately.
 >
-> One runner, William Garcia from California, keeps going for mile after mile, breathing in that road. Then he collapses. He is found lying by the side of the road, bleeding inside. The reports blamed the dust. Luckily, he survived.
+> One runner, William Garcia from California, keeps going for mile after mile, breathing in that road. Then he collapses. He is found lying by the side of the road, bleeding inside. He had swallowed so much dust that it damaged his stomach. Luckily, he survived.
 >
 > Others just stop. One by one, they sit down in the grass and decide that sport is not for them.
 >
-> And Len Taunyane? He is running well. And then he meets the dogs.
+> And Len Taunyane? He is running well. And then, the story goes, he meets the dogs.
 >
 > Angry dogs. They chase him off the course, through the fields, for about a mile. So now, he is running faster than anybody in the Olympics. Just in the wrong direction.
 >
@@ -95,7 +95,7 @@ AbsurdArchive, длинное видео, около 10 минут, 16:9, 3D в 
 
 > Meanwhile, Felix is having a wonderful afternoon.
 >
-> He is not racing. He is visiting. He stops to talk to the people by the road. He sees some people with peaches, and asks for one. They say no. So he grabs a couple, and runs away.
+> He is not racing. He is visiting. He stops to talk to the people by the road. He sees some people with peaches, and asks if he can have some. They say no. So he takes them anyway, and runs away.
 >
 > But he is still hungry. So he finds an orchard, and he eats some apples.
 >
@@ -113,7 +113,7 @@ AbsurdArchive, длинное видео, около 10 минут, 16:9, 3D в 
 >
 > At about mile nine, Fred gets cramps. His race is over. So he does the normal thing, and gets into a car.
 >
-> And it's nice in the car. There is a breeze. There is a seat. Fred waves to the crowd. He waves to the other runners. By most accounts, he rides for about eleven miles.
+> And it's nice in the car. There is a breeze. There is a seat. Fred waves to the crowd. He waves to the other runners. He rides for about eleven miles.
 >
 > And then the car breaks down.
 >
@@ -175,7 +175,9 @@ AbsurdArchive, длинное видео, около 10 минут, 16:9, 3D в 
 >
 > And then, one day, a ship came into Havana. And Felix walked off it. Alive, and with no explanation.
 >
-> And after all this, some officials wanted to cancel the marathon forever. They said it was too dangerous for a human being.
+> After all this, James Sullivan said the marathon probably wouldn't be back at the next Olympics.
+>
+> It was back. It has been back every time since.
 >
 > But the marathon wasn't the problem. The problem was the heat, the dust, the dogs, the poison, and the man with the notebook.
 >
@@ -189,11 +191,17 @@ AbsurdArchive, длинное видео, около 10 минут, 16:9, 3D в 
 
 ## Проверка фактов
 
-Страницы источников я не открывал: сверял по выдержкам из поиска. Подтвердились главные факты: 32 на старте и 14 на финише, жара, нехватка воды, идея Салливана, стрихнин с яйцом и бренди, Лорц на машине, Таунян и собаки, Феликс (кости, яблоки, сон, 4-е место, некролог).
+Сверено вторым проходом по выдержкам из поиска (сами страницы из этой среды не открываются).
 
-Источники расходятся в деталях, поэтому в тексте мягкие формулировки:
-- сколько было мест с водой: одно или два;
-- сколько Лорц проехал: чаще пишут 11 миль, но встречается и 3;
-- у кого Феликс взял персики и какие именно яблоки он съел.
+| Место | Что говорят источники | Что сделано |
+|---|---|---|
+| Вода | Колодец у 12-й мили называют все. Башню у 6-й мили упоминает часть источников, и неясно, была ли она официальной | В тексте одна официальная точка |
+| Лорц в машине | Smithsonian и Wikipedia: сошёл на 9-й миле, проехал 11 | Оставлено 11 миль |
+| Гарсия | Историк Нэнси Парезо: пыль повредила стенку желудка | Фраза уточнена |
+| Персики | Просил, отказали, взял сам. Число и владелец различаются | Без числа |
+| Яблоки | Olympedia: зелёные. Wikipedia: гнилые | «Bad apples» верно для обеих версий |
+| Таунян и собаки | 9-е место подтверждено. Погоня есть во многих пересказах, но первоисточник не найден | «The story goes» |
+| Идея Салливана | Есть в Smithsonian и Wikipedia, первоисточник не найден | «They say» |
+| Отмена марафона | Салливан считал, что в 1908 году марафона, вероятно, не будет (ABC) | Текст заменён |
 
-Источники: [Smithsonian](https://www.smithsonianmag.com/history/the-1904-olympic-marathon-may-have-been-the-strangest-ever-14910747/), [Olympedia](https://www.olympedia.org/results/56131), [Olympics.com](https://www.olympics.com/ioc/news/the-strange-case-of-the-st-louis-1904-marathon), [Wikipedia: Carvajal](https://en.wikipedia.org/wiki/Andar%C3%ADn_Carvajal), [Wikipedia: Lorz](https://en.wikipedia.org/wiki/Frederick_Lorz), [Wikipedia: Hicks](https://en.wikipedia.org/wiki/Thomas_Hicks_(athlete)), [PopSci](https://www.popsci.com/health/olympic-runner-rat-poison-thomas-hicks/)
+Источники: [Smithsonian](https://www.smithsonianmag.com/history/how-the-1904-marathon-became-one-of-the-weirdest-olympic-events-of-all-time-14910747/), [Olympedia](https://www.olympedia.org/results/56131), [Olympics.com](https://www.olympics.com/en/news/st-louis-marathon-the-strangest-race-in-olympic-history), [ABC News](https://www.abc.net.au/news/2020-07-26/the-wildest-olympic-event-in-modern-history/12467362), [PopSci](https://www.popsci.com/health/olympic-runner-rat-poison-thomas-hicks/), [van der Merwe, ISOH](https://isoh.org/wp-content/uploads/2015/04/5.pdf), Wikipedia: [Carvajal](https://en.wikipedia.org/wiki/Andar%C3%ADn_Carvajal), [Lorz](https://en.wikipedia.org/wiki/Frederick_Lorz), [Hicks](https://en.wikipedia.org/wiki/Thomas_Hicks_(athlete))
