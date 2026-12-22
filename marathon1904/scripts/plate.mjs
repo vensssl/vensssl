@@ -1,0 +1,13 @@
+// 3D picture -> JPEG frames, resumable:  node scripts/plate.mjs <outDir> <scenes.js> <scale> <frame,frame-frame,...> [worker] [workers]
+import { createRequire } from "module"; import http from "http"; import fs from "fs"; import path from "path"; import { fileURLToPath } from "url";
+const { chromium } = createRequire("/opt/node22/lib/node_modules/")("playwright");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), [, , out, scenes, scale = 1, list, w = 0, n = 1] = process.argv; fs.mkdirSync(out, { recursive: true });
+const page0 = `<!doctype html><style>@font-face{font-family:"Archivo Black";src:url(/beavers/assets/fonts/ArchivoBlack.woff2)}</style><canvas id="film" style="display:none"></canvas><script type="module" src="/marathon1904/assets/render.js"></script>`;
+const mt = { ".js": "text/javascript", ".woff2": "font/woff2" };
+const srv = http.createServer((q, r) => { const u = q.url.split("?")[0]; if (u === "/") { r.writeHead(200, { "content-type": "text/html" }); return r.end(page0); } fs.readFile(path.join(root, u), (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": mt[path.extname(u)] || "application/octet-stream" }); r.end(d); }); }).listen(0);
+const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), pg = await b.newPage(); pg.on("pageerror", (e) => console.log("ERR", e.message, e.stack?.split("\n")[1])); pg.on("console", (m) => { if (m.type() === "error") console.log("CON", m.text().slice(0, 600)); });
+let all = list.split(",").flatMap((r) => { const [a, z] = r.split("-").map(Number); return z === undefined ? [a] : Array.from({ length: z - a + 1 }, (_, i) => a + i); }); const span = Math.ceil(all.length / n); all = all.slice(w * span, (+w + 1) * span);
+const P = (f) => `${out}/f${String(f).padStart(5, "0")}.jpg`, todo = all.filter((f) => !fs.existsSync(P(f)));
+if (todo.length) { const t0 = Date.now(); await pg.goto(`http://localhost:${srv.address().port}/?s=${scale}&scenes=${scenes}&t=${todo[0] / 30}`); await pg.waitForFunction(() => window.__film, null, { timeout: 120000 }); await pg.evaluate(() => window.__film.ready); console.log("ready", ((Date.now() - t0) / 1000).toFixed(1)); const t1 = Date.now();
+  for (const f of todo) { const d = await pg.evaluate(async (t) => { await window.__film.draw(t); return document.getElementById("film").toDataURL("image/jpeg", 0.95).slice(23); }, f / 30); fs.writeFileSync(P(f) + ".tmp", Buffer.from(d, "base64")); fs.renameSync(P(f) + ".tmp", P(f)); } console.log(todo.length, "frames", ((Date.now() - t1) / 1000 / todo.length).toFixed(2), "s each"); }
+await b.close(); srv.close();
