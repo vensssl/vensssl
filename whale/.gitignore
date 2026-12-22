@@ -1,0 +1,3 @@
+renders/*
+!renders/exploding-whale.mp4
+__pycache__/

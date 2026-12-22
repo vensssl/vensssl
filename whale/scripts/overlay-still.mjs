@@ -1,0 +1,7 @@
+// node scripts/overlay-still.mjs <frameDir> <outDir> t...   puts titles and captions on stills
+import { createRequire } from "module"; import http from "http"; import fs from "fs"; import path from "path"; import { fileURLToPath } from "url";
+const { chromium } = createRequire("/opt/node22/lib/node_modules/")("playwright"); const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), [, , dir, out, ...ts] = process.argv; fs.mkdirSync(out, { recursive: true });
+const srv = http.createServer((q, r) => { const u = q.url.split("?")[0], f = u.startsWith("/_/") ? path.join(dir, u.slice(3)) : path.join(root, u); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": { ".js": "text/javascript", ".html": "text/html", ".png": "image/png", ".woff2": "font/woff2" }[path.extname(f)] || "application/octet-stream" }); r.end(d); }); }).listen(0);
+const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1080, height: 1920 } }); await pg.goto(`http://localhost:${srv.address().port}/whale/overlay.html`); await pg.evaluate(() => document.fonts.load('40px "Archivo Black"'));
+for (const t of ts) { await pg.evaluate(async (t) => { const i = new Image(); i.src = `/_/${t}.png`; await i.decode(); document.body.style.background = `url(/_/${t}.png)`; window.seek(+t); }, t); await pg.waitForTimeout(150); await pg.screenshot({ path: `${out}/${t}.png` }); }
+await b.close(); srv.close();
