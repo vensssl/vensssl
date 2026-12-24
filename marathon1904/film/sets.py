@@ -31,11 +31,11 @@ def puffs(pts, cam, m):
     """Soft dust cards facing the camera."""
     for (x, y, z, r) in pts:
         o = mesh("puff", [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [(0, 1, 2, 3)], m, False, None, (x, y, z)); o.scale = (r * 1.35, r, 1); o.rotation_euler = (Vector(cam) - Vector((x, y, z))).to_track_quat("Z", "Y").to_euler(); o.visible_shadow = False; o.visible_diffuse = False
-def ground(m, sx, sy, loc=(0, 0, 0), amp=.05, n=120, fn=None):
+def ground(m, sx, sy, loc=(0, 0, 0), amp=.05, n=120, fn=None, flat=0):
     v = []
     for j in range(n):
         for i in range(n):
-            x, y = (i / (n - 1) - .5) * sx + loc[0], (j / (n - 1) - .5) * sy + loc[1]; z = amp * noise.noise(Vector((x * .5, y * .5, 1))) + amp * .3 * noise.noise(Vector((x * 2.1, y * 2.1, 4))); v.append((x, y, loc[2] + z + (fn(x, y) if fn else 0)))
+            x, y = (i / (n - 1) - .5) * sx + loc[0], (j / (n - 1) - .5) * sy + loc[1]; z = amp * noise.noise(Vector((x * .5, y * .5, 1))) + amp * .3 * noise.noise(Vector((x * 2.1, y * 2.1, 4))); z *= ss(flat, flat * 2.2, math.hypot(x, y)) if flat else 1; v.append((x, y, loc[2] + z + (fn(x, y) if fn else 0)))
     return mesh("ground", v, grid_faces(n, n, False), m, True)
 def pebbles(m, n, x0, x1, y0, y1, seed=1, r=(.008, .04)):
     rs = random.Random(seed); L = []
@@ -148,7 +148,7 @@ def car(m):
         L.append(box(m["dark"], .26, 1.72, .045, loc=(sd * .98, -.12, .42))); L.append(box(m["brass"], .02, 1.72, .05, loc=(sd * 1.115, -.12, .42)))
         L.append(box(cp, .05, .84, .34, loc=(sd * .83, -.02, .78), bev=.02)); L.append(box(cp, .06, 1.12, .80, loc=(sd * .83, 1.10, .99), bev=.03))
         # seat arm rolls
-        L.append(tube(m["leather"], [(sd * .80, .24, 1.36), (sd * .80, .06, 1.27), (sd * .80, -.18, 1.12), (sd * .80, -.34, 1.02)], .055, n=12)); L.append(box(cp, .045, .60, .34, loc=(sd * .82, .0, 1.02), bev=.02)); L.append(tube(m["leather"], [(sd * .80, 1.58, 1.72), (sd * .80, 1.40, 1.60), (sd * .80, 1.05, 1.47), (sd * .80, .60, 1.42)], .06, n=12))
+        L.append(tube(m["leather"], [(sd * .80, .24, 1.36), (sd * .80, .06, 1.27), (sd * .80, -.18, 1.12), (sd * .80, -.34, 1.02)], .055, n=12)); L.append(patch(cp, lambda u, v, sd=sd: Vector((sd * .82, lerp(-.36, .28, u), lerp(.84, float(np.interp(lerp(-.36, .28, u), [-.34, -.18, .06, .24], [1.0, 1.10, 1.25, 1.34])), v))), 16, 4, None, .035)); L.append(tube(m["leather"], [(sd * .80, 1.58, 1.72), (sd * .80, 1.40, 1.60), (sd * .80, 1.05, 1.47), (sd * .80, .60, 1.42)], .06, n=12))
     # seats: base, cushion, tufted back
     def tuft(y, z0, h, lean, w=1.52):
         nx, nz_ = 7, 3

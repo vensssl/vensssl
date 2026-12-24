@@ -343,7 +343,7 @@ class Char:
             if run:
                 th = lathe(smoothprof([(.02, -.31), (.05, -.295), (.058, -.25), (.066, -.15), (.076, 0), (.05, .06), (.01, .075)], 5), s.limb, 24); sh = lathe(smoothprof([(.02, -.285), (.034, -.27), (.038, -.22), (.058, -.10), (.055, -.03), (.052, 0), (.03, .04), (.01, .05)], 5), s.limb, 24, fn=lambda p, a: Vector((p.x, p.y + .012 * math.exp(-((p.z + .1) / .06) ** 2), p.z)))
                 rg = coat == "felix"; q = lambda p, a: Vector((p.x, p.y, p.z + (.012 * math.sin(a * 9) + .008 * math.sin(a * 14 + 1) if rg and p.z < -.15 else 0)))
-                sl = lathe([(.084, -.165), (.106, -.18), (.110, -.176), (.106, -.12), (.100, -.03), (.09, .03), (.05, .07)], s.pant, 40, parent=th, cap=False, fn=q); sl.modifiers.new("s", "SOLIDIFY").thickness = .006
+                sl = lathe([(.074, -.165), (.090, -.18), (.095, -.176), (.095, -.12), (.097, -.03), (.09, .03), (.05, .07)], s.pant, 40, parent=th, cap=False, fn=q); sl.modifiers.new("s", "SOLIDIFY").thickness = .006
             else: th = seg_mesh(s.pant if not night else s.skin, .108 if not night else .07, .083 if not night else .055, .25)
             if not run: sh = seg_mesh(s.pant if not night else s.skin, .083 if not night else .055, .072 if not night else .045, .25)
             th.parent = s.root; sh.parent = s.root; anim(th, sh); th.rotation_mode = sh.rotation_mode = "QUATERNION"
@@ -353,10 +353,10 @@ class Char:
                 for i in range(5): L.append(ball(fs, 1, ft, (sd * (-.042 + i * .022), -.165 + abs(i - .6) * .011, .026), None, (.0155 if i else .021, .024, .02 if i else .024), n=10))
                 if bare: L.append(ball(s.pant, 1, ft, (0, .01, .12), None, (.078, .078, .03), n=14))
             else:
-                lt = s.shoe if coat == "run" else leather; L = [ball(lt, 1, ft, (0, -.065, .055), None, (.075, .135, .06), n=20, fn=lambda p: Vector((p.x, p.y, max(p.z, -.7)))), lathe([(.072, .04), (.075, .1), (.078, .17), (.072, .175)] if not run else [(.072, .04), (.071, .09), (.066, .13), (.060, .135)], lt, 20, parent=ft), ball(leather, 1, ft, (0, -.065, .012), None, (.083, .143, .013), n=20)]
+                lt = s.shoe if coat == "run" else leather; L = [ball(lt, 1, ft, (0, -.065, .055), None, (.075, .135, .06), n=20, fn=lambda p: Vector((p.x, p.y, max(p.z, -.7)))), lathe([(.072, .04), (.075, .1), (.078, .17), (.072, .175)] if not run else [(.072, .04), (.071, .09), (.066, .13), (.060, .135)], lt, 20, parent=ft), lathe([(.95, 0), (1, .25), (1, .8), (.95, 1)], mat("sole", (.035, .022, .015), .6), 32, parent=ft, loc=(0, -.065, 0), scale=(.077, .137, .028))]
             if run:
                 sock = mat("sock", (.62, .58, .50) if coat == "run" else (.10, .075, .06), .9, sheen=.4, bump=(120, .5), stretch=(1, 1, .15)); lace = mat("lace", (.65, .6, .5), .8)
-                L += [lathe([(.05, .12), (.056, .17), (.056, .235), (.060, .24), (.060, .262), (.045, .266)], sock, 24, parent=ft, cap=False)]
+                L += [ball(sock, .052, ft, (0, 0, .125), n=16)]; sk_ = lathe([(.044, -.262), (.046, -.22), (.064, -.125), (.069, -.12), (.069, -.098), (.060, -.095)], sock, 28, parent=sh, cap=False, fn=lambda p, a: Vector((p.x, p.y + .012 * math.exp(-((p.z + .1) / .06) ** 2), p.z)))
                 for i in range(4): L.append(tube(lace, [(-.03, -.062 - i * .022, .112 - i * .005), (0, -.066 - i * .022, .118 - i * .006), (.03, -.062 - i * .022, .112 - i * .005)], .0045, ft, n=6))
             join(L); s.legs[k] = (th, sh, ft, Vector((sd * .105, 0, 0)))
         # arms
@@ -524,7 +524,7 @@ class Char:
         roots = []
         while len(roots) < n:
             d = Vector(rs.normal(0, 1, 3)).normalized() * HR; p = head_fn(d)
-            if line(p) and not (hat in ("shako", "bicorne", "nightcap") and p.z > .2): roots.append(p)
+            if line(p) and not (hat in ("shako", "bicorne", "nightcap") and p.z > .2) and not (hat == "beret" and p.z > .10 - .13 * p.y): roots.append(p)
         K = 8; P = np.zeros((len(roots), K, 3)); cl = [Vector(rs.normal(0, 1, 3)).normalized() for _ in range(70)]
         part = .09
         for i, p in enumerate(roots):
@@ -547,6 +547,7 @@ class Char:
                 L = q.length; m = p.length * 1.012
                 if L < m: q = q * (m / L)
                 P[i, j] = q
+        if hat in ("bowler", "boater", "beret", "cap", "slouch"): P[..., 2] = np.minimum(P[..., 2], (.10 if hat == "beret" else .15) - .13 * P[..., 1])
         strands(P, .0052, hm, H)
         return cap
     def _hat(s, H, hat, brass, leather, black):

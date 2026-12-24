@@ -27,7 +27,7 @@ def dust(cam, area, n, r, seed=1, col=(.80, .55, .32), a=.4):
 
 def s_finish():
     m = M(); S = Vector((1, .42, .52)); sky(S, strength=.9); sun(S, 9, (1, .68, .36)); cam = Cam(52, 2.8); cp = (-.45, -4.30, .95)
-    ground(m["dirt"], 34, 30, (0, 4, 0), .035, 150); pebbles(m["dirt"], 420, -3.5, 3.5, -3.8, 5, 3); g = ground(m["grass"], 60, 6, (0, 9.4, .03), .05, 60)
+    ground(m["dirt"], 34, 30, (0, 4, 0), .035, 150, None, 1.6); pebbles(m["dirt"], 420, -3.5, 3.5, -3.8, 5, 3); g = ground(m["grass"], 60, 6, (0, 9.4, .03), .05, 60)
     line = mat("chalk", (.80, .77, .70), .95, vary=.5, vscale=14, col2=(.45, .30, .18)); patch(line, lambda u, v: Vector((lerp(-7, 7, u), 1.02 + .16 * (v - .5) + .01 * math.sin(u * 60), .047 + .02 * noise.noise(Vector((u * 9, v, 0))))), 80, 4)
     stand(m, -17, 17, 11.5, 7, 4)
     for x in (-3.6, 3.6): box(m["white"], .17, .17, 3.5, loc=(x, 1.1, 1.75)); ball(m["gold"], .13, None, (x, 1.1, 3.6)); [box(m["red"], .178, .178, .22, loc=(x, 1.1, .5 + i * .6)) for i in range(5)]
@@ -41,7 +41,7 @@ def s_finish():
     btl = bottle(m); own("bottle", btl); vial = bottle(m, "", .15, .024); own("vial", vial); vial.parent = b.tor; vial.location = b.front(-.135, .315, .034) + Vector((0, 0, -.045)); vial.rotation_euler = (.0, .10, 0); patch(b.cloth, lambda u, v: b.front(-.135 + (u - .5) * .085, .27 + .07 * v, .004 + .066 * math.sin(clamp(u, .001, .999) * pi) ** .5), 16, 6, b.tor, .004)
     sk = text("X", m["ink"], .03, vial, (0, -.0258, .048), (pi / 2, 0, 0), "rye.ttf", .0004)
     light("AREA", (-3.2, -4.5, 3.4), 170, (1, .84, .68), 3.2, target=(0, 0, 1.2)); light("AREA", (0, 4.5, 7), 900, (1, .80, .58), 9, target=(0, 14, 2.5)); light("AREA", (3.4, -2.6, 1.6), 40, (.62, .74, 1), 2.5, target=(0, 0, 1.2))
-    dust(cp, ((-4.5, 4.5), (2.2, 8), (.0, .4)), 16, (.8, 1.5), 2, (.95, .66, .40), a=.30); dust(cp, ((-1.6, 1.6), (-.1, .9), (.0, .12)), 12, (.35, .6), 4, a=.5)
+    dust(cp, ((-4.5, 4.5), (2.2, 8), (.0, .4)), 16, (.8, 1.5), 2, (.95, .66, .40), a=.30); dust(cp, ((-2.4, 2.4), (.95, 1.9), (.05, .2)), 12, (.4, .7), 4, (.95, .66, .40), a=.35)
     def f(t):
         h.pose(loc=(0, 0, .02), lean=(.10, .10, 0), hz=-.13, head=(-.16, .30, .10), look=(.25, .30), lid=.42, brow=.6, brang=-.42, mouth="open", mo=.72, hl=(.0, -.75, 0), hr=(0, .75, 0), L=(.55, -.10, .46), R=(-.55, -.10, .52), pL=(.2, .3, -1), pR=(-.2, .3, -1), fL=(.10, -.16, .0, -.1), fR=(-.10, .28, .07, .95)); h.eyes["L"].rotation_euler = (.22, 0, -.28)
         a.pose(loc=(1.02, .08, 0), rz=-.30, lean=(.14, .13, 0), head=(-.04, -.02, -.34), look=(-.35, -.05), brow=.7, brang=-.35, mouth="flat", fL=(.14, -.22, 0), fR=(-.12, .18, .04, .5), hz=-.04)
@@ -69,7 +69,9 @@ def s_car():
     c = car(m); own("car", c["root"]); piv = steer(m, c["root"], (-.42, -.50, 1.30), -1.0); box(m["woodx"], 1.5, .52, .03, c["root"], (0, -.52, .845)); own("steer", piv); piv.parent = None
     lz = Char(**LORZ); dr = Char(**DRIV); r1 = Char(**RUN5); r2 = Char(**HICKS); own("lorz", lz.root); own("driver", dr.root); own("runner7", r1.root); own("hicks", r2.root)
     gl = anim(empty()); lem = mat("lemon", (.80, .60, .16), .08, coat=1, spec=.8); join([lathe([(.030, 0), (.034, .004), (.040, .15), (.041, .152), (.036, .15), (.030, .012)], m["glass"], 28), lathe([(.027, .012), (.034, .118), (.001, .12)], lem, 24), rod(m["red"], (-.01, 0, .02), (.028, 0, .235), .005), ball(lem, 1, None, (-.040, 0, .150), None, (.007, .030, .030), n=14)]).parent = gl; own("lemonade", gl)
-    bk = [box(mat("wick", (.42, .25, .10), .7, bump=(45, 1)), .50, .34, .24, loc=(.40, -.08, 1.005), bev=.03), patch(m["cream"], lambda u, v: Vector((.40 + (u - .5) * .56, -.08 + (v - .5) * .40, 1.14 + .02 * math.sin(u * 9) * math.sin(v * 8) - .05 * (abs(2 * u - 1) ** 6 + abs(2 * v - 1) ** 6))), 24, 20, None, .008)]
+    wk = mat("wick", (.46, .27, .10), .6, vary=.6, vscale=20); rr = lambda a, k: Vector((.40 + .245 * k * math.copysign(abs(math.cos(a)) ** .35, math.cos(a)), -.08 + .165 * k * math.copysign(abs(math.sin(a)) ** .35, math.sin(a)), 0))
+    bk = [join([box(m["dark"], .44, .28, .20, loc=(.40, -.08, .99), bev=.03)] + [tube(wk, [rr(a, .90 + .03 * i / 9 + .022 * math.sin(a * 24 + pi * i)) + Vector((0, 0, .892 + i * .0235)) for a in np.linspace(0, 2 * pi, 145)[:-1]], .0135, closed=True, n=6) for i in range(10)] + [tube(wk, [rr(a, 1.0) + Vector((0, 0, 1.128 + .006 * math.sin(a * 30))) for a in np.linspace(0, 2 * pi, 97)[:-1]], .019, closed=True, n=8)]),
+        patch(mat("cloth", (.74, .70, .62), .85, sheen=.3, bump=(60, .3)), lambda u, v: Vector((.40 + (u - .5) * .60, -.08 + (v - .5) * .44, 1.180 + .022 * math.sin(u * 6 + 1) * math.sin(v * 5 + 1) ** 2 - .075 * max(abs(2 * u - 1), abs(2 * v - 1)) ** 14 * (1 + .3 * math.sin(u * 22 + v * 19)))), 40, 32, None, .007)]
     own("basket", *bk)
     light("AREA", (3.6, -4.2, 3.6), 210, (1, .84, .68), 3, target=(0, .9, 2)); light("AREA", (-3, -3.2, 2.4), 45, (.65, .78, 1), 2.5, target=(-.4, 0, 1.8))
     dust(cp, ((-3, 3), (4.2, 12), (.0, .8)), 24, (1.0, 2.1), 3, (.95, .70, .44), .45); dust(cp, ((-1.6, 1.7), (1.2, 2.6), (.05, .35)), 14, (.45, .8), 5, (.95, .70, .44), .45)
