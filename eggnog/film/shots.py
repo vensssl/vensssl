@@ -223,7 +223,7 @@ def partyroom(m, table_at=(-.62, .72, 0), dress=True, **k):
     return g, tb
 def s_burst():
     m = M(); g, tb = partyroom(m, crowd=(-1.95, -.95, .72, 1.75), table_at=(-.74, .72, 0)); O = 14.8; D = Char(**DAVIS); C = Char(**CAPT); cd = anim(candle(m, None, None, .13)); pl = anim(light("POINT", (0, 0, 0), 9, (1, .58, .24), .05))
-    G = [(gang(0), (-1.98, .62, 0), .75, "R"), (gang(1), (-1.05, 1.62, 0), .30, "R"), (gang(2), (-.18, 1.64, 0), -.05, "R"), (gang(4), (.44, 1.22, 0), -.45, "R"), (gang(5), (2.55, 1.00, 0), -.75, "R"), (gang(3), (-1.72, -.30, 0), .85, "L")]; Mg = [anim(mug(m)) for _ in G]
+    G = [(gang(0), (-1.98, .62, 0), .75, "R"), (gang(1), (-1.24, 1.66, 0), .30, "R"), (gang(2), (-.40, 1.74, 0), -.05, "R"), (gang(4), (.46, 1.22, 0), -.45, "R"), (gang(5), (2.55, 1.00, 0), -.75, "R"), (gang(3), (-1.72, -.30, 0), .85, "L")]; Mg = [anim(mug(m)) for _ in G]
     cam = Cam(38, 2.8); path = [(1.40, 5.9), (1.38, 4.2), (1.46, 2.4), (1.30, .55), (.40, -.72)]; P = [Vector((*p, 0)) for p in path]
     def along(k): k = clamp(k) * (len(P) - 1); i = min(int(k), len(P) - 2); a, b, c, d = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]; u = k - i; return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
     def f(t):
