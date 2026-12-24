@@ -205,8 +205,8 @@ def s_hall():
     def f(t):
         k = ss(0, 1.15, t); e = ss(1.15, 1.55, t); x = lerp(-1.25, .06, k); mv = 1 - ss(1.0, 1.2, t); w = walk(t, 1.7, .17 * mv + .001, .09 * mv + .001)
         th = .5 + .5 * math.sin(t * 11); jol = max(0, math.sin(t * 13)) ** 4; g["door"].rotation_euler = (0, 0, 0); g["door"].location.y = 1.58 - .014 * jol * (t > .3)
-        rz = lerp(1.25, .75, e); c.pose(loc=(x, .80 + .30 * e, 0), rz=rz, lean=(.05 + .05 * e, -.18 * e, 0), head=(0, -.30 * e, lerp(-.35, -.55, e)), look=(kf(t, (1.2, .1), (1.5, .55), (1.95, .55), (2.15, -.55)), 0), lid=kf(t, (1.3, .15), (1.5, .5), (1.95, .5), (2.1, -.0)) + blink(t, .6), brow=kf(t, (1.2, -.3), (1.6, .6), (2.0, .4), (2.15, 1.4)), brang=.1, mouth="flat" if t < 2.1 else "o", mo=.8, R=(-.30, -.36, .34), gr="grip", L=lerp3((.30, -.1, .05), (.44, -.06, .60), e), **w)
-        hold(c, "R", cd, 0, (0, 0, -.06)); pl.location = Vector(cd.location) + Vector((0, -.05, .24)); pl.data.energy = 26
+        rz = lerp(1.25, .75, e); c.pose(loc=(x, .80 + .30 * e, 0), rz=rz, lean=(.05 + .05 * e, -.18 * e, 0), head=(0, -.30 * e, lerp(-.35, -.55, e)), look=(kf(t, (1.2, .1), (1.5, .55), (1.95, .55), (2.15, -.55)), 0), lid=kf(t, (1.3, .15), (1.5, .5), (1.95, .5), (2.1, -.0)) + blink(t, .6), brow=kf(t, (1.2, -.3), (1.6, .6), (2.0, .4), (2.15, 1.4)), brang=.1, mouth="flat" if t < 2.1 else "o", mo=.8, R=(-.32, -.40, .22), gr="grip", L=lerp3((.30, -.1, .05), (.44, -.06, .60), e), **w)
+        hold(c, "R", cd, 0, (0, 0, -.06)); pl.location = Vector(cd.location) + Vector((0, -.05, .24)); pl.data.energy = 7
         for o, i in dust: q = (t * .9 + i * .37) % 1.0; o.location = (.2 + i * .09, y - .16 - .02 * i, 2.1 - 1.2 * q * q); s_ = (1 if t > .4 else 0) * (q < .95) * .9; o.scale = (s_ * .012,) * 3
         cam.at(vl((-.75, -2.7, 1.42), (.10, -2.1, 1.50), ss(0, 2.3, t)), vl((-.30, 1.0, 1.22), (.24, 1.1, 1.34), ss(.1, 1.7, t)), Vector((x, .9, 1.4)), t=t)
     return f
@@ -223,7 +223,7 @@ def partyroom(m, table_at=(-.62, .72, 0), dress=True, **k):
     return g, tb
 def s_burst():
     m = M(); g, tb = partyroom(m, crowd=(-1.95, -.95, .72, 1.75), table_at=(-.74, .72, 0)); O = 14.8; D = Char(**DAVIS); C = Char(**CAPT); cd = anim(candle(m, None, None, .13)); pl = anim(light("POINT", (0, 0, 0), 9, (1, .58, .24), .05))
-    G = [(gang(0), (-1.98, .62, 0), .75, "R"), (gang(1), (-1.05, 1.62, 0), .30, "R"), (gang(2), (-.18, 1.64, 0), -.05, "R"), (gang(4), (.56, 1.12, 0), -.45, "L"), (gang(5), (2.55, 1.00, 0), -.75, "R"), (gang(3), (-1.72, -.30, 0), .85, "L")]; Mg = [anim(mug(m)) for _ in G]
+    G = [(gang(0), (-1.98, .62, 0), .75, "R"), (gang(1), (-1.05, 1.62, 0), .30, "R"), (gang(2), (-.18, 1.64, 0), -.05, "R"), (gang(4), (.44, 1.22, 0), -.45, "R"), (gang(5), (2.55, 1.00, 0), -.75, "R"), (gang(3), (-1.72, -.30, 0), .85, "L")]; Mg = [anim(mug(m)) for _ in G]
     cam = Cam(38, 2.8); path = [(1.40, 5.9), (1.38, 4.2), (1.46, 2.4), (1.30, .55), (.40, -.72)]; P = [Vector((*p, 0)) for p in path]
     def along(k): k = clamp(k) * (len(P) - 1); i = min(int(k), len(P) - 2); a, b, c, d = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]; u = k - i; return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
     def f(t):
@@ -239,7 +239,7 @@ def s_burst():
             u = (.5 + .5 * math.sin(t * 7 + i * 1.8)) * (1 - ss(15.4, 15.7, T)); o = "R" if s == "L" else "L"; sd = 1 if s == "L" else -1; to = math.atan2(-.5 - loc[0], -( -.64 - loc[1])) - rz; to = clamp(to, -.8, .8)
             ch.pose(loc=loc, rz=rz, lean=(.02, .07 * math.sin(t * 7 + i) * (1 - ss(15.4, 15.7, T)), 0), head=(-.12 * u, .10 * math.sin(t * 5 + i) * (T < 15.5), to * ss(15.5, 15.9, T)), look=(0, 0), lid=.28 * (T < 15.6) + blink(T, 19.6 + i * .43, 21.3 + i * .21), brow=.3 + .9 * ss(15.5, 15.8, T), brang=-.3, mouth=("grin" if i % 2 else "open") if T < 15.6 else ("o", "wavy", "flat", "o", "wavy", "o")[i], mo=.6 + .4 * u, **{s: (sd * .47, -.26, .40 + .14 * u), "g" + s.lower(): "grip", o: (-sd * .30, -.10, .06 + .2 * u)}); hold(ch, s, mm, (.0 if i != 3 else .9 * ss(17.6, 19.2, T)))
         k1, k2, k3 = ss(15.3, 17.0, T), ss(18.45, 19.2, T), ss(19.7, 22.0, T); pos = lerp3(lerp3((-.12, -2.9, 1.75), (.40, -2.12, 1.38), k1), (-.09, -2.72, 1.36), k2); pos = lerp3(pos, (-.09, -2.50, 1.40), k3); tg = lerp3(lerp3((.10, 1.0, 1.42), (.37, -.72, 1.42), k1), (-.09, -.66, 1.32), k2)
-        tg = (tg[0] + .62 * math.exp(-((T - 15.55) / .38) ** 2), tg[1], tg[2])
+        fo = ss(15.15, 15.5, T) * (1 - ss(16.45, 16.95, T)); tg = lerp3(tg, (p.x * .92, p.y, 1.22), fo); pos = lerp3(pos, (1.15, -2.95, 1.50), fo)
         cam.at(pos, tg, lerp3((.3, .9, 1.2), (.36, -.98, 1.4), ss(15.9, 16.9, T)) if T < 18.5 else (-.09, -.95, 1.4), shake=.035 * math.exp(-max(0, T - 15.5) * 5) * (T > 15.5) + .012 * sh, t=t)
     return f
 
@@ -351,6 +351,7 @@ def s_court():
         for i in range(n):
             j = len(G); x = (i - (n - 1) / 2) * .83; c = gang(j, seed=30 + j, strands_n=650, belts=False, style=("curly", "bowl", "tousle", "side", "quiff", "side", "tousle")[j % 7], hair=[(.55, .36, .12), (.05, .028, .016), (.20, .085, .03), (.02, .013, .010), (.42, .13, .03), (.30, .10, .03), (.62, .47, .22)][(j * 3 + r) % 7], scarf=None, drunk=.7); G.append((c, x, y, z))
     assert len(G) == 19
+    for i in range(26): box(m["woody"], .295, 7, .05, loc=(-3.75 + i * .30, -3.4, -.025), bev=.006)
     # judge from behind, bench, gavel
     box(m["dark"], 2.6, .55, .10, loc=(0, -2.55, .92)); box(w, 2.5, .08, .9, loc=(0, -2.32, .45)); J = Char(**{**BOSS, "strands_n": 1500}); gv = anim(empty()); join([cyl(m["woodx"], .055, .20, loc=(-.10, 0, 0), rot=(0, pi / 2, 0)), cyl(m["brass"], .058, .03, loc=(-.015, 0, 0), rot=(0, pi / 2, 0)), tube(m["wood"], [(0, 0, 0), (0, -.34, 0)], .014)]).parent = gv; cyl(m["dark"], .10, .03, loc=(.36, -2.52, .97)); candle(m, None, (.95, -2.5, .97), .15); [box(m["paper"], .26, .34, .012, loc=(-.15, -2.56, .976 + i * .012), rot=(0, 0, .1 * i), bev=0) for i in range(3)]
     light("AREA", (-2.4, -2.6, 4.6), 330, (1, .76, .5), 1.4, target=(0, 1, 1.4)); light("AREA", (2.8, -.6, 4.4), 130, (.5, .66, 1), 1.2, target=(0, 1.2, 1.5)); cam = Cam(34, 4.5)
@@ -361,7 +362,7 @@ def s_court():
             a = t * 1.6 + j * 1.7; u = ss(B1, B1 + .12, t); late = math.exp(-max(0, t - B1 - .03 * (j % 5)) * 5) * (t > B1 + .03 * (j % 5))
             c.pose(loc=(x, y + .08, z), hz=.07 * late, lean=(.03, .06 * math.sin(a), 0), head=(.10 + .20 * u * (1 - late) - .1 * late, .12 * math.sin(a + 1), clamp(-x * .1 + .12 * math.sin(a * .7), -.3, .3)), look=(.2 * math.sin(a), -.1 * u), lid=.35 * (1 - late) * (1 - u) + .3 * u * (1 - late) + blink(t, .4 + (j * .37) % 2.2), brow=.2 + late + .5 * u, brang=-.45, mouth=("frown", "wavy", "flat")[j % 3] if late < .35 else "o", L=(.2, -.12, .02), R=(-.2, -.12, .02))
         up = 1 - max(ss(B1 - .10, B1, t) * (1 - ss(B1 + .04, B1 + .20, t)), ss(B2 - .10, B2, t)); up = up * ss(.4, 1.0, t) if t < 1.2 else up
-        J.pose(loc=(-.30, -3.02, -.22), rz=pi, lean=(.06, 0, 0), head=(.02 - .06 * hit, 0, -.10 * math.sin(t * 2)), R=(-.60, -.16, .50 + .30 * up), L=(.30, -.42, .40), gr="grip", pR=(-1, .2, -.4)); hp = wm(J.arms["R"][2]) @ Vector((0, 0, -.08)); gv.location = hp + Vector((0, .30, .02 + .10 * up)); gv.rotation_euler = (.9 * up, 0, 0)
+        J.pose(loc=(-.30, -3.02, 0), rz=pi, lean=(.06, 0, 0), head=(.02 - .06 * hit, 0, -.10 * math.sin(t * 2)), R=(-.60, -.16, .50 + .30 * up), L=(.30, -.42, .40), gr="grip", pR=(-1, .2, -.4)); hp = wm(J.arms["R"][2]) @ Vector((0, 0, -.08)); gv.location = hp + Vector((0, .30, .02 + .10 * up)); gv.rotation_euler = (.9 * up, 0, 0)
         k = ss(0, 2.9, t); cam.at(lerp3((-.30, -7.1, 2.35), (0, -6.55, 2.40), k), lerp3((0, .6, 1.72), (0, .6, 1.80), k), (0, .8, 1.7), t=t, shake=.05 * hit)
     return f
 
