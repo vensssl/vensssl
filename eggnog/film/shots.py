@@ -36,6 +36,29 @@ def fly(o, t, T, p, v, w, g=4.9, floor=.1, rest=None):
     if k < 0: o.scale = (0, 0, 0); o.location = p; return
     o.scale = (1, 1, 1); a = -g; disc = v[2] ** 2 + 4 * g * (p[2] - floor); kl = (v[2] + math.sqrt(max(0, disc))) / (2 * g); q = min(k, kl)
     o.location = (p[0] + v[0] * q, p[1] + v[1] * q, p[2] + v[2] * q - g * q * q); o.rotation_euler = tuple(x * q for x in w)
+def tumble(o, t, T, p, v, w, floor=.1, rest=(0, 0, 0), g=4.9, b=.34):
+    """Throw with two bounces, then settle into a resting pose."""
+    k = t - T; p, v = Vector(p), Vector(v)
+    if k < 0: o.scale = (0, 0, 0); o.location = p; return None
+    o.scale = (1, 1, 1); land = None; tt = 0; rot = Vector((0, 0, 0)); q = p
+    for i in range(3):
+        kl = (v.z + math.sqrt(max(0, v.z ** 2 + 4 * g * (p.z - floor)))) / (2 * g)
+        if i == 0: land = T + kl; first = kl
+        d = min(k - tt, kl); q = p + v * d + Vector((0, 0, -g * d * d))
+        if k - tt <= kl: break
+        tt += kl; p = Vector((p.x + v.x * kl, p.y + v.y * kl, floor)); v = Vector((v.x * .45, v.y * .45, abs(v.z - 2 * g * kl) * b)); q = p
+    a = min(k, first); spin = Vector([x * a for x in w]); full = Vector([x * first for x in w]); tgt = Vector([z + 2 * pi * round((f - z) / (2 * pi)) for z, f in zip(rest, full)]); e = ss(first, first + .55, k)
+    o.location = q; o.rotation_euler = spin if k < first else full.lerp(tgt, e); return land
+class Puff:
+    """Snow kicked up by a landing."""
+    def __init__(s, m, n=18, seed=0, size=.05): r = random.Random(seed); s.p = [(anim(ball(m["snow"], 1, n=8)), r.uniform(0, 6.28), r.uniform(.6, 1.7), r.uniform(1.0, 2.6), r.uniform(.5, 1.3) * size) for _ in range(n)]
+    def __call__(s, t, T, c):
+        k = t - T
+        for o, a, h, u, z in s.p: q = Vector(c) + Vector((math.cos(a) * h * k, math.sin(a) * h * k, u * k - 4.9 * k * k)); on = k > 0 and q.z > c[2] - .12; o.location = q if on else c; o.scale = (z,) * 3 if on else (0, 0, 0)
+def leaner(c, wx, wz, u, t, sc=.80, mouth="open", mo=.8, B=None, wave=1., look=(0, -.1)):
+    """Climb onto the sill of window (centre wx, wz) and lean out through the cleared frame. u 0..1."""
+    a = t * 13 + wx; c.pose(loc=(wx, lerp(.95, .20, u), wz - lerp(1.42, .93, u)), lean=(.72 * u, .05 * wave * math.sin(a), 0), head=(-.42 * u + .06 * wave * math.sin(a * .7), .09 * wave * math.sin(a), 0), look=look, mouth=mouth, mo=mo, brow=1, brang=-.3, lid=.05,
+        L=(.20, -.34 - .05 * wave * math.sin(a), .40 + .10 * wave * math.sin(a)), R=(-.20, -.34, .40 - .10 * wave * math.sin(a)), fL=(.10, .10, 0), fR=(-.10, .10, 0), pL=(.15, .6, -.6), pR=(-.15, .6, -.6)); c.root.scale = (sc,) * 3
 def snowman(m, loc):
     e = empty(None, loc); ball(m["snow"], .42, e, (0, 0, .34)); ball(m["snow"], .30, e, (0, 0, .92)); hd = anim(empty(e, (0, 0, 1.33)))
     ball(m["snow"], .22, hd); lathe([(.035, 0), (.002, .24)], mat("carrot", (.75, .22, .03), .5), 12, parent=hd, loc=(0, -.20, 0), rot=(pi / 2, 0, 0))
@@ -64,26 +87,37 @@ def silh(b, t, wild=1.):
 def nightlight(k=1.):
     light("SUN", (0, 0, 10), .85 * k, (.42, .58, 1), .06, rot=(math.radians(52), math.radians(-28), 0))
 
-# ---------------------------------------------------------------- 1  barracks at night
+# ---------------------------------------------------------------- 1  a chair through the window
 def s_yard():
-    m = M(); moonsky(); sm = {(3, 2): .30, (1, 1): 4.12}
-    b = yard(m, broken=set(sm), dark={(0, 3), (4, 0), (2, 3)}); nightlight(1.5); snowground(m, 34, 30, (0, -13, 0), .20, flat=None); moon((3.1, 30, 24.6), 1.6)
+    m = M(); moonsky(); hw, dw = (2, 2), (1, 1); T0, T1 = .46, 4.08
+    b = yard(m, broken={hw, dw}, clear={hw}, dark={(0, 3), (4, 0), (2, 3)}); nightlight(1.5); snowground(m, 34, 30, (0, -13, 0), .20); moon((3.1, 30, 24.6), 1.6)
     for i, (x, y, h) in enumerate(((-5.6, .5, 4.6), (-7.2, 3.5, 6.0), (5.4, 1.4, 5.2), (7.4, 4, 6.6), (-4.6, -3.6, 3.0), (4.9, -3.0, 2.7))): pine(m, None, (x, y, -.05), h, i)
     lamp(m, (-2.0, -3.6, 0), 45); lamp(m, (2.6, -2.4, 0), 40); hd = snowman(m, (-1.12, -6.5, .02)); cannon(m, (1.75, -5.3, 0), .5)
-    for i in range(9): x = -4.2 + i * 1.05; box(m["dark"], .09, .09, .85, loc=(x, -1.7 if abs(x) > .8 else -60, .4)); ball(m["snow"], 1, None, (x, -1.7 if abs(x) > .8 else -60, .84), None, (.08, .08, .05), n=10)
-    P = []
-    for i, (w, T) in enumerate(sm.items()):
-        c = Vector(((w[0] - 2) * 1.45, .06, w[1] * 1.75 + 1.0)); wi = anim(window(m, .74, 1.02, None, c, None, "glow", True)); P.append((wi, T, Shards(m, c, T, 30, seed=i, floor=.05)))
-    ch = chair(m); dr = anim(empty()); L = [lathe([(.22, -.16), (.225, -.15), (.225, .15), (.22, .16)], m["quilt"], 28), lathe([(.236, .13), (.24, .15), (.236, .17)], m["red"], 28, cap=False), lathe([(.236, -.17), (.24, -.15), (.236, -.13)], m["red"], 28, cap=False), lathe([(.2, .155), (.225, .16), (.1, .165)], m["linen"], 28), ball(m["brass"], 1, None, (0, -.22, 0), None, (.08, .015, .08), n=16)]
+    for i in range(9):
+        x = -4.2 + i * 1.05
+        if abs(x) > .8: box(m["dark"], .09, .09, .85, loc=(x, -1.7, .4)); ball(m["snow"], 1, None, (x, -1.7, .84), None, (.08, .08, .05), n=10)
+    wc = Vector((0, .06, 4.5)); dc = Vector((-1.45, .06, 2.75)); wins = [(anim(window(m, .74, 1.02, None, c, None, None, True)), T) for c, T in ((wc, T0), (dc, T1))]; sh = [Shards(m, wc, T0, 70, .74, 1.0, seed=1, power=3.0, floor=.05), Shards(m, dc, T1, 30, seed=2, floor=.05)]
+    light("POINT", (0, .55, 4.95), 16, (1, .58, .26), .12); light("AREA", (.5, -2.6, 5.3), 16, (.55, .68, 1), .8, target=(0, 0, 4.5))
+    # room behind the hero window: back wall with a picture and a candle-lit friend
+    portrait(m, (-.20, .97, 4.72), .22, .28); A = gang(0); ch = chair(m); dr = anim(empty()); pf, pd = Puff(m, 26, 1, .06), Puff(m, 14, 2)
+    L = [lathe([(.22, -.16), (.225, -.15), (.225, .15), (.22, .16)], m["quilt"], 28), lathe([(.236, .13), (.24, .15), (.236, .17)], m["red"], 28, cap=False), lathe([(.236, -.17), (.24, -.15), (.236, -.13)], m["red"], 28, cap=False), lathe([(.2, .155), (.225, .16), (.1, .165)], m["linen"], 28), ball(m["brass"], 1, None, (0, -.22, 0), None, (.08, .015, .08), n=16)]
     for i in range(10): a = i * pi / 5; L.append(tube(m["linen"], [(.232 * math.cos(a), .232 * math.sin(a), .14), (.232 * math.cos(a + pi / 10), .232 * math.sin(a + pi / 10), -.14), (.232 * math.cos(a + pi / 5), .232 * math.sin(a + pi / 5), .14)], .006, n=5))
-    join(L).parent = dr
-    cam = Cam(36, 5.6)
+    join(L).parent = dr; cam = Cam(40, 3.2)
     def f(t):
         silh(b, t)
-        for wi, T, s in P: show(wi, t < T); s(t)
-        fly(ch, t, .28, (1.45, -.2, 4.4), (-1.05, -4.3, 1.5), (5, 2.2, 1.4), floor=.12); fly(dr, t, 4.10, (-1.45, -.2, 2.75), (.6, -5.2, 2.6), (7, 1, 2), floor=.2)
-        hd.rotation_euler = (kf(t, (.45, 0), (.7, -.35), (1.6, -.3), (2.2, 0), (4.2, 0), (4.45, -.3)), 0, kf(t, (.45, 0), (.7, .7), (1.7, .7), (2.3, -.15), (4.2, -.15), (4.4, .25)))
-        k = ss(0, 1.9, t); cam.at(vl((1.0, -8.2, 3.3), (.15, -13.2, 1.75), k) if t < 1.9 else (.15 + .05 * (t - 1.9), -13.2 + .28 * (t - 1.9), 1.75), vl((1.0, 0, 4.3), (.15, 0, 4.55), k), (0, 0, 3), shake=.05 * math.exp(-max(0, t - .28) * 5) * (t > .28) + .06 * math.exp(-max(0, t - 4.12) * 5) * (t > 4.12), t=t)
+        for (w, T) in wins: show(w, t < T)
+        for x in sh: x(t)
+        # wind-up behind the glass, then he looks out at what he has done
+        u = ss(T0 + .22, T0 + .62, t); back_ = 1 - ss(.10, T0, t)
+        if t < T0 + .20: A.pose(loc=(.03, .72, 3.02), lean=(-.12 + .30 * (1 - back_), 0, 0), head=(-.05, 0, 0), mouth="open", mo=.9, brow=1, brang=.3, L=(.30, -.10, .60), R=(-.30, -.10, .60)); A.root.scale = (.78,) * 3
+        else: leaner(A, 0, 4.5, u, t, .78, "o", .8, wave=.25, look=(0, -.30))
+        land = tumble(ch, t, T0 - .02, (0, -.10, 4.25), (-.10, -4.5, 1.3), (4.2, .9, .8), floor=.17, rest=(-pi / 2, 0, .5));
+        if t < T0 - .02: w_ = ss(.12, T0 - .04, t); ch.location = (0, lerp(.66, .34, w_), lerp(4.78, 4.50, w_)); ch.scale = (.72,) * 3; ch.rotation_euler = (lerp(-.5, .35, w_), 0, 0)
+        pf(t, land or 99, (ch.location.x, ch.location.y, .08) if land and t >= land else (0, -4.8, .08))
+        ld = tumble(dr, t, T1, (-1.45, -.25, 2.7), (.55, -4.6, 1.9), (6, .5, 1.2), floor=.24, rest=(pi / 2, 0, .4)); pd(t, ld or 99, (dr.location.x, dr.location.y, .08) if ld and t >= ld else (-1, -4, .08))
+        hd.rotation_euler = (kf(t, (1.35, 0), (1.6, -.12), (2.2, 0), (4.1, 0), (4.4, -.25)), 0, kf(t, (1.35, .1), (1.62, .85), (2.4, .85), (2.9, -.1), (4.12, -.1), (4.4, .3)))
+        k = ss(.62, 2.35, t); pos = lerp3((.42, -2.75, 4.42), (.15, -13.2, 1.75), k); pos = (pos[0], pos[1] + .10 * max(0, t - 2.35), pos[2]); tg = lerp3((0, 0, 4.47), (.15, 0, 4.45), k); tg = (tg[0], tg[1], tg[2] - 1.5 * math.sin(pi * clamp((t - .62) / 1.73)) ** 1.5)
+        cam.at(pos, tg, lerp3((0, -.05, 4.5), (0, -5, 2), k), shake=.045 * math.exp(-max(0, t - T0) * 6) * (t > T0) + .05 * math.exp(-max(0, t - T1) * 5) * (t > T1), t=t)
     return f
 
 # ---------------------------------------------------------------- 2  the mug
@@ -108,7 +142,7 @@ def s_mug():
 
 # ---------------------------------------------------------------- 3  the boss
 def s_boss():
-    m = M(); world((.03, .04, .07), 1); g = room(m, 4.6, 4.0, 3.0, door=.62, doorw=1.02, win=False, bunk=False, fire=False); g["door"].location = (0, 0, -20); g["hall"].data.energy = 45; box(m["plaster"], 1.02, .12, 1.16, loc=(.62, 2.06, .58), bev=0); box(m["wood"], 1.0, .05, .88, loc=(.62, 1.97, .44)); mesh("nt", [(-1.5, 3.4, 0), (3, 3.4, 0), (3, 3.4, 3), (-1.5, 3.4, 3)], [(0, 1, 2, 3)], m["night"], False)
+    m = M(); world((.03, .04, .07), 1); g = room(m, 5.4, 4.0, 3.9, door=.62, doorw=1.02, win=False, bunk=False, fire=False); g["door"].location = (0, 0, -20); g["hall"].data.energy = 45; box(m["plaster"], 1.02, .12, 1.16, loc=(.62, 2.06, .58), bev=0); box(m["wood"], 1.0, .05, .88, loc=(.62, 1.97, .44)); mesh("nt", [(-1.5, 3.4, 0), (3, 3.4, 0), (3, 3.4, 3), (-1.5, 3.4, 3)], [(0, 1, 2, 3)], m["night"], False)
     y = 1.98; bk = [mat("bk%d" % i, c, .6, vary=.4) for i, c in enumerate(((.30, .04, .03), (.05, .12, .09), (.06, .09, .22), (.35, .22, .07), (.16, .07, .04)))]; r = random.Random(1); L = []
     for sx in (-1, 1):
         X = -1.02 if sx < 0 else 1.90; L += [box(m["dark"], 1.35, .06, 2.7, loc=(X, y - .02, 1.4)), box(m["dark"], 1.45, .36, .08, loc=(X, y - .17, 2.72))] + [box(m["dark"], .06, .32, 2.7, loc=(X + q * .67, y - .17, 1.35)) for q in (-1, 1)]
@@ -141,23 +175,23 @@ def s_smug():
     for i, (x, y, h) in enumerate(((-3.6, -3.2, 3.6), (-4.6, -.8, 4.8), (4.2, -1.6, 4.2), (3.3, -4.6, 2.6), (-2.7, -6.6, 1.9))): pine(m, None, (x, y, -.05), h, i)
     lamp(m, (-1.75, -4.4, 0), 70)
     # sentry box and sleeping sentry
-    sb = empty(None, (1.72, -4.2, .02), (0, 0, -.45)); wd = mat("doorp", (.055, .10, .085), .5, coat=.2, bump=(20, .2)); join([box(wd, .95, .06, 2.1, loc=(0, .42, 1.05)), box(wd, .06, .85, 2.1, loc=(-.46, 0, 1.05)), box(wd, .06, .85, 2.1, loc=(.46, 0, 1.05)), box(m["linen"], .97, .87, .10, loc=(0, 0, 1.2)) if 0 else box(m["dark"], 1.0, .9, .06, loc=(0, 0, .03)), lathe([(.74, 2.08), (.70, 2.14), (.03, 2.62)], m["dark"], 4, rot=(0, 0, pi / 4), smooth=False), lathe([(.72, 2.15), (.66, 2.22), (.0, 2.70)], m["snow"], 4, rot=(0, 0, pi / 4), smooth=False)]).parent = sb
-    z = gang(5, hat="shako", tall=1.0); z.root.parent = sb; mk = empty(sb, (-.30, -.36, .06), (-.05, .06, 0)); join([cyl(m["wood"], .025, 1.35, n=12), cyl(m["iron"], .014, .55, loc=(0, 0, 1.3), n=10), box(m["wood"], .05, .12, .30, loc=(0, .02, .15))]).parent = mk
+    sb = empty(None, (2.0, -4.0, .02), (0, 0, -.45)); wd = mat("doorp", (.055, .10, .085), .5, coat=.2, bump=(20, .2)); join([box(wd, 1.22, .06, 2.1, loc=(0, .50, 1.05)), box(wd, .06, 1.0, 2.1, loc=(-.60, 0, 1.05)), box(wd, .06, 1.0, 2.1, loc=(.60, 0, 1.05)), box(m["linen"], .97, .87, .10, loc=(0, 0, 1.2)) if 0 else box(m["dark"], 1.26, 1.05, .06, loc=(0, 0, .03)), lathe([(.96, 2.08), (.92, 2.14), (.03, 2.70)], m["dark"], 4, rot=(0, 0, pi / 4), smooth=False), lathe([(.94, 2.15), (.88, 2.22), (.0, 2.78)], m["snow"], 4, rot=(0, 0, pi / 4), smooth=False)]).parent = sb
+    z = gang(5, hat="shako", tall=.80); z.root.parent = sb; mk = empty(sb, (-.42, -.44, .06), (0, 0, 0)); join([cyl(m["wood"], .025, 1.35, n=12), cyl(m["iron"], .014, .55, loc=(0, 0, 1.3), n=10), box(m["wood"], .05, .12, .30, loc=(0, .02, .15))]).parent = mk
     D = Char(**{**DAVIS, "hat": None}); cs = [gang(2, hat="shako"), D, gang(1, hat="shako"), gang(0)]; J = [jug(m, c.tor, (0, -.345, .06), (0, 0, 0), .92) for c in cs]; lan = anim(empty()); join([lathe([(.05, 0), (.055, .01), (.05, .02)], m["brass"], 16), lathe([(.055, .15), (.03, .19), (.01, .21)], m["brass"], 16)] + [tube(m["brass"], [(.045 * math.cos(a), .045 * math.sin(a), .01), (.045 * math.cos(a), .045 * math.sin(a), .16)], .004, n=6) for a in np.arange(0, 6.2, pi / 2)] + [ball(m["flame"], 1, None, (0, 0, .08), None, (.014, .014, .032), n=10)]).parent = lan; lan.parent = cs[0].tor; lan.location = (.33, -.30, .05); light("POINT", (0, 0, .09), 16, (1, .56, .22), .05, parent=lan)
     light("AREA", (-2.6, -10.2, 3.0), 90, (.50, .66, 1), 1.5, target=(-.2, -6, 1)); cam = Cam(40, 2.8)
     def f(t):
         silh(b, t)
         for i, c in enumerate(cs):
-            w = walk(t, 1.35, .15, .17, i * 1.9); y = -6.9 + i * 1.0 - t * .42; x = (-.62, .42, -.12, .92)[i]; hush = i == 0
+            w = walk(t, 1.35, .15, .17, i * 1.9); y = -6.9 + i * 1.0 - t * .42; x = (-.62, .42, -.12, .72)[i]; hush = i == 0
             nod = 2 * pi * 1.35 * t + i * 1.9
             c.pose(loc=(x, y, .02), rz=.08 * math.sin(i), lean=(.16 + .03 * math.sin(nod * 2), .07 * math.sin(nod), 0), head=(-.10, -.06 * math.sin(nod), kf(t, (.3 + i * .1, 0), (.8 + i * .1, .5), (1.7 + i * .1, .5), (2.2, -.1))), look=(kf(t, (.2 + i * .1, 0), (.5 + i * .1, .5), (1.7 + i * .1, .4), (2.0, -.3), (2.7, 0)), 0), brow=.7, brang=-.25, lid=blink(t, .9 + i * .5, 2.6 + i * .2), mouth=("o", "grin", "wavy", "smile")[i], mo=.8, L=(.15, -.40, .15) if not hush else (.33, -.34, .30), R=(-.15, -.42, .12), gl="grip", sway=.12 * math.sin(nod), **w)
-        br = math.sin(t * 2.6); z.pose(loc=(.05, .02, .06), lean=(.05 + .02 * br, .07, 0), head=(.34 + .05 * br, .14, 0), lid=1, brow=.1, mouth="o", mo=.6 + .3 * br, R=(-.30, -.36, .42), gr="grip")
+        br = math.sin(t * 2.6); z.pose(loc=(.06, .04, .06), lean=(.05 + .02 * br, .07, 0), head=(.34 + .05 * br, .14, 0), lid=1, brow=.1, mouth="o", mo=.6 + .3 * br, R=(-.30, -.36, .42), gr="grip")
         cam.at((-.05 + .1 * t, -12.3 - .30 * t, 2.35 + .05 * t), (.16, -6.4 - .3 * t, 1.20), (-.3, -7.2 - .42 * t, 1.2), t=t)
     return f
 
 # ---------------------------------------------------------------- 5  the captain in the corridor
 def s_hall():
-    m = M(); world((.02, .03, .06), 1); g = room(m, 7.0, 3.2, 2.9, door=.62, win=-1.35, bunk=False, fire=False); bpy.data.objects.remove(g["hall"])
+    m = M(); world((.02, .03, .06), 1); g = room(m, 9.0, 3.2, 3.8, door=.62, win=-1.35, bunk=False, fire=False); bpy.data.objects.remove(g["hall"])
     y = 1.6
     gl = mat("leak", (1, .55, .18), emit=16)
     for q in ((.62, .03, .98, .015), ): box(gl, q[2], .03, .022, loc=(.62, y - .05, .016), bev=0)
@@ -171,7 +205,7 @@ def s_hall():
     def f(t):
         k = ss(0, 1.15, t); e = ss(1.15, 1.55, t); x = lerp(-1.25, .06, k); mv = 1 - ss(1.0, 1.2, t); w = walk(t, 1.7, .17 * mv + .001, .09 * mv + .001)
         th = .5 + .5 * math.sin(t * 11); jol = max(0, math.sin(t * 13)) ** 4; g["door"].rotation_euler = (0, 0, 0); g["door"].location.y = 1.58 - .014 * jol * (t > .3)
-        rz = lerp(1.25, .75, e); c.pose(loc=(x, 1.02 + .10 * e, 0), rz=rz, lean=(.05 + .05 * e, -.18 * e, 0), head=(0, -.30 * e, lerp(-.35, -.55, e)), look=(kf(t, (1.2, .1), (1.5, .55), (1.95, .55), (2.15, -.55)), 0), lid=kf(t, (1.3, .15), (1.5, .5), (1.95, .5), (2.1, -.0)) + blink(t, .6), brow=kf(t, (1.2, -.3), (1.6, .6), (2.0, .4), (2.15, 1.4)), brang=.1, mouth="flat" if t < 2.1 else "o", mo=.8, R=(-.30, -.36, .34), gr="grip", L=lerp3((.30, -.1, .05), (.34, -.20, .62), e), **w)
+        rz = lerp(1.25, .75, e); c.pose(loc=(x, .80 + .30 * e, 0), rz=rz, lean=(.05 + .05 * e, -.18 * e, 0), head=(0, -.30 * e, lerp(-.35, -.55, e)), look=(kf(t, (1.2, .1), (1.5, .55), (1.95, .55), (2.15, -.55)), 0), lid=kf(t, (1.3, .15), (1.5, .5), (1.95, .5), (2.1, -.0)) + blink(t, .6), brow=kf(t, (1.2, -.3), (1.6, .6), (2.0, .4), (2.15, 1.4)), brang=.1, mouth="flat" if t < 2.1 else "o", mo=.8, R=(-.30, -.36, .34), gr="grip", L=lerp3((.30, -.1, .05), (.44, -.06, .60), e), **w)
         hold(c, "R", cd, 0, (0, 0, -.06)); pl.location = Vector(cd.location) + Vector((0, -.05, .24)); pl.data.energy = 26
         for o, i in dust: q = (t * .9 + i * .37) % 1.0; o.location = (.2 + i * .09, y - .16 - .02 * i, 2.1 - 1.2 * q * q); s_ = (1 if t > .4 else 0) * (q < .95) * .9; o.scale = (s_ * .012,) * 3
         cam.at(vl((-.75, -2.7, 1.42), (.10, -2.1, 1.50), ss(0, 2.3, t)), vl((-.30, 1.0, 1.22), (.24, 1.1, 1.34), ss(.1, 1.7, t)), Vector((x, .9, 1.4)), t=t)
@@ -179,74 +213,84 @@ def s_hall():
 def lerp3(a, b, k): return tuple(lerp(x, y, k) for x, y in zip(a, b))
 
 # ---------------------------------------------------------------- 6  "The captain's coming!"  (one take)
-def partyroom(m, table_at=(-.62, .72, 0)):
-    world((.03, .04, .07), 1); g = room(m, door=1.02, win=-.85); tb = table(m, loc=table_at); dress_table(m, tb)
-    light("AREA", (-.4, -2.2, 2.75), 60, (1, .74, .48), 1.3, target=(0, .3, 1.0)); light("AREA", (2.2, -1.2, 2.3), 30, (.48, .64, 1), .7, target=(0, .2, 1.2)); light("POINT", (table_at[0], table_at[1], 1.35), 24, (1, .60, .26), .15)
-    portrait(m, (.12, 2.24, 2.05), .42, .56); return g, tb
+def partyroom(m, table_at=(-.62, .72, 0), dress=True, **k):
+    world((.03, .04, .07), 1); g = bighall(m, **k); tb = table(m, loc=table_at)
+    if dress: dress_table(m, tb)
+    light("AREA", (-.6, -2.8, 3.4), 85, (1, .74, .48), 1.5, target=(0, .3, 1.0)); light("AREA", (2.6, -1.4, 2.9), 45, (.48, .64, 1), .9, target=(0, .2, 1.2)); light("POINT", (table_at[0], table_at[1], 1.40), 16, (1, .60, .26), .15)
+    # second long table with benches behind, crates and a barrel by the columns
+    t2 = table(m, 2.3, .8, .78, (-1.75, 2.55, 0)); [mug(m, t2, (x, .1 * (-1) ** i, .78), (0, 0, i), 1.3) for i, x in enumerate((-.8, -.3, .35, .8))]; candle(m, t2, (.02, 0, .78), .15)
+    br = lathe(smoothprof([(.24, 0), (.30, .25), (.31, .42), (.30, .58), (.24, .84)], 4), m["wood"], 28, loc=(2.25, 2.35, 0)); [lathe([(q, z), (q + .012, z + .03), (q, z + .06)], m["iron"], 28, loc=(2.25, 2.35, 0), cap=False) for q, z in ((.27, .08), (.31, .30), (.305, .52), (.265, .70))]
+    return g, tb
 def s_burst():
-    m = M(); g, tb = partyroom(m); O = 14.8; D = Char(**DAVIS); C = Char(**CAPT); cd = anim(candle(m, None, None, .13)); pl = anim(light("POINT", (0, 0, 0), 9, (1, .58, .24), .05))
-    G = [(gang(0), (-1.42, .35, 0), .75, "R"), (gang(1), (-.98, 1.42, 0), .30, "L"), (gang(2), (-.30, 1.48, 0), -.05, "R"), (gang(4), (.24, 1.02, 0), -.45, "L"), (gang(5), (1.42, .30, 0), -.75, "R"), (gang(3), (-1.75, -.30, 0), .85, "L")]; Mg = [anim(mug(m)) for _ in G]
-    cam = Cam(38, 2.8); path = [(1.02, 2.9), (1.0, 2.0), (.95, 1.0), (.62, -.1), (.36, -.72)]; P = [Vector((*p, 0)) for p in path]
+    m = M(); g, tb = partyroom(m, crowd=(-1.95, -.95, .72, 1.75), table_at=(-.74, .72, 0)); O = 14.8; D = Char(**DAVIS); C = Char(**CAPT); cd = anim(candle(m, None, None, .13)); pl = anim(light("POINT", (0, 0, 0), 9, (1, .58, .24), .05))
+    G = [(gang(0), (-1.98, .62, 0), .75, "R"), (gang(1), (-1.05, 1.62, 0), .30, "R"), (gang(2), (-.18, 1.64, 0), -.05, "R"), (gang(4), (.56, 1.12, 0), -.45, "L"), (gang(5), (2.55, 1.00, 0), -.75, "R"), (gang(3), (-1.72, -.30, 0), .85, "L")]; Mg = [anim(mug(m)) for _ in G]
+    cam = Cam(38, 2.8); path = [(1.40, 5.9), (1.38, 4.2), (1.46, 2.4), (1.30, .55), (.40, -.72)]; P = [Vector((*p, 0)) for p in path]
     def along(k): k = clamp(k) * (len(P) - 1); i = min(int(k), len(P) - 2); a, b, c, d = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]; u = k - i; return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
     def f(t):
-        T = t + O; fireanim(g, t); g["door"].rotation_euler = (0, 0, (1.75 * spring(T - 15.42, 1.6, 7)) if T > 15.42 else 0)
-        run = clamp((T - 15.45) / 1.35); run = run + (0 if run in (0, 1) else .06 * math.sin(run * pi)); p = along(run); mv = 1 - ss(16.65, 16.85, T); w = walk(t, 2.6, .24 * mv + .001, .15 * mv + .001)
-        sh = ss(17.02, 17.18, T) * (1 - ss(18.62, 18.8, T)); word = max(0, math.sin(clamp((T - 17.30) / .30) * pi)) * .7 + (max(0, math.sin(clamp((T - 17.60) / .16) * pi)) * .4) + (ss(17.95, 18.05, T) * (1 - ss(18.5, 18.64, T)))
-        pant = math.sin(t * 13) * (1 - ss(19.6, 20.2, T)) * ss(18.6, 18.8, T); turn = ss(20.15, 20.85, T); real = ss(19.15, 19.35, T)
-        D.pose(loc=(p.x, p.y, 0), rz=lerp(-.10, 0, mv) if run > .5 else -.15, lean=(.22 * mv + .10 * sh, .05 * math.sin(t * 16) * mv, 0), head=(-.16 * sh - .05 * turn, 0, lerp(.12 * math.sin(t * 9) * sh, -.92, turn)), look=(kf(T, (19.1, 0), (19.3, -.55), (20.1, -.5), (20.8, -.42)), kf(T, (20.8, 0), (21.1, .16))), brow=.6 + .7 * sh + .5 * turn, brang=-.35, lid=blink(T, 16.9, 18.95, 19.75, 21.35), mouth="open" if mv > .5 or (sh > .5) else ("grin" if T < 19.3 else ("wavy" if T < 21.5 else "grin")), mo=(.65 + .2 * math.sin(t * 20) if mv > .5 else .22 + word * 1.05) if (mv > .5 or sh > .5) else (.8 if T < 19.3 else .55 * ss(21.5, 21.65, T) + .2), squash=1 + .02 * pant + .03 * sh,
+        T = t + O; fireanim(g, t); g["door"].rotation_euler = (0, 0, (-1.95 * spring(T - 15.36, 1.6, 7)) if T > 15.36 else 0); galanim(g, t, 1 - ss(15.5, 15.8, T)); g["chand"].rotation_euler = (.03 * math.sin(t * 1.7), .02 * math.sin(t * 1.3), 0)
+        run = clamp((T - 15.42) / 1.56); run = run + (0 if run in (0, 1) else .06 * math.sin(run * pi)); p = along(run); mv = 1 - ss(16.84, 16.99, T); w = walk(t, 3.1, .27 * mv + .001, .17 * mv + .001)
+        sh = ss(16.92, 17.06, T) * (1 - ss(18.42, 18.58, T)); word = .55 * math.sin(clamp((T - 17.05) / .26) * pi) + .85 * math.sin(clamp((T - 17.33) / .34) * pi) + .5 * math.sin(clamp((T - 17.65) / .22) * pi) + 1.0 * ss(17.88, 17.98, T) * (1 - ss(18.28, 18.44, T))
+        pant = math.sin(t * 13) * (1 - ss(19.2, 19.7, T)) * ss(18.4, 18.55, T); turn = ss(19.70, 20.35, T); real = ss(18.7, 18.9, T)
+        D.pose(loc=(p.x, p.y, 0), rz=lerp(-.10, 0, mv) if run > .5 else -.15, lean=(.22 * mv + .10 * sh, .05 * math.sin(t * 16) * mv, 0), head=(-.16 * sh - .05 * turn, 0, lerp(.12 * math.sin(t * 9) * sh, -.92, turn)), look=(kf(T, (18.70, 0), (18.88, -.55), (19.65, -.5), (20.3, -.42)), kf(T, (20.3, 0), (20.6, .16))), brow=.6 + .7 * sh + .5 * turn, brang=-.35, lid=blink(T, 18.62, 19.35, 20.95), mouth="open" if mv > .5 or (sh > .5) else ("grin" if T < 18.85 else ("wavy" if T < 21.05 else "grin")), mo=(.55 + .2 * math.sin(t * 20) if mv > .5 else .18 + word * 1.0) if (mv > .5 or sh > .5) else (.8 if T < 18.85 else .55 * ss(21.05, 21.2, T) + .2), squash=1 + .02 * pant + .03 * sh,
                L=lerp3(lerp3((.34, -.20 - .16 * math.sin(t * 16), .28), (.33, -.05, .10), 1 - mv), (.42, -.18, .84 + .05 * math.sin(t * 24)), sh), R=lerp3(lerp3((-.34, -.20 + .16 * math.sin(t * 16), .28), (-.32, -.05, .10), 1 - mv), (-.40, -.16, .80 + .05 * math.sin(t * 24 + 1)), sh), sway=.6 * mv + .05 * math.sin(t * 3), **w)
-        bl = blink(T, 20.55) + blink(T, 21.95); C.pose(loc=(-.52, -.64, 0) if T > 17.3 else (-6, -.64, 0), rz=.10, head=(.05, 0, .55 + .05 * ss(19.9, 20.4, T)), look=(.36, -.02), lid=clamp(.42 + bl), brow=-.25, brow2=kf(T, (21.2, -.25), (21.45, 1.35)), mouth="flat", L=(.24, -.40, .36), gl="grip", R=(-.28, .10, .02), squash=1 + .008 * math.sin(t * 2)); hold(C, "L", cd, 0, (0, 0, -.06)); pl.location = Vector(cd.location) + Vector((0, -.06, .24))
+        bl = blink(T, 20.1) + blink(T, 21.6); C.pose(loc=(-.60, -.64, 0) if T > 17.4 else (-6, -.64, 0), rz=.10, head=(.05, 0, .55 + .05 * ss(19.5, 20.0, T)), look=(.36, -.02), lid=clamp(.42 + bl), brow=-.25, brow2=kf(T, (20.7, -.25), (20.95, 1.35)), mouth="flat", L=(.24, -.40, .36), gl="grip", R=(-.28, .10, .02), squash=1 + .008 * math.sin(t * 2)); hold(C, "L", cd, 0, (0, 0, -.06)); pl.location = Vector(cd.location) + Vector((0, -.06, .24))
         fr = ss(17.3, 17.6, T) if T < 18.9 else 1  # party freezes: everyone already sees the captain
         for i, ((ch, loc, rz, s), mm) in enumerate(zip(G, Mg)):
             u = (.5 + .5 * math.sin(t * 7 + i * 1.8)) * (1 - ss(15.4, 15.7, T)); o = "R" if s == "L" else "L"; sd = 1 if s == "L" else -1; to = math.atan2(-.5 - loc[0], -( -.64 - loc[1])) - rz; to = clamp(to, -.8, .8)
-            ch.pose(loc=loc, rz=rz, lean=(.02, .07 * math.sin(t * 7 + i) * (1 - ss(15.4, 15.7, T)), 0), head=(-.12 * u, .10 * math.sin(t * 5 + i) * (T < 15.5), to * ss(15.5, 15.9, T)), look=(0, 0), lid=.28 * (T < 15.6) + blink(T, 19.6 + i * .43, 21.3 + i * .21), brow=.3 + .9 * ss(15.5, 15.8, T), brang=-.3, mouth=("grin" if i % 2 else "open") if T < 15.6 else ("o", "wavy", "flat", "o", "wavy", "o")[i], mo=.6 + .4 * u, **{s: (sd * .33, -.26, .50 + .16 * u), "g" + s.lower(): "grip", o: (-sd * .30, -.10, .06 + .2 * u)}); hold(ch, s, mm, (.0 if i != 3 else .9 * ss(17.6, 19.2, T)))
-        k1, k2, k3 = ss(15.3, 16.9, T), ss(18.85, 19.75, T), ss(20.2, 22.7, T); pos = lerp3(lerp3((-.12, -2.5, 1.50), (.40, -2.12, 1.38), k1), (-.09, -2.72, 1.36), k2); pos = lerp3(pos, (-.09, -2.50, 1.40), k3); tg = lerp3(lerp3((.10, 1.0, 1.02), (.37, -.72, 1.42), k1), (-.09, -.66, 1.32), k2)
+            ch.pose(loc=loc, rz=rz, lean=(.02, .07 * math.sin(t * 7 + i) * (1 - ss(15.4, 15.7, T)), 0), head=(-.12 * u, .10 * math.sin(t * 5 + i) * (T < 15.5), to * ss(15.5, 15.9, T)), look=(0, 0), lid=.28 * (T < 15.6) + blink(T, 19.6 + i * .43, 21.3 + i * .21), brow=.3 + .9 * ss(15.5, 15.8, T), brang=-.3, mouth=("grin" if i % 2 else "open") if T < 15.6 else ("o", "wavy", "flat", "o", "wavy", "o")[i], mo=.6 + .4 * u, **{s: (sd * .47, -.26, .40 + .14 * u), "g" + s.lower(): "grip", o: (-sd * .30, -.10, .06 + .2 * u)}); hold(ch, s, mm, (.0 if i != 3 else .9 * ss(17.6, 19.2, T)))
+        k1, k2, k3 = ss(15.3, 17.0, T), ss(18.45, 19.2, T), ss(19.7, 22.0, T); pos = lerp3(lerp3((-.12, -2.9, 1.75), (.40, -2.12, 1.38), k1), (-.09, -2.72, 1.36), k2); pos = lerp3(pos, (-.09, -2.50, 1.40), k3); tg = lerp3(lerp3((.10, 1.0, 1.42), (.37, -.72, 1.42), k1), (-.09, -.66, 1.32), k2)
         tg = (tg[0] + .62 * math.exp(-((T - 15.55) / .38) ** 2), tg[1], tg[2])
-        cam.at(pos, tg, lerp3((.3, .9, 1.2), (.36, -.98, 1.4), ss(15.9, 16.7, T)) if T < 18.9 else (-.09, -.95, 1.4), shake=.035 * math.exp(-max(0, T - 15.5) * 5) * (T > 15.5) + .012 * sh, t=t)
+        cam.at(pos, tg, lerp3((.3, .9, 1.2), (.36, -.98, 1.4), ss(15.9, 16.9, T)) if T < 18.5 else (-.09, -.95, 1.4), shake=.035 * math.exp(-max(0, T - 15.5) * 5) * (T > 15.5) + .012 * sh, t=t)
     return f
 
 # ---------------------------------------------------------------- 7  riot inside
 def s_riot():
-    m = M(); g, tb = partyroom(m, (-.55, .95, 0)); light("AREA", (.8, -3.4, 2.6), 60, (1, .70, .42), 1.4, target=(0, .4, 1.1)); g["door"].rotation_euler = (0, 0, 1.7)
-    G = [gang(0), gang(1), gang(2), gang(3), gang(4), gang(6)]; C = Char(**{**CAPT, "hat": "bicorne"}); ch = [chair(m) for _ in range(4)]; P = [anim(box(m["linen"], .46, .16, .32, bev=.07, seg=4)) for _ in range(2)]; mg = [anim(mug(m)) for _ in range(3)]; jj = anim(jug(m)); rs = random.Random(6)
-    fe = [(anim(ball(m["linen"], 1, None, None, None, (.028, .008, .012), n=8)), Vector((rs.uniform(-1.8, 1.8), rs.uniform(-1.6, 1.4), rs.uniform(.6, 3.2))), rs.uniform(0, 6)) for _ in range(70)]; pt = portrait(m, (-1.75, 2.23, 2.15), .42, .56); cam = Cam(32, 3.2)
-    table(m, .95, .7, .70, (-.30, -1.25, 0)); sp = [(anim(ball(m["cream"], .018 + .008 * (i % 3), n=10)), Vector((rs.uniform(-1.2, 1.2), rs.uniform(-1.6, .2), rs.uniform(1.6, 3.2))), rs.uniform(0, 1.6)) for i in range(22)]
+    m = M(); g, tb = partyroom(m, (-.78, 1.10, 0), dress=False, chand=(.74, 2.25), crowd=(-2.35, -1.30, -.25, 1.80)); g["door"].rotation_euler = (0, 0, -1.8); light("AREA", (.8, -3.8, 2.8), 55, (1, .70, .42), 1.4, target=(0, .4, 1.1)); candle(m, tb, (-.66, .24, .78), .13); jug(m, tb, (.62, .22, .78), None, .85)
+    A, P1, P2, S, E = gang(0, tall=.88), gang(1), gang(2, seed=13), gang(4), gang(3); C = Char(**CAPT); rs = random.Random(6)
+    ch = [chair(m) for _ in range(2)]; pw = anim(box(m["linen"], .50, .18, .34, bev=.08, seg=4)); mg = [anim(mug(m)) for _ in range(2)]; jj = anim(jug(m)); 
+    # the overturned table the captain hides behind: its top faces us, legs point back
+    bt = table(m, 1.15, .78, .70, (-.28, -.62, .40)); bt.rotation_euler = (pi / 2, 0, 0)
+    fe = [(anim(ball(m["linen"], 1, None, None, None, (.028, .008, .012), n=8)), Vector((rs.uniform(-1.6, 1.6), rs.uniform(-1.7, 1.2), rs.uniform(.8, 3.2))), rs.uniform(0, 6)) for _ in range(80)]; sp = [(anim(ball(m["cream"], .016 + .008 * (i % 3), n=10)), Vector((rs.uniform(1.4, 2.6), rs.uniform(-.2, .1), rs.uniform(1.0, 2.6))), rs.uniform(0, .5)) for i in range(16)]
+    broke = [box(m["wood"], .05, .05, .42, loc=(.95, -1.35, .03), rot=(0, pi / 2, .5)), box(m["woody"], .40, .38, .04, loc=(.75, -1.75, .025), rot=(0, 0, .7))]; cam = Cam(32, 4)
     def f(t):
-        fireanim(g, t); q = 2 * pi * 2.2 * t
-        for i, c in enumerate(G):
-            a = q + i * 1.3; j = abs(math.sin(a)); mo = .75 + .25 * math.sin(a * 2)
-            base = dict(mouth=("open", "grin", "open", "open", "grin", "open")[i], mo=mo, brow=1.0 if i % 2 else -.6, brang=-.3 if i % 2 else .45, lid=.12, head=(-.15 * j, .16 * math.sin(a), .25 * math.sin(a * .5)), look=(.3 * math.sin(a * .7), 0))
-            if i == 0: c.pose(loc=(-.85, .95, .78 + .22 * j), rz=.2 + .3 * math.sin(a * .5), L=(.42, -.05, .92), R=(-.42, -.05, .92), fL=(.16, .02, 0), fR=(-.16, -.02, 0), hz=-.06 * (1 - j), **base)          # dancing on the table
-            if i == 1: c.pose(loc=(.92, .55, 0), rz=-1.1, lean=(.25 * math.sin(a), 0, 0), L=(.22, -.42, .60 + .25 * math.sin(a)), R=(-.22, -.42, .60 + .25 * math.sin(a)), gl="grip", gr="grip", **base); P[0].location = wm(c.tor) @ Vector((0, -.60, .72 + .28 * math.sin(a))); P[0].rotation_euler = (.9 * math.sin(a), 0, -1.1)
-            if i == 2: c.pose(loc=(1.72, .25, 0), rz=1.25 - 3.14 + 3.3, lean=(-.2 + .2 * math.sin(a), 0, 0), L=(.40, -.25, .75), R=(-.40, -.25, .75), **base)
-            if i == 3: c.pose(loc=(lerp(-1.9, 1.7, clamp(t / 2.6)), -.38, 0), rz=1.45, lean=(.25, 0, 0), L=(.20, -.20, .98), R=(-.20, -.20, .98), gl="grip", gr="grip", **walk(t, 2.7, .24, .15), **base); ch[0].location = wm(c.tor) @ Vector((0, -.12, 1.18)); ch[0].rotation_euler = (pi + .15 * math.sin(a), .1, 1.45); ch[0].scale = (1, 1, 1)
-            if i == 4: c.pose(loc=(2.02, .25, 1.63 + .04 * j), rz=-.6 - .3 * math.sin(a * .5), hz=-.30, fL=(.16, -.30, .02), fR=(-.16, -.30, .02), L=(.36, -.30, .85 + .1 * math.sin(a)), R=(-.36, -.30, .55), gl="grip", **base); hold(c, "L", mg[0], .5 + .5 * math.sin(a))
-            if i == 5: c.pose(loc=(-1.72, .35, .30 * j), rz=.7, L=(.40, -.18, .95), R=(-.40, -.18, .70), gl="grip", **base); hold(c, "L", mg[1], .3 * math.sin(a))
-        fly(ch[1], t, .15, (-2.0, 1.5, 1.2), (2.4, -.9, 3.2), (3, 6, 2), floor=.3); fly(ch[2], t, 1.2, (2.0, 1.4, 1.5), (-2.8, -1.3, 3.0), (-4, 5, 3), floor=.3); fly(ch[3], t, 1.9, (.9, 2.2, 1.0), (-.6, -3.4, 2.7), (6, 1, 2), floor=.3); fly(jj, t, .7, (1.2, 1.5, 1.4), (-1.8, -1.5, 3.0), (5, 3, 1), floor=.1); fly(P[1], t, .5, (-1.6, .2, 1.4), (1.9, -.6, 3.3), (2, 4, 1), floor=.15)
-        # the captain hides under the front table, only hat and eyes out
-        e = spring(t - .35, 1.4, 4) * .13 - .30 * ss(2.05, 2.25, t); C.pose(loc=(-.30, -.98, -1.02 + e), rz=0, look=(.45 * math.sin(t * 4.2), .15), lid=.0 + blink(t, 1.2, 1.9), brow=1.1, brang=-.4, mouth="flat", head=(0, 0, .14 * math.sin(t * 4.2)))
-        mg[2].location = (.03, -1.3, .70)
-        for o, p, ph in fe: o.location = (p.x + .22 * math.sin(t * 1.7 + ph), p.y + .1 * math.sin(t * 1.1 + ph), max(.02, p.z - .42 * t + .06 * math.sin(t * 3 + ph))); o.rotation_euler = (math.sin(t * 2 + ph), math.sin(t * 1.6 + ph * 2) * 1.2, ph + t)
-        for o, v, T in sp: k = t - T; o.location = Vector((-.45, .95, 1.0)) + v * max(0, k) + Vector((0, 0, -4.9 * max(0, k) ** 2)); o.scale = (1, 1, 1) if k > 0 and o.location.z > .03 else (0, 0, 0)
-        pt.rotation_euler = (0, .9 * spring(t - .8, 1.2, 1.6), 0); k = ss(0, 2.9, t); cam.at(lerp3((-.40, -4.15, 2.0), (.30, -3.75, 1.85), k), lerp3((0, .4, 1.22), (.10, .3, 1.20), k), (.1, -.5, 1.1), t=t, shake=.05, roll=.06 * math.sin(t * 2.3))
+        fireanim(g, t); q = 2 * pi * 1.9 * t; j = abs(math.sin(q))
+        # dancing on the table
+        A.pose(loc=(-.72, 1.12, .78 + .11 * j), rz=.25 * math.sin(q * .5), hz=-.05 * (1 - j), lean=(0, .10 * math.sin(q), 0), head=(-.10 * j, .12 * math.sin(q), .15 * math.sin(q * .5)), L=(.46, -.10, .80 + .08 * j), R=(-.46, -.10, .80 - .08 * j), gl="grip", mouth="open", mo=.75 + .25 * j, brow=1, brang=-.3, lid=.12, fL=(.15, 0, .07 * max(0, math.sin(q))), fR=(-.15, 0, .07 * max(0, -math.sin(q)))); hold(A, "L", mg[0], .2 * math.sin(q))
+        # pillow fight: wind up, hit, recoil, once every .8 s
+        ph = (t / .8) % 1; hit = ss(.38, .52, ph) * (1 - ss(.62, .98, ph)); im = math.exp(-max(0, ph - .52) * 9) * (ph > .52); r1, r2 = pi / 2 - .30, -pi / 2 + .30
+        P1.pose(loc=(-.02, .20, 0), rz=r1, lean=(-.12 + .34 * hit, 0, 0), twist=.25 * (1 - hit), head=(-.05, 0, -.2), look=(-.2, 0), L=(.17, -.36 - .06 * hit, .66 - .16 * hit), R=(-.17, -.36 - .06 * hit, .66 - .16 * hit), gl="grip", gr="grip", mouth="grin" if hit < .5 else "open", mo=.9, brow=-.5, brang=.45, lid=.1)
+        pv = wm(P1.tor) @ Vector((0, -.60 - .02 * hit, .84 - .20 * hit)); pw.location = pv; pw.rotation_euler = (-.7 + 1.1 * hit, 0, r1)
+        P2.pose(loc=(1.18 + .05 * im, .26, 0), rz=r2, lean=(-.05 - .30 * im, 0, 0), head=(-.30 * im, .25 * im, .2), look=(.2, 0), L=(.36, -.20 - .1 * im, .20 + .45 * im), R=(-.36, -.20 - .1 * im, .20 + .45 * im), mouth="o" if im > .25 else "wavy", mo=.9, brow=.6 + .7 * im, brang=-.4, lid=.9 * (im > .6), fL=(.12, .10 * im, 0), fR=(-.12, 0, 0))
+        # swinging from the ceiling beam
+        sw = .34 * math.sin(t * 2.6 + .6); S.pose(loc=(0, 0, 0), rz=0, L=(.24, -.02, .86), R=(-.24, -.02, .86), pL=(1, .2, 0), pR=(-1, .2, 0), gl="grip", gr="grip", head=(.10, 0, .2 * math.sin(t * 3)), mouth="open", mo=.9, brow=1.1, brang=-.3, fL=(.13, -.10 + .20 * sw, .10, -.5), fR=(-.13, .06 - .20 * sw, .06, -.3), lid=.08)
+        g["chand"].rotation_euler = (sw, 0, 0); Rm = Euler((sw, 0, 0)).to_matrix(); piv = Vector((.74, 2.25, 5.45)) + Rm @ Vector((0, -.62, -2.35)); S.root.rotation_euler = (sw, 0, 0); S.root.location = piv - Rm @ Vector((0, -.02, (.62 + .86) * 1.05))
+        # cheering by the fire
+        k2 = abs(math.sin(q + 1)); E.pose(loc=(-1.50, -.05, .10 * k2), rz=.7, L=(.50, -.22, .52 + .10 * k2), R=(-.46, -.14, .62), gl="grip", mouth="grin", brow=.9, lid=.2, head=(0, .12 * math.sin(q + 1), 0)); hold(E, "L", mg[1], .3 * math.sin(q))
+        # captain behind the barricade: up, look left, right, a jug flies over, duck
+        up = spring(t - .20, 1.5, 5) * (1 - ss(1.42, 1.54, t)) + spring(t - 2.0, 1.6, 6) * (t > 2.0) * .85; C.pose(loc=(-.28, -.70, -1.18 + .32 * up), look=(kf(t, (.4, 0), (.6, -.5), (.95, -.5), (1.1, .5), (1.4, .5), (2.1, 0)), .1), head=(.05, 0, kf(t, (.4, 0), (.65, .22), (.95, .22), (1.15, -.22), (2.0, 0))), lid=.05 + blink(t, .88, 2.45), brow=.6, brang=-.4, mouth="flat", L=(.20, -.05, .10), R=(-.20, -.05, .10))
+        tumble(jj, t, 1.18, (-2.3, -1.72, 1.35), (3.4, 0, 2.2), (1.0, 5, 0), floor=.12, rest=(pi / 2, 0, .3)); tumble(ch[0], t, .10, (2.2, -1.95, 1.0), (-3.2, 0, 3.0), (.6, -4.5, .5), floor=.17, rest=(-pi / 2, 0, .8)); tumble(ch[1], t, 1.75, (-3.2, -1.0, 1.9), (3.4, -.35, 2.6), (1, 4, 1), floor=.17, rest=(-pi / 2, 0, .2))
+        for o, p, a in fe: o.location = (p.x + .22 * math.sin(t * 1.7 + a), p.y + .1 * math.sin(t * 1.1 + a), max(.02, p.z - .42 * t + .06 * math.sin(t * 3 + a))); o.rotation_euler = (math.sin(t * 2 + a), math.sin(t * 1.6 + a * 2) * 1.2, a + t)
+        for o, v, d in sp: k = t - 1.25 - d; q_ = Vector((-1.9, -1.72, 1.7)) + v * max(0, k) + Vector((0, 0, -4.9 * max(0, k) ** 2)); o.location = q_; o.scale = (1, 1, 1) if k > 0 and q_.z > .03 else (0, 0, 0)
+        galanim(g, t); k = ss(0, 2.9, t); cam.at(lerp3((-.35, -5.1, 1.55), (.26, -4.55, 1.35), k), lerp3((-.05, .3, 1.72), (.10, .2, 1.62), k), (0, -.2, 1.2), t=t, shake=.035, roll=.045 * math.sin(t * 2.3))
     return f
 
 # ---------------------------------------------------------------- 8  riot outside
 def s_smash():
     m = M(); moonsky(); O = 25.6; seq = [(3, 2), (1, 1), (0, 2), (2, 2), (4, 1), (1, 3), (3, 0), (4, 3), (0, 0), (3, 3)]; Ts = [.12, .42, .72, .98, 1.2, 1.42, 1.62, 1.86, 2.1, 2.3]
-    b = yard(m, broken=set(seq), dark={(2, 3)}); nightlight(1.5); snowground(m, 34, 30, (0, -13, 0), .2); B = b["root"]
+    b = yard(m, broken=set(seq), clear={(1, 1), (3, 2)}, dark={(2, 3)}); nightlight(1.5); snowground(m, 34, 30, (0, -13, 0), .2); B = b["root"]
     for i, (x, y, h) in enumerate(((-5.6, .5, 4.6), (5.4, 1.4, 5.2), (-4.6, -3.6, 3.0), (4.9, -3.0, 2.7))): pine(m, None, (x, y, -.05), h, i)
     lamp(m, (-2.7, -3.0, 0), 45); hd = snowman(m, (1.15, -6.0, .02)); W = []
     for i, (w, T) in enumerate(zip(seq, Ts)):
-        c = Vector(((w[0] - 2) * 1.45, .06, w[1] * 1.75 + 1.0)); wi = anim(window(m, .74, 1.02, B, c, None, "glow", True)); W.append((wi, T, Shards(m, c, T, 16, seed=i, floor=.05)))
+        c = Vector(((w[0] - 2) * 1.45, .06, w[1] * 1.75 + 1.0)); wi = anim(window(m, .74, 1.02, B, c, None, None, True)); W.append((wi, T, Shards(m, c, T, 22, seed=i, floor=.05)))
     obj = [chair(m), chair(m), anim(jug(m)), anim(box(m["linen"], .5, .18, .36, bev=.08, seg=4)), chair(m), anim(portrait(m, None, .5, .66)), anim(mug(m, scale=1)), anim(box(m["quilt"], .6, .2, .5, bev=.08, seg=4)), chair(m), anim(jug(m))]; rs = random.Random(9); V = [((rs.uniform(-.9, .9), rs.uniform(-5.4, -3.2), rs.uniform(1.6, 3.2)), (rs.uniform(-6, 6), rs.uniform(-5, 5), rs.uniform(-3, 3))) for _ in obj]
-    gd = [gang(3), gang(0)]; HE = b["H"]; cap = anim(empty(B, (0, 0, 0))); roofsnow = [(anim(ball(m["snow"], .10 + .06 * (i % 3), n=10)), rs.uniform(-3.8, 3.8), rs.uniform(1.5, 2.9)) for i in range(26)]; cam = Cam(33, 5.6)
+    gd = [gang(3), gang(0)]; [setattr(c.root, 'parent', B) for c in gd]; pfs = [Puff(m, 12, i) for i in range(10)]; HE = b["H"]; cap = anim(empty(B, (0, 0, 0))); roofsnow = [(anim(ball(m["snow"], .10 + .06 * (i % 3), n=10)), rs.uniform(-3.8, 3.8), rs.uniform(1.5, 2.9)) for i in range(26)]; cam = Cam(33, 5.6)
     def f(t):
         silh(b, t, 1.9); sh = ss(.7, 1.4, t); B.rotation_euler = (.012 * sh * math.sin(t * 27), sh * (.055 * math.sin(t * 7.5) + .014 * math.sin(t * 31)), 0); B.scale = (1 + .012 * sh * math.sin(t * 15), 1, 1 - .018 * sh * math.sin(t * 15))
-        for (wi, T, s), o, (v, w), q in zip(W, obj, V, seq): show(wi, t < T); s(t); fly(o, t, T, ((q[0] - 2) * 1.45, -.15, q[1] * 1.75 + .9), v, w, floor=.15)
-        # two cadets leaning out of broken windows, yelling
-        for i, (c, q, T) in enumerate(zip(gd, ((1, 1), (3, 2)), (.6, .35))):
-            u = spring(t - T, 1.6, 5); a = t * 15 + i * 2; c.pose(loc=((q[0] - 2) * 1.45, .55 - .42 * u, q[1] * 1.75 - .28), lean=(.32 * u, .08 * math.sin(a), 0), head=(-.35, .1 * math.sin(a), 0), mouth="open", mo=.8 + .2 * math.sin(a * 1.4), brow=1, brang=.4 * (i == 0), L=(.30, -.42, .70 + .14 * math.sin(a)), R=(-.30, -.42, .70 - .14 * math.sin(a)), lid=.1); c.root.scale = (.88,) * 3 if t > T - .05 else (0, 0, 0)
+        for i, ((wi, T, sh_), o, (v, w), q) in enumerate(zip(W, obj, V, seq)):
+            show(wi, t < T); sh_(t); ld = tumble(o, t, T, ((q[0] - 2) * 1.45, -.45, q[1] * 1.75 + .95), v, w, floor=.17, rest=(-pi / 2, 0, i * .7)); pfs[i](t, ld or 99, (o.location.x, o.location.y, .08) if ld and t >= ld else (0, -4, .08))
+        # two cadets climb onto the sill and yell out of the emptied frames
+        for i, (c, q, T) in enumerate(zip(gd, ((1, 1), (3, 2)), (.62, .34))):
+            a = t * 15 + i * 2; leaner(c, (q[0] - 2) * 1.45, q[1] * 1.75 + 1.0, ss(T, T + .35, t), t, .76, "open", .75 + .25 * math.sin(a * 1.4)); c.root.scale = (.76,) * 3 if t > T - .12 else (0, 0, 0)
         d = clamp((t - 2.05) / .55); b["door"].rotation_euler = (1.45 * d * d, 0, 0) if d < 1 else (1.45, 0, 0)
         for o, x, T in roofsnow: k = t - T + .6; o.location = (x, -.42 - .35 * max(0, k), HE + .1 - 4.9 * max(0, k) ** 2); o.scale = (1, 1, .8) if k > 0 and o.location.z > .05 else (0, 0, 0)
         hd.rotation_euler = (-.32, 0, kf(t, (.1, -.5), (.5, .5), (.9, -.7), (1.3, .2), (1.7, .6), (2.3, 0), (2.8, 0)) if t < 2.9 else 0); hd.location.z = 1.33 + .03 * sh * math.sin(t * 40)
@@ -288,24 +332,24 @@ def s_drunk():
     k_ = dict(bare=True, belts=False, drunk=1., blood=.8, lids=.3); A, B = gang(1, **k_), gang(4, **k_); mg = anim(mug(m)); ice = lathe([(.0015, -.085), (.009, -.03), (.014, 0)], m["glass"], 10, parent=A.head, loc=on_face(0, -.075, .035)); bub = anim(ball(mat("bub", (.8, .9, 1), .03, coat=1, alpha=.22, spec=1), 1, n=24)); cam = Cam(58, 2.4)
     def f(t):
         hic = math.exp(-max(0, t - 1.05) * 9) * (t > 1.05); a = t * 3.1; dr = ss(.15, .45, t) * (1 - ss(.75, .95, t))
-        A.pose(loc=(-.16, 0, 0), rz=.06, lean=(.03, .13 * math.sin(a), 0), hz=.07 * hic, head=(-.24 * dr - .15 * hic, .20 * math.sin(a + .8), .12 * math.sin(a * .6)), look=(.25 * math.sin(a), .05 + .2 * hic), lid=.52 - .5 * hic, lidl=.68 - .66 * hic, brow=.3 + 1.0 * hic, brow2=-.2 + 1.2 * hic, brang=-.3, mouth="o" if hic > .25 else ("open" if dr > .6 else "smile"), mo=.7, R=lerp3((-.24, -.40, .46), (-.05, -.46, .74), dr), gr="grip", L=(.46, .05, .48), squash=1 + .05 * hic); hold(A, "R", mg, -.15 + 1.1 * dr, turn=2.6)
-        B.pose(loc=(.46, .10, 0), rz=-.12, lean=(.02, .13 * math.sin(a), 0), head=(.12, -.34 + .08 * math.sin(a), .2), look=(-.3, 0), lid=.75, lidl=.9, brow=.2, mouth="wavy" if t < 1.05 else "smile", R=(-.42, .05, .50), L=(.34, -.05, .1))
+        A.pose(loc=(-.26, 0, 0), rz=.06, lean=(.03, .10 * math.sin(a), 0), hz=.07 * hic, head=(-.24 * dr - .15 * hic, .20 * math.sin(a + .8), .12 * math.sin(a * .6)), look=(.25 * math.sin(a), .05 + .2 * hic), lid=.52 - .5 * hic, lidl=.68 - .66 * hic, brow=.3 + 1.0 * hic, brow2=-.2 + 1.2 * hic, brang=-.3, mouth="o" if hic > .25 else ("open" if dr > .6 else "smile"), mo=.7, R=lerp3((-.24, -.40, .46), (-.16, -.44, .52), dr), gr="grip", L=(.34, -.08, .10), squash=1 + .05 * hic); hold(A, "R", mg, -.15 + 1.1 * dr, turn=2.6)
+        B.pose(loc=(.58, .10, 0), rz=-.12, lean=(.02, .10 * math.sin(a), 0), head=(.12, -.14 + .06 * math.sin(a), .2), look=(-.3, 0), lid=.75, lidl=.9, brow=.2, mouth="wavy" if t < 1.05 else "smile", R=(-.36, -.05, .10), L=(.34, -.05, .1))
         k = clamp((t - 1.08) / .8); bub.location = (-.16 + .10 * k + .03 * math.sin(k * 9), -.55, 1.42 + .55 * k); bub.scale = ((.02 + .05 * k) * (0 < k < .97),) * 3
-        cam.at((.02, -2.55 + .12 * t, 1.40), (.10, 0, 1.36), (-.1, -.35, 1.4), t=t, roll=.09 * math.sin(a + .4))
+        cam.at((.04, -2.85 + .12 * t, 1.40), (.13, 0, 1.36), (-.1, -.35, 1.4), t=t, roll=.09 * math.sin(a + .4))
     return f
 
 # ---------------------------------------------------------------- 10  court
 def s_court():
     m = M(); world((.04, .045, .06), 1); L = []; w = m["wood"]; N = [5, 5, 5, 4]; rs = random.Random(12)
-    for i in range(24): L.append(box(m["wood"], .29, .05, 8.4, loc=(-3.5 + i * .30, 3.9, 4.2), bev=.012))
+    for i in range(24): L.append(box(m["wood"], .29, .05, 8.4, loc=(-3.45 + i * .30, 3.9, 4.2), bev=.012))
     L += [box(m["dark"], 7.4, .14, .16, loc=(0, 3.85, z)) for z in (3.62, 5.72)]; join(L)
-    for sx in (-1, 1): window(m, .8, 1.9, None, (sx * 1.35, 3.78, 4.6), None, "night", False, cols=2, rows=4); lathe(smoothprof([(.24, 0), (.24, .2), (.17, .3), (.16, 3.6), (.24, 3.8), (.26, 4.0)], 3), stone("trim", .8, (.34, .33, .32), (.27, .265, .265)), 24, loc=(sx * 2.05, 3.4, 0))
+    for sx in (-1, 1): window(m, .8, 1.9, None, (sx * 1.35, 3.78, 4.6), None, "night", False, cols=2, rows=4); lathe(smoothprof([(.24, 0), (.24, .2), (.17, .3), (.16, 3.6), (.24, 3.8), (.26, 4.0)], 3), stone("trim", .8, (.34, .33, .32), (.27, .265, .265)), 24, loc=(sx * 2.45, 3.45, 0))
     G = []
     for r, n in enumerate(N):
-        z, y = r * .60, r * .74; box(m["woodx"], 4.6, .80, .10, loc=(0, y + .06, z - .05)); box(w, 4.6, .05, .62, loc=(0, y - .33, z + .28)); box(m["dark"], 4.7, .11, .07, loc=(0, y - .34, z + .61))
-        for i in range(9): box(m["woody"], .40, .02, .42, loc=(-2.0 + i * .5, y - .365, z + .28))
+        z, y = r * .62, r * .84; box(m["woodx"], 5.4, .90, .10, loc=(0, y + .06, z - .05)); box(w, 5.4, .05, .62, loc=(0, y - .33, z + .28)); box(m["dark"], 5.5, .11, .07, loc=(0, y - .34, z + .61))
+        for i in range(11): box(m["woody"], .40, .02, .42, loc=(-2.5 + i * .5, y - .365, z + .28))
         for i in range(n):
-            j = len(G); x = (i - (n - 1) / 2) * .66 + (.0 if r % 2 else .0); c = gang(j, seed=30 + j, strands_n=650, belts=False, style=("curly", "bowl", "tousle", "side", "quiff", "side", "tousle")[j % 7], hair=[(.55, .36, .12), (.05, .028, .016), (.20, .085, .03), (.02, .013, .010), (.42, .13, .03), (.30, .10, .03), (.62, .47, .22)][(j * 3 + r) % 7], scarf=None, drunk=.7); G.append((c, x, y, z))
+            j = len(G); x = (i - (n - 1) / 2) * .83; c = gang(j, seed=30 + j, strands_n=650, belts=False, style=("curly", "bowl", "tousle", "side", "quiff", "side", "tousle")[j % 7], hair=[(.55, .36, .12), (.05, .028, .016), (.20, .085, .03), (.02, .013, .010), (.42, .13, .03), (.30, .10, .03), (.62, .47, .22)][(j * 3 + r) % 7], scarf=None, drunk=.7); G.append((c, x, y, z))
     assert len(G) == 19
     # judge from behind, bench, gavel
     box(m["dark"], 2.6, .55, .10, loc=(0, -2.55, .92)); box(w, 2.5, .08, .9, loc=(0, -2.32, .45)); J = Char(**{**BOSS, "strands_n": 1500}); gv = anim(empty()); join([cyl(m["woodx"], .055, .20, loc=(-.10, 0, 0), rot=(0, pi / 2, 0)), cyl(m["brass"], .058, .03, loc=(-.015, 0, 0), rot=(0, pi / 2, 0)), tube(m["wood"], [(0, 0, 0), (0, -.34, 0)], .014)]).parent = gv; cyl(m["dark"], .10, .03, loc=(.36, -2.52, .97)); candle(m, None, (.95, -2.5, .97), .15); [box(m["paper"], .26, .34, .012, loc=(-.15, -2.56, .976 + i * .012), rot=(0, 0, .1 * i), bev=0) for i in range(3)]
@@ -318,16 +362,16 @@ def s_court():
             c.pose(loc=(x, y + .08, z), hz=.07 * late, lean=(.03, .06 * math.sin(a), 0), head=(.10 + .20 * u * (1 - late) - .1 * late, .12 * math.sin(a + 1), clamp(-x * .1 + .12 * math.sin(a * .7), -.3, .3)), look=(.2 * math.sin(a), -.1 * u), lid=.35 * (1 - late) * (1 - u) + .3 * u * (1 - late) + blink(t, .4 + (j * .37) % 2.2), brow=.2 + late + .5 * u, brang=-.45, mouth=("frown", "wavy", "flat")[j % 3] if late < .35 else "o", L=(.2, -.12, .02), R=(-.2, -.12, .02))
         up = 1 - max(ss(B1 - .10, B1, t) * (1 - ss(B1 + .04, B1 + .20, t)), ss(B2 - .10, B2, t)); up = up * ss(.4, 1.0, t) if t < 1.2 else up
         J.pose(loc=(-.30, -3.02, -.22), rz=pi, lean=(.06, 0, 0), head=(.02 - .06 * hit, 0, -.10 * math.sin(t * 2)), R=(-.60, -.16, .50 + .30 * up), L=(.30, -.42, .40), gr="grip", pR=(-1, .2, -.4)); hp = wm(J.arms["R"][2]) @ Vector((0, 0, -.08)); gv.location = hp + Vector((0, .30, .02 + .10 * up)); gv.rotation_euler = (.9 * up, 0, 0)
-        k = ss(0, 2.9, t); cam.at(lerp3((-.30, -5.6, 2.05), (0, -5.15, 2.15), k), lerp3((0, .6, 1.72), (0, .6, 1.80), k), (0, .8, 1.7), t=t, shake=.05 * hit)
+        k = ss(0, 2.9, t); cam.at(lerp3((-.30, -7.1, 2.35), (0, -6.55, 2.40), k), lerp3((0, .6, 1.72), (0, .6, 1.80), k), (0, .8, 1.7), t=t, shake=.05 * hit)
     return f
 
 # ---------------------------------------------------------------- 11  sent to bed
 def s_bed():
-    m = M(); world((.025, .035, .07), 1); O = 37.75; room(m, 4.4, 3.6, 2.9, door=-9, win=.98, bunk=False, fire=False); Y = 1.72
+    m = M(); world((.025, .035, .07), 1); O = 37.75; room(m, 5.2, 3.6, 3.8, door=-9, win=.98, bunk=False, fire=False); Y = 1.72
     D = Char(tone=DAVIS["tone"], hair=DAVIS["hair"], eye=DAVIS["eye"], coat="night", style="quiff", hat="nightcap", scarf=DAVIS["scarf"], seed=3, drunk=.7); C = Char(**CAPT); cd = anim(candle(m, None, None, .13)); pl = anim(light("POINT", (0, 0, 0), 3.5, (1, .57, .23), .07))
     bx = -.15; L = [patch(m["wood"], lambda u, v: Vector((bx + lerp(-.72, .72, u), Y - .10, .2 + v * (1.0 + .28 * math.sin(u * pi)))), 24, 6, thick=.08), tube(m["dark"], [(bx + lerp(-.74, .74, u), Y - .13, 1.21 + .28 * math.sin(u * pi)) for u in np.linspace(0, 1, 24)], .045), box(m["wood"], 1.44, 2.1, .16, loc=(bx, .65, .36), bev=.03), box(m["linen"], 1.36, 2.0, .20, loc=(bx, .65, .50), bev=.08, seg=4), box(m["wood"], 1.5, .09, .72, loc=(bx, -.42, .40), bev=.03)]
     L += [cyl(m["dark"], .06, 1.0 if y < 0 else 1.45, loc=(bx + sx * .74, y, 0)) for sx in (-1, 1) for y in (-.42, Y - .1)] + [ball(m["dark"], .08, None, (bx + sx * .74, y, 1.04 if y < 0 else 1.5), n=16) for sx in (-1, 1) for y in (-.42, Y - .1)]; join(L)
-    ball(m["linen"], 1, None, (bx, 1.40, .84), (.5, 0, 0), (.50, .16, .30), n=28, fn=lambda p: Vector((p.x * (1 + .12 * abs(p.z)), p.y, p.z + .10 * abs(p.x) ** 3)))
+    ball(m["linen"], 1, None, (bx, 1.46, .84), (.35, 0, 0), (.50, .12, .30), n=28, fn=lambda p: Vector((p.x * (1 + .12 * abs(p.z)), p.y, p.z + .10 * abs(p.x) ** 3)))
     qm = [m["quilt"], m["red"], m["linen"], mat("qg", (.06, .16, .10), .9, sheen=.4, bump=(50, .5)), mat("qy", (.50, .30, .07), .9, sheen=.4, bump=(50, .5))]; qp = anim(empty()); nx, ny = 9, 9
     def qh(x, y):  # quilt surface: body bump, legs, feet, drop at the sides
         d = abs(x - bx); body = ss(-.36, -.12, y) * (.20 * math.exp(-((x - bx) / .30) ** 4) * (1 if y > .1 else .85) + .16 * math.exp(-(((x - bx) / .26) ** 2 + ((y + .02) / .14) ** 2))); z = .63 + body + .012 * noise.noise(Vector((x * 6, y * 6, 1))); 
@@ -342,10 +386,10 @@ def s_bed():
     light("AREA", (-1.7, -1.6, 2.6), 36, (1, .74, .48), 1.0, target=(bx, .9, 1)); light("AREA", (1.25, 1.2, 2.3), 34, (.40, .58, 1), .7, target=(bx, .6, .8)); light("AREA", (1.6, -1.9, 2.2), 13, (.45, .6, 1), 1, target=(bx, .8, 1)); cam = Cam(42, 2.8); Zs = []
     def f(t):
         T = t + O; lv = ss(40.35, 41.35, T); sl = ss(41.35, 41.7, T); sm = ss(40.95, 41.15, T); br = math.sin(t * 2.4); hide = spring(T - 38.7, 1.8, 6) * (1 - ss(40.7, 41.0, T))
-        D.pose(loc=(bx, 1.06, .06 - .05 * hide - .04 * sl + .008 * br * sl), rz=0, lean=(-.24 - .05 * sl, .04 * sl, 0), hz=0, head=(.18 - .10 * sl, .16 * sl, kf(T, (38.4, .10), (38.7, .42), (40.5, .42), (40.9, .25), (41.2, 0))), look=(kf(T, (38.3, 0), (38.5, .42), (40.5, .42), (41.0, .5), (41.15, -.0)), .10 * (1 - sl)), lid=max(blink(T, 38.2, 39.3, 40.2), sl), brow=1.0 * (1 - sm) + .3 * sm, brang=-.42 * (1 - sm), brow2=1.0 * (1 - sm) + 1.0 * sm * (1 - sl) + .2 * sl, mouth="wavy" if T < 40.95 else ("grin" if T < 41.5 else "smile"), mo=.75, L=(.24, -.34, .30 + .13 * hide), R=(-.24, -.34, .30 + .13 * hide), gl="grip", gr="grip", fL=(.12, -.55, .52), fR=(-.12, -.55, .52))
+        D.pose(loc=(bx, .88, .06 - .05 * hide - .04 * sl + .008 * br * sl), rz=0, lean=(-.24 - .05 * sl, .04 * sl, 0), hz=0, head=(.18 - .10 * sl, .16 * sl, kf(T, (38.4, .10), (38.7, .42), (40.5, .42), (40.9, .25), (41.2, 0))), look=(kf(T, (38.3, 0), (38.5, .42), (40.5, .42), (41.0, .5), (41.15, -.0)), .10 * (1 - sl)), lid=max(blink(T, 38.2, 39.3, 40.2), sl), brow=1.0 * (1 - sm) + .3 * sm, brang=-.42 * (1 - sm), brow2=1.0 * (1 - sm) + 1.0 * sm * (1 - sl) + .2 * sl, mouth="wavy" if T < 40.95 else ("grin" if T < 41.5 else "smile"), mo=.75, L=(.24, -.34, .30 + .13 * hide), R=(-.24, -.34, .30 + .13 * hide), gl="grip", gr="grip", fL=(.12, -.55, .52), fR=(-.12, -.55, .52))
         fold.location = (0, .98, .66 + .10 * hide); fold.rotation_euler = (-.2, 0, 0); qp.scale = (1, 1, 1 + .012 * br * sl)
         pt = ss(38.55, 38.75, T) * (1 - ss(40.2, 40.45, T)); w = walk(max(0, T - 40.35), 1.7, .17 * (0 < lv < 1) + .001, .09 * (0 < lv < 1) + .001); jab = .03 * math.sin(t * 14) * pt * (T < 39.9)
-        C.pose(loc=(1.05 + 1.5 * lv, .30 - .25 * lv, 0), rz=lerp(-1.05, 1.25, ss(40.3, 40.6, T)), lean=(.10 * pt, 0, 0), head=(.10, 0, .05), look=(0, -.05), lid=.30 + blink(T, 39.6), brow=-.7, brang=.35, mouth="open" if pt > .5 and T < 39.9 else "flat", mo=.45 + .35 * math.sin(t * 17), R=lerp3((-.30, -.1, .05), (-.20, -.46 + jab, .44 + jab), pt), L=(.36, -.40, .30), gl="grip", **w); hold(C, "L", cd, 0, (0, 0, -.06)); pl.location = Vector(cd.location) + Vector((0, -.05, .24))
+        C.pose(loc=(1.08 + .50 * lv, .30 - 2.1 * lv, 0), rz=lerp(-1.05, .25, ss(40.3, 40.6, T)), lean=(.10 * pt, 0, 0), head=(.10, 0, .05), look=(0, -.05), lid=.30 + blink(T, 39.6), brow=-.7, brang=.35, mouth="open" if pt > .5 and T < 39.9 else "flat", mo=.45 + .35 * math.sin(t * 17), R=lerp3((-.30, -.1, .05), (-.20, -.46 + jab, .44 + jab), pt), L=(.36, -.40, .30), gl="grip", **w); hold(C, "L", cd, 0, (0, 0, -.06)); pl.location = Vector(cd.location) + Vector((0, -.05, .24))
         k = ss(0, 4.75, t); cam.at(lerp3((.75, -3.2, 1.66), (.02, -1.95, 1.62), k), lerp3((.42, .9, 1.02), (-.08, 1.0, 1.04), ss(2.0, 4.0, t)), lerp3((bx, .75, 1.1), (bx, .75, 1.1), k), t=t)
     return f
 
@@ -363,16 +407,16 @@ def s_pres():
     for sd in (-1, 1): patch(m["red"], lambda u, v, sd=sd: Vector((sd * (1.12 + .42 * u - .16 * v), 1.80 - .05 * math.sin(u * 14), Z + 3.15 - 2.3 * v - .28 * math.sin(u * pi) * v)), 24, 14, thick=.012)
     pd = [box(m["wood"], .86, .46, .74, loc=(0, -.42, Z + .37), bev=.02), box(m["dark"], 1.0, .58, .07, loc=(0, -.42, Z + .77), bev=.02), box(m["dark"], .96, .54, .08, loc=(0, -.42, Z + .04), bev=.02), box(m["woodx"], .62, .02, .46, loc=(0, -.66, Z + .38))]; join(pd); wreath(m, .15, None, (0, -.70, Z + .40)); 
     P = Char(tone=(.70, .44, .33), hair=(.36, .24, .15), eye=DAVIS["eye"], coat="pres", style="back", scarf=DAVIS["scarf"], beard="chin", seed=3, drunk=.25, old=True, tall=1.1)
-    fl = anim(empty(None, (.36, -.30, Z + .2))); cyl(m["woodx"], .018, 1.55, fl); wf = [ribbon(m["linen"], [(.02 + .11 * i, 0, 0), (.02 + .11 * (i + 1.12), 0, 0)], .22, .005, fl) for i in range(6)]
+    fl = anim(empty(None, (.60, -.10, Z + .2))); cyl(m["woodx"], .018, 1.55, fl); wf = [ribbon(m["linen"], [(.02 + .11 * i, 0, 0), (.02 + .11 * (i + 1.12), 0, 0)], .22, .005, fl) for i in range(6)]
     for i, o in enumerate(wf): anim(o); o.location = (0, 0, 1.30)
     r = random.Random(3); cf = [(anim(box(mat("cf%d" % (i % 4), ((.7, .45, .08), (.5, .03, .03), (.75, .72, .66), (.06, .14, .32))[i % 4], .5), .035, .004, .05, bev=0)), Vector((r.uniform(-1.6, 1.6), r.uniform(-1.4, .9), r.uniform(1.5, 4.6))), r.uniform(0, 6)) for i in range(90)]
     rub = [(anim(mesh("rb", *sph(1, 8, 6, lambda p: p * (1 + .35 * noise.noise(p * 1.7 + Vector((i, 0, 0))))), st, False)), r.uniform(-2.0, 2.0), r.uniform(-.2, 1.2), r.uniform(.06, .15), 45.55 + r.uniform(0, 2.0)) for i in range(26)]; dst = mat("dust", (.50, .45, .40), 1, alpha=.55); du = [(anim(ball(dst, 1, n=14, fn=lambda p: p * (1 + .3 * noise.noise(p * 2.2)))), r.uniform(-1, 1), r.uniform(0, .5)) for i in range(12)]
     bb_ = anim(box(st, .62, .5, .40, bev=.03))
     # crowd in the foreground: hats and backs
-    cr = [gang(i, seed=50 + i, belts=False, strands_n=700, hat="shako" if i in (1, 3) else None) for i in range(4)]; cx = [(-1.05, -2.25), (-.42, -2.55), (.46, -2.5), (1.08, -2.2)]; snowground(m, 24, 14, (0, -7.9, -.75), .05, n=60); mg = anim(mug(m)); jg = jug(m, None, (-.62, .05, Z), (0, 0, .3)); cam = Cam(40, 3.2)
+    cr = [gang(i, seed=50 + i, belts=False, strands_n=700, hat="shako" if i in (1, 3) else None) for i in range(4)]; cx = [(-1.02, -2.3), (-1.95, -2.5), (1.02, -2.3), (1.95, -2.5)]; snowground(m, 24, 14, (0, -7.9, -.75), .05, n=60); mg = anim(mug(m)); jg = jug(m, None, (-.62, .05, Z), (0, 0, .3)); cam = Cam(40, 3.2)
     def f(t):
         T = t + O; ch = ss(42.6, 43.3, T); lost = spring(T - 45.75, 1.8, 6); sip = ss(47.55, 47.95, T) * (1 - ss(48.55, 48.8, T)); gr = ss(47.0, 47.3, T); proud = 1 - clamp(lost); wv = math.sin(t * 9)
-        P.pose(loc=(0, .10, Z), lean=(-.10 * ch * proud + .05 * clamp(lost), 0, 0), hz=-.03 * clamp(lost), head=(-.16 * ch * proud - .20 * sip + .03, 0, kf(T, (43.2, 0), (43.6, .35), (44.1, .35), (44.5, -.3), (45.2, 0), (46.0, 0), (46.25, .45), (46.8, .45), (47.0, -.3), (47.3, 0))), look=(kf(T, (45.9, 0), (46.1, .55), (46.8, .5), (47.0, -.3), (47.2, 0)), .0), brow=.3 + .4 * ch * proud + .6 * (T > 45.8) * (T < 46.9), brang=-.35 * clamp(lost), lid=(.35 * ch * proud) + blink(T, 43.4, 45.85, 47.25, 48.95) + .4 * sip, mouth=("grin" if T < 45.8 else ("o" if T < 46.7 else ("flat" if sip < .5 else "o"))), mo=.8, L=lerp3(lerp3((.30, -.1, .05), (.52, -.12, .90 + .06 * wv), ch), (.32, -.36, .16), clamp(lost)), R=lerp3(lerp3(lerp3((-.30, -.1, .05), (-.10, -.27, .30), ch), (-.30, -.30, .10), gr), (-.07, -.40, .82), sip), gr="grip", sway=.08 * math.sin(t * 3))
+        P.pose(loc=(0, .20, Z), lean=(-.10 * ch * proud + .05 * clamp(lost), 0, 0), hz=-.03 * clamp(lost), head=(-.16 * ch * proud - .20 * sip + .03, 0, kf(T, (43.2, 0), (43.6, .35), (44.1, .35), (44.5, -.3), (45.2, 0), (46.0, 0), (46.25, .45), (46.8, .45), (47.0, -.3), (47.3, 0))), look=(kf(T, (45.9, 0), (46.1, .55), (46.8, .5), (47.0, -.3), (47.2, 0)), .0), brow=.3 + .4 * ch * proud + .6 * (T > 45.8) * (T < 46.9), brang=-.35 * clamp(lost), lid=(.35 * ch * proud) + blink(T, 43.4, 45.85, 47.25, 48.95) + .4 * sip, mouth=("grin" if T < 45.8 else ("o" if T < 46.7 else ("flat" if sip < .5 else "o"))), mo=.8, L=lerp3(lerp3((.30, -.1, .05), (.52, -.12, .90 + .06 * wv), ch), (.32, -.36, .16), clamp(lost)), R=lerp3(lerp3(lerp3((-.30, -.1, .05), (-.10, -.27, .30), ch), (-.30, -.30, .10), gr), (-.16, -.44, .54), sip), gr="grip", sway=.08 * math.sin(t * 3))
         hold(P, "R", mg, 1.0 * sip, turn=2.6); mg.scale = (1.5 * (T > 47.12),) * 3
         fl.location.z = Z - 1.0 + 1.25 * clamp(lost, 0, 1.2); show(fl, T > 45.7); fl.rotation_euler = (0, .10 + .06 * math.sin(t * 2.2), 0)
         for i, o in enumerate(wf): o.location = (0, .05 * (i + 1) / 6 * math.sin(t * 6 - i * .9), 1.30 - .006 * i)
@@ -383,11 +427,11 @@ def s_pres():
         for o, x, p in du: k = clamp((T - 47.45 - p * .5) / 1.4); o.location = (.98 + x * .75 * (.5 + k), .35 - .3 * abs(x), Z + .1 + .55 * k); o.scale = ((.10 + .26 * k) * (0 < k < 1) * (1 - k ** 3),) * 3
         for o, p, ph in cf: z = p.z + 2.2 - .75 * max(0, T - 42.5); o.location = (p.x + .15 * math.sin(t * 2 + ph), p.y, max(Z + .01 if p.y > -.9 else .02, z)); o.rotation_euler = (t * 4 + ph, t * 3 + ph, 0) if o.location.z > Z + .02 else (pi / 2, 0, ph)
         for i, (c_, (x, y)) in enumerate(zip(cr, cx)):
-            u = max(0, math.sin(t * 9 + i * 1.7)) * (T < 45.7); lv = ss(46.9 + i * .22, 48.2 + i * .2, T); sd = 1 if x > 0 else -1; w = walk(t, 1.8, .16, .1, i) if 0 < lv < 1 else {}
-            c_.pose(loc=(x + sd * 1.5 * lv, y - .35 - .2 * lv, .08 * u - .75), rz=pi - sd * 1.5 * ss(46.6 + i * .22, 46.95 + i * .22, T) * -1, L=(.38, -.05, .95) if T < 45.7 else (.3, -.05, .05), R=(-.38, -.05, .95 - .1 * u) if T < 45.7 else (-.3, -.05, .05), mouth="open" if T < 45.7 else "flat", **w)
+            u = max(0, math.sin(t * 9 + i * 1.7)) * (T < 45.7); lv = ss(46.9 + .45 * (i in (0, 2)), 48.2 + .45 * (i in (0, 2)), T); sd = 1 if x > 0 else -1; w = walk(t, 1.8, .16, .1, i) if 0 < lv < 1 else {}
+            c_.pose(loc=(x + sd * 1.5 * lv, y - .35 - .2 * lv, .08 * u - .75), rz=pi - sd * 1.5 * ss(46.6 + .45 * (i in (0, 2)), 46.95 + .45 * (i in (0, 2)), T) * -1, L=(.38, -.05, .95) if T < 45.7 else (.3, -.05, .05), R=(-.38, -.05, .95 - .1 * u) if T < 45.7 else (-.3, -.05, .05), mouth="open" if T < 45.7 else "flat", **w)
         k = ss(42.5, 45.1, T); k2 = ss(45.35, 46.4, T); k3 = ss(47.0, 48.9, T); pos = lerp3(lerp3((.42, -2.5, 1.62), (.06, -2.0, 1.86), k), (0, -5.5, 2.05), k2); pos = lerp3(pos, (0, -4.3, 2.05), k3); tg = lerp3(lerp3((0, 0, 1.95), (0, 0, 2.10), k), (0, 0, 2.25), k2); tg = lerp3(tg, (0, 0, 2.10), k3)
         cam.at(pos, tg, (0, -.25, 2.1), t=t, shake=.03 * math.exp(-max(0, T - 47.5) * 4) * (T > 47.5) + .015 * (45.8 < T < 46.6))
     return f
 
-SHOTS = dict(yard=((0, 4.9), s_yard), mug=((4.9, 6.7), s_mug), boss=((6.7, 8.85), s_boss), smug=((8.85, 12.15), s_smug), hall=((12.15, 14.8), s_hall), burst=((14.8, 22.7), s_burst), riot=((22.7, 25.6), s_riot), smash=((25.6, 29.0), s_smash), morning=((29.0, 31.7), s_morning), feet=((31.7, 32.95), s_feet), drunk=((32.95, 34.85), s_drunk), court=((34.85, 37.75), s_court), bed=((37.75, 42.5), s_bed), pres=((42.5, 49.0), s_pres))
+SHOTS = dict(yard=((0, 4.9), s_yard), mug=((4.9, 6.7), s_mug), boss=((6.7, 8.85), s_boss), smug=((8.85, 12.15), s_smug), hall=((12.15, 14.8), s_hall), burst=((14.8, 22.0), s_burst), riot=((22.7, 25.6), s_riot), smash=((25.6, 29.0), s_smash), morning=((29.0, 31.7), s_morning), feet=((31.7, 32.95), s_feet), drunk=((32.95, 34.85), s_drunk), court=((34.85, 37.75), s_court), bed=((37.75, 42.5), s_bed), pres=((42.5, 49.0), s_pres))
 EXPO = dict(yard=.35, mug=.6, boss=.3, smug=.2, hall=.55, burst=.45, riot=.5, smash=.4, morning=.1, court=.35, bed=.4)

@@ -275,6 +275,7 @@ class Char:
         belly = lambda z: 1 + (fat - 1) * math.exp(-((z - .08) / .2) ** 2) * 1.0
         def bf(p, a):
             k = belly(p.z) * (1 + .15 * (fat - 1)); q = Vector((p.x * k, p.y * k * .86 - max(0, k - 1) * .06, p.z))
+            if coat in ('cadet', 'captain', 'boss') and q.z < 0: q.z = q.z * lerp(1.0, .16, clamp((.10 - q.y) / .14))
             if night: q.x += .012 * math.sin(a * 9) * clamp(.3 - p.z); q.y += .012 * math.cos(a * 11) * clamp(.3 - p.z)
             return q
         body = lathe(smoothprof(prof, 5), s.cloth, 48, parent=T, fn=bf)
@@ -285,6 +286,7 @@ class Char:
             n = h[1] if (h[1].y > 0) == back else -h[1]; return h[0] + n * off
         s.front = front
         B = []
+        if coat in ('cadet', 'captain', 'boss'): ball(s.pant, 1, s.hips, (0, .0, -.035), None, (.212 * (1 + (fat - 1) * .8), .178 * (1 + (fat - 1) * .9), .16), n=28)
         if not night:
             # collar
             col = {"captain": s.cloth, "boss": s.cloth}.get(coat, s.cloth)
@@ -307,7 +309,7 @@ class Char:
                     q = c + Vector((sd * math.cos(a) * .082, math.sin(a) * .074, -.018)); B.append(tube(brass, [q, q + Vector((sd * .012, 0, -.03)), q + Vector((sd * .014, 0, -.065))], .0075, T, n=6))
             red = mat("sash", (.35, .015, .02), .6, sheen=.4, bump=(120, .3))
             B.append(lathe([(.232 * fat, .0), (.243 * fat, .02), (.243 * fat, .075), (.232 * fat, .095)], red, 40, sy=.88, parent=T, cap=False, loc=(0, -.012 * (fat > 1.05), 0)))
-            B.append(tube(red, [(.19, -.12 * fat, .04), (.215, -.14 * fat, -.06), (.21, -.13 * fat, -.2)], .022, T, taper=lambda k: .7 + k * .6))
+            B.append(tube(red, [(.19, -.12 * fat, .04), (.225, -.10 * fat, -.05), (.235, -.06 * fat, -.17)], .022, T, taper=lambda k: .7 + k * .6))
         if coat in ("judge", "pres"):
             w = mat("shirt", (.78, .76, .72), .7, bump=(150, .2))
             B.append(mesh("sf", *_patch(lambda u, v: front((u - .5) * .15 * (.25 + .75 * v), .2 + .32 * v, .005)), w, True, T))
@@ -460,7 +462,7 @@ class Char:
         roots = []
         while len(roots) < n:
             d = Vector(rs.normal(0, 1, 3)).normalized() * HR; p = head_fn(d)
-            if line(p) and not (hat in ("shako", "bicorne", "nightcap") and p.z > .2): roots.append(p)
+            if line(p) and not (hat in ("shako", "bicorne", "nightcap") and p.z > (.10 if hat == "nightcap" else .17)): roots.append(p)
         K = 8; P = np.zeros((len(roots), K, 3)); cl = [Vector(rs.normal(0, 1, 3)).normalized() for _ in range(70)]
         part = .09
         for i, p in enumerate(roots):

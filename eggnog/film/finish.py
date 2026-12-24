@@ -4,7 +4,7 @@ import sys, os, json, re, subprocess, argparse, numpy as np, cv2
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, ".."); W, H, FPS = 1080, 1920, 24
-SH = [("yard", 0, 4.9), ("mug", 4.9, 6.7), ("boss", 6.7, 8.85), ("smug", 8.85, 12.15), ("hall", 12.15, 14.8), ("burst", 14.8, 22.7), ("riot", 22.7, 25.6), ("smash", 25.6, 29.0), ("morning", 29.0, 31.7), ("feet", 31.7, 32.95), ("drunk", 32.95, 34.85), ("court", 34.85, 37.75), ("bed", 37.75, 42.5), ("pres", 42.5, 49.0)]
+SH = [("yard", 0, 4.9), ("mug", 4.9, 6.7), ("boss", 6.7, 8.85), ("smug", 8.85, 12.15), ("hall", 12.15, 14.8), ("burst", 14.8, 22.0), ("riot", 22.0, 24.9), ("smash", 24.9, 28.3), ("morning", 28.3, 31.0), ("feet", 31.0, 32.25), ("drunk", 32.25, 34.15), ("court", 34.15, 37.05), ("bed", 37.05, 41.8), ("pres", 41.8, 48.3)]
 FULL = os.environ.get("DST", os.path.join(R, "out/full"))
 CAPY = dict(yard=1400, mug=1480, boss=1660, smug=1470, hall=1480, burst=1450, riot=1500, smash=1440, morning=1500, feet=1500, drunk=1480, court=1560, bed=1470, pres=1470)
 SNOW = dict(yard=1.0, smug=1.0, smash=1.1, morning=.45, feet=.35, drunk=.45)
@@ -36,10 +36,10 @@ def lay(img, items, cy, scale=1., alpha=1., rot=0.):
     if scale != 1 or rot: L = L.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.BICUBIC); L = L.rotate(rot, Image.BICUBIC, expand=True) if rot else L
     if alpha < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * alpha)))
     img.paste(L, (int((W - L.width) / 2), int(cy - L.height / 2)), L)
-TITLES = [(.95, 4.72, [[("EGGNOG", CREAM, 150)], [("RIOT", GOLD, 205)], [("TRUE STORY, 1826", CREAM, 58)]], 330, 2.5), (10.50, 12.05, [[("4 GALLONS", GOLD, 138)], [("OF WHISKEY", CREAM, 88)]], 300, -2.5), (36.45, 37.70, [[("19", GOLD, 165)], [("GUILTY", RED, 118)]], 262, 4), (46.35, 48.85, [[("JEFFERSON DAVIS", GOLD, 92)], [("PRESIDENT OF THE CONFEDERACY", CREAM, 47)], [("1861 – 1865", CREAM, 47)]], 300, 0)]
+TITLES = [(2.15, 4.72, [[("EGGNOG", CREAM, 150)], [("RIOT", GOLD, 205)], [("TRUE STORY, 1826", CREAM, 58)]], 330, 2.5), (10.50, 12.05, [[("4 GALLONS", GOLD, 138)], [("OF WHISKEY", CREAM, 88)]], 300, -2.5), (35.75, 37.0, [[("19", GOLD, 165)], [("GUILTY", RED, 118)]], 262, 4), (45.65, 48.15, [[("JEFFERSON DAVIS", GOLD, 92)], [("PRESIDENT OF THE CONFEDERACY", CREAM, 47)], [("1861 – 1865", CREAM, 47)]], 300, 0)]
 def text_layer(img, t, shot):
     for a, b, it, y, rot in TITLES:
-        if a <= t < b: k = back((t - a) / .28); o = min(1, (b - t) / .15); lay(img, it, y, max(.05, k if a != 36.45 else 1 + 1.6 * max(0, 1 - (t - a) / .12) ** 2), o, rot)
+        if a <= t < b: k = back((t - a) / .28); o = min(1, (b - t) / .15); lay(img, it, y, max(.05, k if a != 35.75 else 1 + 1.6 * max(0, 1 - (t - a) / .12) ** 2), o, rot)
     for a, b, c in G:
         if a <= t < b:
             big = c[0]["l"] == 90; s = 104 if big else 84; tx = [clean(x["t"]) for x in c]; act = max([i for i, x in enumerate(c) if x["s"] - .03 <= t] or [0])
@@ -77,7 +77,7 @@ if __name__ == "__main__":
     if a.stills:
         for t in a.stills.split(","): frame(round(float(t) * FPS)).save(os.path.join(R, f"out/stills/{float(t):05.2f}.png"))
         sys.exit()
-    rg = (0, 49.0)
+    rg = (0, 48.3)
     if a.only: q = [x for x in SH if x[0] in a.only.split(",")]; rg = (q[0][1], q[-1][2])
     n0, n1 = round(rg[0] * FPS), round(rg[1] * FPS)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-ss", str(rg[0]), "-t", str(rg[1] - rg[0]), "-i", os.path.join(R, "audio/mix.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)

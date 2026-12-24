@@ -99,7 +99,7 @@ def window(m, w, h, parent=None, loc=None, rot=None, pane="glow", snow=True, bro
         for i in range(1, rows): L.append(box(m["linen"], w, .03, .022, loc=(0, .02, -h / 2 + h * i / rows), bev=.004))
     else:
         for i in range(12):
-            a = i / 12 * 2 * pi; c = Vector((clamp(math.cos(a) * 1.5, -1, 1) * w / 2, .02, clamp(math.sin(a) * 1.5, -1, 1) * h / 2)); d = Vector((-c.z, 0, c.x)).normalized() * .09; L.append(mesh("sh", [c - d, c + d, c * r.uniform(.45, .75) + Vector((0, .02, 0)), c - d + Vector((0, .008, 0))], [(0, 1, 2), (3, 2, 1)], m["glass"], False))
+            a = i / 12 * 2 * pi; c = Vector((clamp(math.cos(a) * 1.5, -1, 1) * w / 2, .02, clamp(math.sin(a) * 1.5, -1, 1) * h / 2)); d = Vector((-c.z, 0, c.x)).normalized() * .09; L.append(mesh("sh", [c - d, c + d, c * (r.uniform(.45, .75) if broken != 'clear' else r.uniform(.80, .93)) + Vector((0, .02, 0)), c - d + Vector((0, .008, 0))], [(0, 1, 2), (3, 2, 1)], m["glass"], False))
     if snow: L.append(ball(m["snow"], 1, None, (0, -.05, -h / 2 - .005), None, (w * .62, .10, .05), n=20)); L.append(ball(m["snow"], 1, None, (0, -.03, h / 2 + .075), None, (w * .60, .08, .035), n=20))
     j = join(L); j.parent = e
     if pane: mesh("pane", [(-w / 2, .05, -h / 2), (w / 2, .05, -h / 2), (w / 2, .05, h / 2), (-w / 2, .05, h / 2)], [(0, 1, 2, 3)], m[pane], False, e)
@@ -135,7 +135,7 @@ def moon(loc, r=1.3):
     nt.links.new(t.outputs["Object"], n.inputs["Vector"]); nt.links.new(n.outputs[0], q.inputs[0]); nt.links.new(q.outputs[0], b.inputs["Emission Color"]); b.inputs["Base Color"].default_value = (0, 0, 0, 1); return ball(m, r, None, loc, n=40)
 
 # ---------- barracks ----------
-def barracks(m, cols=5, floors=4, dark=(), broken=(), open_=(), pane="glow", sil=True):
+def barracks(m, cols=5, floors=4, dark=(), broken=(), clear=(), open_=(), pane="glow", sil=True):
     """Stone barracks: front face at y=0, centred on x=0. Returns dict of window empties, silhouettes, door."""
     W, FH = cols * 1.45 + .7, 1.75; H = floors * FH + .5; st = stone(); g = {}; sils = []; L = []
     xs = [(i - (cols - 1) / 2) * 1.45 for i in range(cols)]; ww, wh = .74, 1.02
@@ -164,7 +164,7 @@ def barracks(m, cols=5, floors=4, dark=(), broken=(), open_=(), pane="glow", sil
     for f in range(floors):
         for i, x in enumerate(xs):
             if (i, f) == door: continue
-            p = None if (i, f) in open_ or (i, f) in broken else ("night" if (i, f) in dark else pane); w = window(m, ww, wh, None, (x, .06, f * FH + 1.0), None, p, True, (i, f) in broken); g[(i, f)] = w
+            p = None if (i, f) in open_ or (i, f) in broken else ("night" if (i, f) in dark else pane); w = window(m, ww, wh, None, (x, .06, f * FH + 1.0), None, p, True, 'clear' if (i, f) in clear else (i, f) in broken); g[(i, f)] = w
             if p is None: mesh("rm", [(x - .5, 1.0, f * FH + .3), (x + .5, 1.0, f * FH + .3), (x + .5, 1.0, f * FH + 1.8), (x - .5, 1.0, f * FH + 1.8)], [(0, 1, 2, 3)], m[pane], False)
             if sil and p == pane and rs.random() < .72:
                 q = anim(empty(w, (rs.uniform(-.14, .14), .043, -.40))); sb = mat("silh", (.10, .035, .012), .9)
@@ -231,8 +231,72 @@ def room(m, w=5.2, d=4.6, h=3.0, door=1.05, doorw=1.0, win=True, bunk=True, fire
     P = [box(m["dark"], 1.0, .03, .09, loc=(door - 1.38, y1 - .03, 1.95))] if win is not True else []
     if P: join(P)
     return g
+def bighall(m, chand=(.0, 1.7), crowd=()):
+    """The mess hall: high beamed ceiling, columns, back gallery with tall arched windows, hearth and doors under it."""
+    g = {}; rs = random.Random(5); W, Y1, HH, GY, GZ = 9.6, 4.8, 6.4, 3.1, 2.85; pl, wd, dk = m["plaster"], m["wood"], m["dark"]; L = []
+    n = 30
+    for i in range(n):
+        x = -W / 2 + (i + .5) * W / n; c1, c2 = rs.uniform(-2.5, -.5), rs.uniform(1, 3.4)
+        for a, b in ((-6, c1), (c1, c2), (c2, Y1 + 2)): L.append(box(m["woody"], W / n - .008, b - a - .006, .05, loc=(x, (a + b) / 2, -.025 + rs.uniform(-.003, .002)), bev=.006))
+    join(L); L = []; dx, dw, dh = 1.35, 1.25, 2.3; fx = -1.55
+    # back wall with door hole, arched windows above the gallery
+    for a, b, z0, z1 in ((-W / 2, dx - dw / 2, 0, GZ), (dx + dw / 2, W / 2, 0, GZ), (dx - dw / 2, dx + dw / 2, dh, GZ)): L.append(box(pl, b - a, .16, z1 - z0, loc=((a + b) / 2, Y1 + .08, (z0 + z1) / 2), bev=0))
+    xs = [-2.9, -1.45, 0, 1.45, 2.9]; ww = .92; e = [-W / 2] + sum([[x - ww / 2, x + ww / 2] for x in xs], []) + [W / 2]
+    for i in range(0, len(e), 2): L.append(box(pl, e[i + 1] - e[i], .16, HH - GZ, loc=((e[i] + e[i + 1]) / 2, Y1 + .08, (GZ + HH) / 2), bev=0))
+    for x in xs:
+        L += [box(pl, ww, .16, .75, loc=(x, Y1 + .08, GZ + .37), bev=0), box(pl, ww, .16, HH - 5.55, loc=(x, Y1 + .08, (HH + 5.55) / 2), bev=0)]
+        mesh("sky", [(x - ww / 2, Y1 + .10, GZ + .7), (x + ww / 2, Y1 + .10, GZ + .7), (x + ww / 2, Y1 + .10, 5.6), (x - ww / 2, Y1 + .10, 5.6)], [(0, 1, 2, 3)], m["night"], False)
+        for q in (-1, 1): L.append(box(m["linen"], .06, .20, 1.98, loc=(x + q * (ww / 2 - .02), Y1 + .02, GZ + 1.72)))
+        L += [box(m["linen"], .03, .05, 1.9, loc=(x + q * .15, Y1 + .02, GZ + 1.7), bev=.004) for q in (-1, 1)] + [box(m["linen"], ww, .05, .03, loc=(x, Y1 + .02, GZ + .75 + i * .40), bev=.004) for i in range(5)] + [tube(m["linen"], [(x - (ww / 2 - .02) * math.cos(a), Y1 + .0, 5.33 + .36 * math.sin(a)) for a in np.linspace(0, pi, 15)], .04)]
+        # fill the spandrels over the arch
+        for q in (-1, 1): L.append(mesh("sp", [(x + q * ww / 2, Y1 - .005, 5.30)] + [(x + q * (ww / 2) * math.cos(a), Y1 - .005, 5.33 + .36 * math.sin(a)) for a in np.linspace(0, pi / 2, 9)] + [(x, Y1 - .005, 5.72), (x + q * ww / 2, Y1 - .005, 5.72)], [tuple(range(12)) if q < 0 else tuple(range(12))[::-1]], pl, False))
+        L.append(ball(m["snow"], 1, None, (x, Y1 + .02, GZ + .77), None, (.42, .07, .05), n=14))
+    for sd in (-1, 1): L.append(box(pl, .16, 11, HH, loc=(sd * (W / 2 + .08), -.6, HH / 2), bev=0))
+    # tall wainscot
+    def pans(x0, x1):
+        k = max(1, round((x1 - x0) / .5)); q = (x1 - x0) / k; o = [box(wd, x1 - x0, .03, 1.35, loc=((x0 + x1) / 2, Y1 - .015, .675)), box(dk, x1 - x0, .09, .07, loc=((x0 + x1) / 2, Y1 - .04, 1.37)), box(dk, x1 - x0, .07, .18, loc=((x0 + x1) / 2, Y1 - .035, .09))]
+        return o + [box(dk, q - .11, .03, .95, loc=(x0 + (i + .5) * q, Y1 - .035, .76)) for i in range(k)]
+    L += pans(-W / 2, fx - .95) + pans(fx + .95, dx - dw / 2 - .1) + pans(dx + dw / 2 + .1, W / 2)
+    for q in (-1, 1): L.append(box(dk, .13, .26, dh + .06, loc=(dx + q * (dw / 2 + .055), Y1, dh / 2)))
+    L.append(box(dk, dw + .42, .28, .16, loc=(dx, Y1, dh + .08))); join(L); L = []
+    # gallery: floor, fascia, balustrade, columns running towards us, roof trusses
+    L += [box(m["woodx"], W, Y1 - GY, .12, loc=(0, (Y1 + GY) / 2, GZ), bev=.01), box(dk, W, .16, .34, loc=(0, GY + .02, GZ - .08), bev=.02), box(dk, W, .11, .09, loc=(0, GY + .05, GZ + .92), bev=.02), box(dk, W, .09, .06, loc=(0, GY + .05, GZ + .12), bev=.01)]
+    for i in range(int(W / .17)): L.append(lathe([(.022, 0), (.034, .10), (.018, .22), (.036, .42), (.018, .62), (.022, .74)], wd, 10, loc=(-W / 2 + .08 + i * .17, GY + .05, GZ + .15)))
+    for x in (-2.55, -.35, 2.45, 4.6, -4.6): L += [lathe(smoothprof([(.20, 0), (.20, .16), (.125, .24), (.12, 1.2), (.11, GZ - .55), (.13, GZ - .48), (.19, GZ - .36), (.21, GZ - .25)], 3), wd, 24, loc=(x, GY + .12, 0))]
+    for y in (-2.6, -.6, 1.4, 3.3):
+        L += [box(dk, W, .20, .26, loc=(0, y, HH - .95), bev=.02), box(dk, .18, .18, .95, loc=(0, y, HH - .45), bev=.02)] + [tube(dk, [(q * 3.6, y, HH - .9), (q * .1, y, HH + .15)], .085, n=6) for q in (-1, 1)] + [tube(dk, [(q * 4.75, y, HH - 2.0), (q * 4.0, y, HH - 1.25), (q * 3.2, y, HH - 1.02)], .09, n=6) for q in (-1, 1)]
+    L.append(box(m["wood"], W, 12, .06, loc=(0, -1, HH + .12), bev=0)); join(L)
+    # swags, banners
+    for i in range(5): x0 = -4 + i * 1.75; garland(m, [(x0 + 1.55 * k, GY - .09, GZ + .06 - .34 * math.sin(k * pi)) for k in np.linspace(0, 1, 13)], None, 40, .06)
+    for x, c in ((-2.55, "red"), (-.35, "quilt"), (2.45, "red")): join([patch(m[c], lambda u, v: Vector((x + (u - .5) * .56, GY - .13 - .02 * math.sin(u * 9 + v * 4), GZ + .84 - 1.35 * v - .16 * (1 - abs(2 * u - 1)) * v ** 6)), 14, 14), tube(m["gold"], [(x - .31, GY - .13, GZ + .85), (x + .31, GY - .13, GZ + .85)], .022), tube(m["gold"], [(x + (u - .5) * .56, GY - .15, GZ - .51 - .16 * (1 - abs(2 * u - 1))) for u in np.linspace(0, 1, 9)], .016)])
+    # hearth
+    st = stone("hearth", 2.4, (.30, .16, .115), (.20, .10, .075), (.32, .29, .25)); F = [box(st, .40, .55, 1.35, loc=(fx + q * .72, Y1 - .27, .675), bev=.015) for q in (-1, 1)] + [box(st, 1.84, .55, .34, loc=(fx, Y1 - .27, 1.50), bev=.015), box(st, 1.4, .36, 1.0, loc=(fx, Y1 - .18, 2.2), bev=.015), box(m["black"], 1.1, .06, 1.35, loc=(fx, Y1 - .06, .67)), box(dk, 2.1, .68, .10, loc=(fx, Y1 - .32, 1.72)), box(st, 1.9, 1.0, .07, loc=(fx, Y1 - .5, .035))]
+    for i in range(5): F.append(cyl(dk, .06, .85, loc=(fx - .42, Y1 - .30 - .08 * (i % 2), .14 + .07 * i), rot=(0, pi / 2, .1 * (-1) ** i), n=12))
+    join(F); garland(m, [(fx - 1.0 + 2 * k, Y1 - .70, 1.70 - .15 * abs(math.sin(k * pi * 3))) for k in np.linspace(0, 1, 25)], None, 60, .055); g["flames"] = []
+    fm = mat("fire", (1, .30, .04), emit=14); fy = mat("firey", (1, .62, .18), emit=22)
+    for i in range(11): o = anim(ball(fm if i % 3 else fy, 1, None, (fx - .38 + i * .076, Y1 - .34 - .05 * (i % 2), .3), None, (.06, .06, .2), n=10, fn=lambda p: Vector((p.x * (1 - .55 * p.z), p.y * (1 - .55 * p.z), p.z)))); g["flames"].append((o, i))
+    light("POINT", (fx, Y1 - .95, .7), 130, (1, .42, .12), .2)
+    for q in (-.75, .78): candle(m, None, (fx + q, Y1 - .35, 1.77), .16)
+    for i, c in enumerate(("red", "green", "linen")): x = fx - .45 + i * .45; join([tube(m[c], [(x, Y1 - .69, 1.62), (x, Y1 - .70, 1.36), (x + .02, Y1 - .72, 1.24), (x + .09, Y1 - .74, 1.20)], .062), tube(m["linen"], [(x, Y1 - .69, 1.66), (x, Y1 - .69, 1.59)], .072)])
+    # door, opens into the room; lit passage behind
+    D = [box(wd, dw - .02, .06, dh - .02, loc=(dw / 2, 0, dh / 2))] + [box(dk, dw * .36, .03, .80, loc=(dw / 2 + q * dw * .23, sg * .038, z)) for q in (-1, 1) for z in (.6, 1.65) for sg in (-1, 1)] + [ball(m["brass"], .04, None, (dw - .1, sg * .08, 1.1), n=12) for sg in (-1, 1)]
+    e = anim(empty(None, (dx - dw / 2, Y1 - .02, 0))); join(D).parent = e; g["door"] = e; box(pl, 3, .1, 3, loc=(dx, Y1 + 2.4, 1.5), bev=0); g["hall"] = light("POINT", (dx + .2, Y1 + 1.4, 2.0), 45, (.45, .6, 1), .15)
+    # iron ring chandelier
+    ch = anim(empty(None, (chand[0], chand[1], HH - .95))); R_, dz = .62, -2.35; Q = [tube(m["iron"], [(R_ * math.cos(a), R_ * math.sin(a), dz) for a in np.linspace(0, 2 * pi, 41)[:-1]], .032, closed=True, n=8), tube(m["iron"], [(0, 0, .0), (0, 0, dz + .95)], .016, n=6), ball(m["iron"], .06, None, (0, 0, dz + .95), n=12)]
+    for i in range(4): a = i * pi / 2 + pi / 4; Q.append(tube(m["iron"], [(0, 0, dz + .95), (R_ * math.cos(a), R_ * math.sin(a), dz)], .012, n=6))
+    for i in range(8): a = i * pi / 4; p = (R_ * math.cos(a), R_ * math.sin(a), dz); Q += [cyl(m["iron"], .05, .03, loc=p), cyl(m["wax"], .024, .16, loc=(p[0], p[1], p[2] + .03)), ball(m["flame"], 1, None, (p[0], p[1], p[2] + .235), None, (.013, .013, .032), n=8)]
+    join(Q).parent = ch; light("POINT", (0, 0, dz + .45), 85, (1, .62, .28), .25, parent=ch); g["chand"] = ch
+    light("POINT", (.3, GY + .8, GZ + 1.7), 40, (1, .60, .27), .2); light("AREA", (0, Y1 - .3, 4.6), 55, (.42, .60, 1), 3.5, target=(0, 0, 1))
+    # cadets cheering on the gallery
+    g["gal"] = []
+    for i, x in enumerate(crowd): c = Char(**{**GAL[i % len(GAL)], "strands_n": 600, "belts": bool(i % 2)}); g["gal"].append((c, x, i))
+    g["gz"], g["gy"] = GZ + .06, GY; return g
+GAL = [dict(tone=(.76, .50, .38), hair=(.55, .36, .12), style="curly", seed=41), dict(tone=(.70, .42, .29), hair=(.05, .028, .016), style="side", seed=42, hat="shako"), dict(tone=(.75, .47, .35), hair=(.30, .10, .03), style="tousle", seed=43), dict(tone=(.70, .43, .32), hair=(.13, .055, .022), style="bowl", seed=44)]
+def galanim(g, t, party=1.):
+    for c, x, i in g["gal"]:
+        a = t * 7 + i * 1.9; u = abs(math.sin(a)) * party; c.pose(loc=(x, g["gy"] + .52, g["gz"] + .08 * u), rz=.1 * math.sin(i), L=(.38, -.16, .62 + .20 * u), R=(-.38, -.16, .60 + .20 * (party - u)), mouth="open" if party > .5 else "o", mo=.6 + .3 * u, brow=1, head=(.12, .10 * math.sin(a) * party, 0), lid=.1)
 def fireanim(g, t):
-    for o, i in g.get("flames", []): o.scale = (.05, .055, .13 + .05 * i % .06 + .05 * nz(t * 5, i)); o.rotation_euler = (.25 * nz(t * 4, i + 20), .25 * nz(t * 4, i + 40), 0); o.location.z = .24 + o.scale.z * .6
+    for o, i in g.get("flames", []): o.scale = (.055, .06, .16 + .05 * i % .06 + .07 * nz(t * 5, i)); o.rotation_euler = (.25 * nz(t * 4, i + 20), .25 * nz(t * 4, i + 40), 0); o.location.z = .24 + o.scale.z * .6
 def table(m, w=1.7, d=.85, h=.78, loc=(0, 0, 0)):
     e = empty(None, loc); L = [box(m["woodx"], w, d / 4 - .006, .06, loc=(0, -d / 2 + (i + .5) * d / 4, h - .03)) for i in range(4)] + [box(m["dark"], .09, .09, h - .06, loc=(sx * (w / 2 - .1), sy * (d / 2 - .1), (h - .06) / 2)) for sx in (-1, 1) for sy in (-1, 1)] + [box(m["dark"], w - .2, .04, .12, loc=(0, sy * (d / 2 - .1), h - .12)) for sy in (-1, 1)]
     j = join(L); j.parent = e; return e
