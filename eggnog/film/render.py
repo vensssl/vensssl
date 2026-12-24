@@ -1,6 +1,6 @@
 """python render.py <shot> [--still f,f,..] [--every n --part k/n] [--w 720 --spp 24]"""
 import sys, os, time, argparse; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-A = argparse.ArgumentParser(); A.add_argument("shot"); A.add_argument("--still"); A.add_argument("--part", default="0/1"); A.add_argument("--w", type=int, default=720); A.add_argument("--spp", type=int, default=16); A.add_argument("--out", default=None); A.add_argument("--thr", type=float, default=.06); A.add_argument("--threads", type=int, default=0); A.add_argument("--step", type=int, default=2)
+A = argparse.ArgumentParser(); A.add_argument("shot"); A.add_argument("--still"); A.add_argument("--part", default="0/1"); A.add_argument("--w", type=int, default=720); A.add_argument("--spp", type=int, default=16); A.add_argument("--out", default=None); A.add_argument("--thr", type=float, default=.06); A.add_argument("--threads", type=int, default=0); A.add_argument("--frames", help="only these frames, full bake"); A.add_argument("--step", type=int, default=2)
 a = A.parse_args()
 from kit import *; import shots
 s = reset(); FPS = 24
@@ -41,7 +41,8 @@ for f in want:
 print("SETUP", round(time.time() - t0, 1), flush=True)
 k, m = map(int, a.part.split("/")); import shutil
 I = s.render.image_settings
-for f in (stills or [x for x in list(range(0, n, a.step)) + ([n - 1] if (n - 1) % a.step else []) if (x // a.step) % m == k]):
+only = [int(x) for x in a.frames.split(",")][k::m] if a.frames else None
+for f in (stills or only or [x for x in list(range(0, n, a.step)) + ([n - 1] if (n - 1) % a.step else []) if (x // a.step) % m == k]):
     p = os.path.join(out, f"{f:04d}")
     if not stills and os.path.exists(p + ".exr") and os.path.exists(p + ".png"): continue
     t1 = time.time(); s.frame_set(f); bpy.ops.render.render(write_still=False); R_ = bpy.data.images["Render Result"]

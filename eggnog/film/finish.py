@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, ".."); W, H, FPS = 1080, 1920, 24
 SH = [("yard", 0, 4.9), ("mug", 4.9, 6.7), ("boss", 6.7, 8.85), ("smug", 8.85, 12.15), ("hall", 12.15, 14.8), ("burst", 14.8, 22.7), ("riot", 22.7, 25.6), ("smash", 25.6, 29.0), ("morning", 29.0, 31.7), ("feet", 31.7, 32.95), ("drunk", 32.95, 34.85), ("court", 34.85, 37.75), ("bed", 37.75, 42.5), ("pres", 42.5, 49.0)]
 FULL = os.environ.get("DST", os.path.join(R, "out/full"))
-CAPY = dict(yard=1400, mug=1480, boss=1500, smug=1470, hall=1480, burst=1450, riot=1500, smash=1440, morning=1500, feet=1500, drunk=1480, court=1560, bed=1470, pres=1470)
+CAPY = dict(yard=1400, mug=1480, boss=1660, smug=1470, hall=1480, burst=1450, riot=1500, smash=1440, morning=1500, feet=1500, drunk=1480, court=1560, bed=1470, pres=1470)
 SNOW = dict(yard=1.0, smug=1.0, smash=1.1, morning=.45, feet=.35, drunk=.45)
 CREAM, GOLD, DARK, RED = (255, 244, 220), (255, 201, 60), (36, 20, 14), (232, 62, 44)
 words = json.load(open(os.path.join(R, "audio/words.json")))
@@ -36,7 +36,7 @@ def lay(img, items, cy, scale=1., alpha=1., rot=0.):
     if scale != 1 or rot: L = L.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.BICUBIC); L = L.rotate(rot, Image.BICUBIC, expand=True) if rot else L
     if alpha < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * alpha)))
     img.paste(L, (int((W - L.width) / 2), int(cy - L.height / 2)), L)
-TITLES = [(.95, 4.72, [[("EGGNOG", CREAM, 150)], [("RIOT", GOLD, 205)], [("TRUE STORY, 1826", CREAM, 58)]], 330, 2.5), (10.50, 12.05, [[("4 GALLONS", GOLD, 138)], [("OF WHISKEY", CREAM, 88)]], 300, -2.5), (36.45, 37.70, [[("19", GOLD, 210)], [("GUILTY", RED, 150)]], 330, 5), (46.35, 48.85, [[("JEFFERSON DAVIS", GOLD, 92)], [("PRESIDENT OF THE CONFEDERACY", CREAM, 47)], [("1861 – 1865", CREAM, 47)]], 300, 0)]
+TITLES = [(.95, 4.72, [[("EGGNOG", CREAM, 150)], [("RIOT", GOLD, 205)], [("TRUE STORY, 1826", CREAM, 58)]], 330, 2.5), (10.50, 12.05, [[("4 GALLONS", GOLD, 138)], [("OF WHISKEY", CREAM, 88)]], 300, -2.5), (36.45, 37.70, [[("19", GOLD, 165)], [("GUILTY", RED, 118)]], 262, 4), (46.35, 48.85, [[("JEFFERSON DAVIS", GOLD, 92)], [("PRESIDENT OF THE CONFEDERACY", CREAM, 47)], [("1861 – 1865", CREAM, 47)]], 300, 0)]
 def text_layer(img, t, shot):
     for a, b, it, y, rot in TITLES:
         if a <= t < b: k = back((t - a) / .28); o = min(1, (b - t) / .15); lay(img, it, y, max(.05, k if a != 36.45 else 1 + 1.6 * max(0, 1 - (t - a) / .12) ** 2), o, rot)

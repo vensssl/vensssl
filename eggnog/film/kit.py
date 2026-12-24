@@ -255,7 +255,7 @@ def seg_mesh(m, r1, r2, L, cuff=None):
 class Char:
     def __init__(s, tone=(.72, .43, .3), hair=(.10, .045, .02), eye=(.08, .22, .42), coat="cadet", style="tousle", hat=None, fat=1., tall=1., seed=1, nose=1., side=0, belts=True,
                  drunk=.55, scarf=None, beard=None, stache=False, bare=False, strands_n=1700, blood=0, specs=False, lids=0., old=False):
-        s.r = random.Random(seed); s.seed = seed; s.lidbase = lids; s.lowhat = hat in ("bicorne", "nightcap", "shako")
+        s.r = random.Random(seed); s.seed = seed; s.lidbase = lids; s.lowhat = {"bicorne": 1, "shako": 1, "nightcap": 2.6}.get(hat, 0)
         s.root = anim(empty()); s.root.scale = (tall,) * 3
         s.hips = anim(empty(s.root, (0, 0, .62)))
         s.tor = anim(empty(s.hips))
@@ -519,7 +519,7 @@ class Char:
             s.eyes[k].rotation_euler = (-look[1], 0, look[0])
             ld = clamp(lid if lidl is None or k == "R" else lidl) ; ld = max(ld, s.lidbase if lid < 1 else 1)
             u, l = s.lid[k]; u.rotation_euler = (math.radians(lerp(-46, 24, ld)) - look[1] * .4 * (1 - ld), sd * (.05 - brang * .38 * (1 - ld)), 0); l.rotation_euler = (math.radians(lerp(52, 30, ld)), 0, 0)
-            b, bc, _ = s.brow[k]; bb = brow if brow2 is None or k == "R" else brow2; bb = bb * (.45 if s.lowhat and bb > 0 else 1) - (.3 if s.lowhat else 0); b.location = bc + Vector((0, .012 * max(0, bb), bb * (.034 if bb > 0 else .045))); b.rotation_euler = (0, -sd * brang, 0)
+            b, bc, _ = s.brow[k]; bb = brow if brow2 is None or k == "R" else brow2; bb = bb * (.45 if s.lowhat and bb > 0 else 1) - (s.lowhat * .3); b.location = bc + Vector((0, .012 * max(0, bb), bb * (.034 if bb > 0 else .045))); b.rotation_euler = (0, -sd * brang, 0)
             up, fo, hd, S = s.arms[k]; T = L if k == "L" else R
             if T is None: T = (sd * .30, -.05, .02)
             pole = (pL if k == "L" else pR) or (sd * .8, .5, -.5)
