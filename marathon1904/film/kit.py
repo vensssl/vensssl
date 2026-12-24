@@ -65,8 +65,8 @@ def mat(name, col=(.8, .8, .8), rough=.5, metal=0, sheen=0, coat=0, sss=0, bump=
     MATS[name] = m
     return m
 
-def skin(tone, blush=(.75, .16, .11), drunk=.55):
-    key = f"skin{tone}{drunk}{blush}"
+def skin(tone, blush=(.75, .16, .11), drunk=.55, stub=0, hair=(0, 0, 0), bags=0):
+    key = f"skin{tone}{drunk}{blush}{stub}{hair}{bags}"
     if key in MATS: return MATS[key]
     m = mat(key, tone, .44, coat=.04, sheen=.12, sss=.12, bump=(55, .05))
     nt = m.node_tree; b = nt.nodes["Principled BSDF"]
@@ -83,7 +83,18 @@ def skin(tone, blush=(.75, .16, .11), drunk=.55):
         else:
             s = nt.nodes.new("ShaderNodeMath"); s.operation = "MAXIMUM"; nt.links.new(fac, s.inputs[0]); nt.links.new(g.outputs[0], s.inputs[1]); fac = s.outputs[0]
     x = nt.nodes.new("ShaderNodeMix"); x.data_type = "RGBA"; x.inputs[6].default_value = (*tone, 1); x.inputs[7].default_value = (*blush, 1)
-    nt.links.new(fac, x.inputs[0]); nt.links.new(x.outputs[2], b.inputs["Base Color"])
+    nt.links.new(fac, x.inputs[0]); out = x.outputs[2]
+    def over(f, col):
+        q = nt.nodes.new("ShaderNodeMix"); q.data_type = "RGBA"; nt.links.new(f, q.inputs[0]); nt.links.new(out, q.inputs[6]); q.inputs[7].default_value = (*col, 1); return q.outputs[2]
+    def mth(op, a, v): n = nt.nodes.new("ShaderNodeMath"); n.operation = op; nt.links.new(a, n.inputs[0]); (nt.links.new(v, n.inputs[1]) if not isinstance(v, (int, float)) else setattr(n.inputs[1], "default_value", v)); return n.outputs[0]
+    if stub:  # shaved jaw: speckled shadow over moustache area, chin and jaw
+        sx = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(t.outputs["Object"], sx.inputs[0]); g1 = nt.nodes.new("ShaderNodeMapRange"); g1.interpolation_type = "SMOOTHSTEP"; g1.inputs[1].default_value = -.075; g1.inputs[2].default_value = -.17; nt.links.new(sx.outputs[2], g1.inputs[0]); g2 = nt.nodes.new("ShaderNodeMapRange"); g2.interpolation_type = "SMOOTHSTEP"; g2.inputs[1].default_value = .10; g2.inputs[2].default_value = -.06; nt.links.new(sx.outputs[1], g2.inputs[0])
+        n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 95; nt.links.new(t.outputs["Object"], n.inputs["Vector"]); g3 = nt.nodes.new("ShaderNodeMapRange"); g3.inputs[1].default_value = .42; g3.inputs[2].default_value = .62; g3.inputs[3].default_value = .45; nt.links.new(n.outputs[0], g3.inputs[0])
+        out = over(mth("MULTIPLY", mth("MULTIPLY", mth("MULTIPLY", g1.outputs[0], g2.outputs[0]), g3.outputs[0]), stub), tuple(a * .35 + h * .35 for a, h in zip(tone, hair)))
+    if bags:
+        for sd in (-1, 1):
+            d = nt.nodes.new("ShaderNodeVectorMath"); d.operation = "DISTANCE"; d.inputs[1].default_value = (sd * .115, -.31, -.035); nt.links.new(t.outputs["Object"], d.inputs[0]); g = nt.nodes.new("ShaderNodeMapRange"); g.interpolation_type = "SMOOTHSTEP"; g.inputs[1].default_value = .075; g.inputs[2].default_value = .02; g.inputs[4].default_value = bags; nt.links.new(d.outputs["Value"], g.inputs[0]); out = over(g.outputs[0], tuple(c * k for c, k in zip(tone, (.50, .42, .50))))
+    nt.links.new(out, b.inputs["Base Color"])
     return m
 
 def eye_mat(col, blood=0):
@@ -231,15 +242,27 @@ def nz(t, seed=0): return noise.noise(Vector((t, seed * 7.13 + .5, seed * 3.7)))
 
 # ---------- character ----------
 HR = .36
+FACE = {}
+def g_(a, c, w): return math.exp(-((a - c) / w) ** 2)
 def head_fn(p):
-    x, y, z = p.x / HR, p.y / HR, p.z / HR
-    x *= .95 + .10 * math.exp(-((z + .38) / .32) ** 2) - .05 * max(0, z)
-    y *= 1.0 + (.06 if y > 0 else .03 * math.exp(-((z + .35) / .3) ** 2))
-    if z < -.55: k = (-.55 - z); x *= 1 - .35 * k; y = y - .10 * k if y < 0 else y * (1 - .3 * k)
-    z = z * 1.04 if z > 0 else z * .98
-    return Vector((x, y, z)) * HR
-_v, _f = sph(HR, 64, 40, head_fn)
-BVH = BVHTree.FromPolygons(_v, _f)
+    """Male skull. FACE: w width, l length, jaw, chin, ridge (brow), cheek (hollow), jowl, top (crown width)."""
+    F = FACE; x, y, z = p.x / HR, p.y / HR, p.z / HR; f = clamp(-y * 1.6)  # f: how much on the front
+    sq = F.get("jaw", 0); lo = ss(.05, -.75, z)
+    x *= 1 + F.get("top", 0) * ss(.1, .8, z) - .04 * ss(.2, .9, z); r = math.hypot(x, y) or 1e-6
+    k = 1 + lo * sq * .55 * (abs(x) / r) ** 1.5; x *= k                                   # wide jaw corners
+    y *= 1 + lo * (.10 + sq * .22) * f; x *= 1 + F.get("jowl", 0) * g_(z, -.55, .28); y *= 1 + F.get("jowl", 0) * .4 * g_(z, -.6, .3) * f
+    x *= 1 - F.get("cheek", 0) * g_(z, -.38, .20) * (.4 + .6 * f) + F.get("cheek", 0) * .45 * g_(z, -.08, .13)
+    y -= F.get("ridge", .05) * g_(z, .40, .11) * g_(x, 0, .62) * f; y += .035 * g_(z, .14, .14) * g_(abs(x), .36, .2) * f   # brow ridge, sockets
+    c = F.get("chin", .08); y -= c * g_(z, -.80, .20) * g_(x, 0, .32) * f; z -= c * .55 * g_(x, 0, .36) * ss(-.5, -.95, z) * f
+    if F.get("cleft"): y += .035 * g_(x, 0, .05) * g_(z, -.80, .14) * f
+    z = z * 1.02 if z > 0 else z * (1.0 + F.get("l", 0)); z = max(z, -1.0 - F.get("l", 0) - c * .4)
+    return Vector((x * .90 * F.get("w", 1), y * (1.04 if y > 0 else .98), z)) * HR
+def set_face(f):
+    global FACE, BVH, _v, _f
+    FACE = f; _v, _f = sph(HR, 64, 40, head_fn); BVH = BVHTree.FromPolygons(_v, _f)
+def side_x(z, y=.02):
+    h = BVH.ray_cast(Vector((2, y, z)), Vector((-1, 0, 0))); return h[0].x if h[0] else .33
+set_face({})
 def on_face(x, z, off=0.):
     h = BVH.ray_cast(Vector((x, -2, z)), Vector((0, 1, 0)))
     if h[0] is None: return Vector((x, 0, z))
@@ -254,17 +277,17 @@ def seg_mesh(m, r1, r2, L, cuff=None):
 
 class Char:
     def __init__(s, tone=(.72, .43, .3), hair=(.10, .045, .02), eye=(.08, .22, .42), coat="cadet", style="tousle", hat=None, fat=1., tall=1., seed=1, nose=1., side=0, belts=True,
-                 drunk=.55, scarf=None, beard=None, stache=False, bare=False, strands_n=1700, blood=0, specs=False, lids=0., old=False, blush=(.75, .16, .11), cols=None, tie=(.35, .03, .03), num=None, sit=False, hatcol=None):
-        s.hatcol = hatcol; s.r = random.Random(seed); s.seed = seed; s.lidbase = lids; s.lowhat = bool(hat)
+                 drunk=.55, scarf=None, beard=None, stache=False, bare=False, strands_n=1700, blood=0, specs=False, lids=0., old=False, blush=(.75, .16, .11), cols=None, tie=(.35, .03, .03), num=None, sit=False, hatcol=None, face=None, hs=.82, leg=1.24, sh=1.12, es=.82, nshape="straight", stub=0., bags=0., ear=1., browt=1.):
+        s.face = face or {}; set_face(s.face); s.leg = leg; s.sh = sh; s.hipz = .11 + .51 * leg; s.browt = browt; s.hatcol = hatcol; s.r = random.Random(seed); s.seed = seed; s.lidbase = lids; s.lowhat = bool(hat)
         s.root = anim(empty()); s.root.scale = (tall,) * 3
-        s.hips = anim(empty(s.root, (0, 0, .62)))
+        s.hips = anim(empty(s.root, (0, 0, s.hipz)))
         s.tor = anim(empty(s.hips))
-        s.head = anim(empty(s.tor, (0, -.01, .86)))
+        s.head = anim(empty(s.tor, (0, -.015, .545 + .335 * hs * (1 + s.face.get("l", 0) + .3 * s.face.get("chin", .08))))); s.head.scale = (hs,) * 3; s.hs = hs
         s.fat = fat
         C = dict(cadet=((.155, .175, .21), (.62, .62, .58)), captain=((.018, .035, .10), (.62, .62, .58)), boss=((.016, .025, .07), (.55, .5, .4)), night=((.62, .58, .5), (.62, .58, .5)), judge=((.02, .02, .025), (.02, .02, .025)), pres=((.055, .05, .055), (.05, .05, .055))).get(coat) or cols; run = coat in ("run", "felix"); s.key = coat + str(cols)
         s.cloth = mat("wool" + s.key, C[0], .85, sheen=.35, bump=(260, .35), vary=.35, vscale=9, col2=tuple(c * .7 for c in C[0]))
         s.pant = mat("pant" + s.key, C[1], .85, sheen=.25, bump=(240, .3), vary=.3, vscale=7, col2=tuple(c * .75 for c in C[1]))
-        s.skin = skin(tone, blush, drunk); s.limb = skin(tone, blush, 0); brass = mat("brass", (.83, .55, .18), .25, 1); black = mat("blackcord", (.012, .012, .014), .6, sheen=.2)
+        s.skin = skin(tone, blush, drunk, stub, hair, bags); s.limb = skin(tone, blush, 0); brass = mat("brass", (.83, .55, .18), .25, 1); black = mat("blackcord", (.012, .012, .014), .6, sheen=.2)
         s.shoe = mat("runshoe", (.13, .060, .028), .55, coat=.12, bump=(70, .3), vary=.5, vscale=14)
         white = mat("belt", (.75, .73, .68), .55, bump=(90, .15)); leather = mat("boot", (.018, .013, .011), .28, coat=.5, bump=(60, .12))
         T = s.tor
@@ -277,7 +300,7 @@ class Char:
         if run: prof = [(.02, -.185), (.11, -.18), (.175, -.15), (.205, -.08), (.20, 0), (.195, .08), (.21, .2), (.222, .33), (.205, .44), (.155, .52), (.11, .55), (.085, .56)]
         belly = lambda z: 1 + (fat - 1) * math.exp(-((z - .08) / .2) ** 2) * 1.0
         def bf(p, a):
-            k = belly(p.z) * (1 + .15 * (fat - 1)); q = Vector((p.x * k, p.y * k * .86 - max(0, k - 1) * .06, p.z))
+            k = belly(p.z) * (1 + .15 * (fat - 1)); q = Vector((p.x * k * (1 + (s.sh - 1) * ss(.0, .34, p.z) * (1 - ss(.47, .55, p.z))), p.y * k * (.86 + .10 * (s.sh - 1) * ss(.0, .3, p.z)) - max(0, k - 1) * .06, p.z))
             if night: q.x += .012 * math.sin(a * 9) * clamp(.3 - p.z); q.y += .012 * math.cos(a * 11) * clamp(.3 - p.z)
             return q
         body = lathe(smoothprof(prof, 5), s.limb if coat == "run" else s.cloth, 64, parent=T, fn=bf)
@@ -346,7 +369,7 @@ class Char:
                 sl = lathe([(.074, -.165), (.090, -.18), (.095, -.176), (.095, -.12), (.097, -.03), (.09, .03), (.05, .07)], s.pant, 40, parent=th, cap=False, fn=q); sl.modifiers.new("s", "SOLIDIFY").thickness = .006
             else: th = seg_mesh(s.pant if not night else s.skin, .108 if not night else .07, .083 if not night else .055, .25)
             if not run: sh = seg_mesh(s.pant if not night else s.skin, .083 if not night else .055, .072 if not night else .045, .25)
-            th.parent = s.root; sh.parent = s.root; anim(th, sh); th.rotation_mode = sh.rotation_mode = "QUATERNION"
+            th.scale = sh.scale = (1.06, 1.06, leg); th.parent = s.root; sh.parent = s.root; anim(th, sh); th.rotation_mode = sh.rotation_mode = "QUATERNION"
             ft = anim(empty(s.root))
             if bare or night:
                 fs = skin(tone, drunk=0); L = [ball(fs, 1, ft, (0, -.055, .035), None, (.055, .115, .042), n=18), ball(fs, .05, ft, (0, .02, .07), n=14)]
@@ -369,38 +392,40 @@ class Char:
             up.parent = T; fo.parent = T; anim(up, fo); up.rotation_mode = fo.rotation_mode = "QUATERNION"
             if coat not in ("night", "run", "felix"):
                 for i in range(3): ball(brass, .010, fo, (0, -.066, -.205 + i * .028) if 0 else (sd * .062, 0, -.20 + i * .03), n=8)
-            hd = anim(empty(fo, (0, 0, -.225))); s.arms[k] = (up, fo, hd, Vector((sd * .205, 0, .435)))
+            hd = anim(empty(fo, (0, 0, -.225))); s.arms[k] = (up, fo, hd, Vector((sd * (.205 * s.sh + .006), 0, .435)))
             s._hand(hd, sd, "grip" if 0 else "open")
             if coat in ("suit", "felix"): lathe([(.044, -.012), (.050, -.014), (.052, .012), (.044, .014)], mat("shirtc", (.78, .76, .72), .7), 20, parent=hd, cap=False)
         # neck, head
-        cyl(s.skin, .085, .14, T, (0, 0, .5))
+        cyl(s.skin, .098, .17, T, (0, .012, .5))
         H = s.head
         hv, hf = sph(HR, 64, 40, head_fn); s.hm = mesh("head", hv, hf, s.skin, True, H)
         fz = []
-        fz.append(ball(s.skin, 1, H, on_face(0, -.045, .012) , None, (.043 * nose, .05 * nose, .04 * nose), n=20))
+        b0 = on_face(0, .10, -.012); q = nose; NS = dict(straight=(.060, -.075, .036, .034), hook=(.082, -.095, .034, .030), long=(.072, -.115, .032, .031), broad=(.052, -.070, .050, .036), bulb=(.062, -.075, .052, .050), pug=(.045, -.055, .040, .036))[nshape]
+        tip = on_face(0, NS[1], 0) + Vector((0, -NS[0] * q, 0)); md = b0.lerp(tip, .55) + Vector((0, -.026 * q if nshape == "hook" else .004, .010 if nshape == "hook" else 0)); br = smoothprof([tuple(b0), tuple(md), tuple(tip)], 6)
+        fz += [tube(s.skin, br, NS[2] * q, H, n=16, taper=lambda k: .52 + .40 * k), ball(s.skin, 1, H, tip, None, (NS[2] * q, NS[3] * q * 1.05, NS[3] * q), n=20)] + [ball(s.skin, 1, H, tip + Vector((sd * NS[2] * q * .80, .026 * q, .002)), None, (.021 * q, .028 * q, .020 * q), n=14) for sd in (-1, 1)]
         for sd in (-1, 1):
-            e = ball(s.skin, 1, H, (sd * .345, .02, -.015), (0, sd * .15, sd * .35), (.03, .06, .08), n=18); fz.append(e)
-            fz.append(tube(s.skin, [(sd * (.365 + .006 * math.sin(a)), .02 + .045 * math.sin(a), -.01 + .066 * math.cos(a)) for a in np.linspace(-.3, 3.3, 12)], .011, H, n=8))
+            e = ball(s.skin, 1, H, (sd * (side_x(-.015) - .004), .02, -.015), (0, sd * .15, sd * (.35 + .25 * (ear - 1))), (.03 * ear, .056 * ear, .078 * ear), n=18); fz.append(e)
+            fz.append(tube(s.skin, [(sd * (side_x(-.015) + .017 * ear + .006 * math.sin(a)), .02 + .043 * ear * math.sin(a), -.01 + .064 * ear * math.cos(a)) for a in np.linspace(-.3, 3.3, 12)], .011, H, n=8))
         s.eyes, s.lid, s.brow = {}, {}, {}
-        ER = .098
+        ER = .098 * es
         for k, sd in (("L", 1), ("R", -1)):
-            c = Vector((sd * .128, -.262, .055))
+            c = Vector((sd * .118, 0, .055)); c.y = on_face(c.x, c.z).y + ER * .72
             e = anim(ball(eye_mat(eye, blood), ER, H, c, n=32)); s.eyes[k] = e
             hv, hf = sph(ER * 1.075, 32, 20, lambda p: p); nu = 32
             keep = [f for f in hf if len(f) == 4 and all(hv[i].z > -.004 for i in f)] + [hf[-1]]
             keepl = [f for f in hf if len(f) == 4 and all(hv[i].z < .004 for i in f)] + [hf[-2]]
             u = anim(mesh("lidu", hv, keep, s.skin, True, H, c)); l = anim(mesh("lidl", hv, keepl, s.skin, True, H, c))
             for o in (u, l): o.modifiers.new("s", "SOLIDIFY").thickness = .008
-            dk = mat("lash", (.02, .012, .01), .6)
+            dk = mat("lidline%s" % (tone,), tuple(c_ * .42 for c_ in tone), .6)
             rr = ER * 1.085
-            tube(dk, [(rr * math.cos(a), -rr * math.sin(a), 0) for a in np.linspace(.25, pi - .25, 18)], .0075, u, n=6, taper=lambda q: .35 + .65 * math.sin(q * pi))
+            tube(dk, [(rr * math.cos(a), -rr * math.sin(a), 0) for a in np.linspace(.25, pi - .25, 18)], .0034, u, n=6, taper=lambda q: .35 + .65 * math.sin(q * pi))
             s.lid[k] = (u, l)
-            bc = on_face(sd * .13, .185, .012); b = anim(empty(H, bc)); hm = hair_mat(tuple(c * .55 for c in hair) if not old else hair)
-            th = .021 * (1.35 if old or coat in ("captain", "boss") else 1)
-            tube(hm, [on_face(sd * .13 + x, .185 + .018 * math.cos(x * 22), .014) - bc for x in np.linspace(-.078, .078, 12)], th, b, n=10, flat=.75, taper=lambda q, sd=sd: .35 + .75 * math.sin(clamp((q if sd > 0 else 1 - q) * .85 + .15) * pi) ** .7)
+            bz_ = .163; bc = on_face(sd * .122, bz_, .012); b = anim(empty(H, bc)); hm = hair_mat(tuple(c * .55 for c in hair) if not old else hair)
+            th = .0255 * browt
+            tube(hm, [on_face(sd * .122 + x, bz_ + .010 * math.cos(x * 20), .012) - bc for x in np.linspace(-.080, .080, 12)], th, b, n=10, flat=.75, taper=lambda q, sd=sd: .35 + .75 * math.sin(clamp((q if sd > 0 else 1 - q) * .70 + .24) * pi) ** .6)
             s.brow[k] = (b, bc, sd)
         # mouths, projected on the face
-        s.mouth = {}; lip = mat("lip%s" % (tone,), tuple(c * k for c, k in zip(tone, (.72, .42, .42) if tone[0] > tone[1] else (1.0, .62, .66))), .4); dark = mat("mouthin", (.05, .008, .008), .5); tooth = mat("tooth", (.82, .78, .68), .25, coat=.4); tong = mat("tongue", (.55, .10, .09), .35)
+        s.mouth = {}; lip = mat("lip%s" % (tone,), tuple(c * k for c, k in zip(tone, (.72, .60, .58) if tone[0] > tone[1] else (.92, .72, .72))), .4); dark = mat("mouthin", (.05, .008, .008), .5); tooth = mat("tooth", (.82, .78, .68), .25, coat=.4); tong = mat("tongue", (.55, .10, .09), .35)
         MZ = -.168; mc = on_face(0, MZ)
         def shape(name, fn):
             g = anim(empty(H, mc)); fn(g); s.mouth[name] = g
@@ -416,13 +441,14 @@ class Char:
                 mesh("mi", v, grid_faces(36, 4), dark, True, g)
                 if teeth: mesh("te", *_patch(lambda u, q: on_face((u - .5) * 2 * w * .78, MZ + h * top * lerp(.80, .22, q) * (1 - .35 * (2 * u - 1) ** 2) - (h * .55 * q if bend else 0) + bz((u - .5) * 2 * w * .78), .0075) - mc, 14, 5), tooth, True, g)
                 mesh("to", *_patch(lambda u, q: on_face((u - .5) * 2 * w * .58, MZ - h * lerp(.86, .40, q) * (1 - .3 * (2 * u - 1) ** 2 * (1 if q > .5 else 1)), .006 + .006 * math.sin(u * pi) * math.sin(q * pi)) - mc, 12, 6), tong, True, g)
-                tube(lip, [on_face(*(lambda p: (p[0], MZ + p[1] + bz(p[0])))(out(a, 1.02)), .003) - mc for a in A], .0095, g, closed=True, n=8)
+                tube(lip, [on_face(*(lambda p: (p[0], MZ + p[1] + bz(p[0])))(out(a, 1.02)), .003) - mc for a in A], .0095, g, closed=True, n=8) if 0 else tube(lip, [on_face(*(lambda p: (p[0], MZ + p[1] + bz(p[0])))(out(a, 1.0)), .001) - mc for a in A], .0055, g, closed=True, n=8)
             return f
         shape("open", openm(.095, .085, .45)); shape("o", openm(.045, .05, 1, False)); shape("grin", openm(.128, .068, .16, True, .050))
         # hair
         hm = hair_mat(hair); s.hair = hm
         if style: fz.append(s._hair(H, hm, style, strands_n, hat))
-        if stache:
+        if isinstance(stache, str): s._stache(H, hm, stache)
+        elif stache:
             for sd in (-1, 1): s._tuft(H, hm, [(on_face(sd * x, -.118 - x * x * 2.4, .006), Vector((sd * .8, -.35, -.55 + x))) for x in np.random.RandomState(seed).uniform(.004, .10, 260)], .055)
         if beard: s._beard(H, hm, beard)
         fz = [f for f in fz if f and f.type == "MESH"]; j = join(fz)
@@ -492,6 +518,17 @@ class Char:
             g[kind] = anim(join(L))
         s.hands["L" if sd > 0 else "R"] = g
 
+    def _stache(s, H, hm, kind):
+        rs = np.random.RandomState(s.seed + 3); n0 = on_face(0, -.12)
+        if kind in ("walrus", "brush"):
+            W, ln, n = (.118, .085, 900) if kind == "walrus" else (.080, .045, 600)
+            s._tuft(H, hm, [(on_face(x, -.108 - abs(x) * .22 + rs.uniform(-.012, .010), .006), Vector((x * 5.5, -.35, -1 if kind == "walrus" else -.9))) for x in rs.uniform(-W, W, n)], ln)
+        else:
+            w, r, up = dict(handlebar=(.135, .023, .075), waxed=(.150, .013, .045), pencil=(.085, .010, -.012))[kind]
+            for sd in (-1, 1):
+                pts = [on_face(sd * x, -.116 - .030 * math.sin(min(1, x / (w * .72)) * pi * .62) + (up * ss(w * .62, w, x)), .012 + .02 * ss(w * .6, w, x)) for x in np.linspace(.003, w, 18)]
+                if kind == "handlebar": e = pts[-1]; pts += [e + Vector((sd * .012 * math.sin(a) - sd * .012 * (1 - math.cos(a)), 0, .016 * math.sin(a))) for a in (.8, 1.6, 2.4)]
+                N = len(pts); tube(hm, pts, r, H, n=10, taper=lambda k: (.55 + .55 * math.sin(clamp(k * 1.25) * pi)) * (1 - k * .72)); s._tuft(H, hm, [(pts[int(k * (N * .6))] + Vector((0, -.006, rs.uniform(-.4, .6) * r)), Vector((sd * 1., -.3, -.35))) for k in rs.uniform(0, 1, 170)], .042 if kind == "handlebar" else .02)
     def _tuft(s, H, hm, roots, ln):
         rs = np.random.RandomState(s.seed + 5); P = np.zeros((len(roots), 5, 3))
         for i, (p, d) in enumerate(roots):
@@ -500,7 +537,15 @@ class Char:
         return strands(P, .0042, hm, H)
     def _beard(s, H, hm, kind):
         rs = np.random.RandomState(s.seed + 9); R = []
-        if kind == "chin":
+        if kind in ("full", "goatee", "chops"):
+            while len(R) < dict(full=2400, goatee=700, chops=1500)[kind]:
+                d = Vector(rs.normal(0, 1, 3)).normalized(); p = head_fn(d * HR); a = abs(math.atan2(p.x, -p.y)); z = p.z / HR
+                if kind == "full" and not (a < 1.45 and z < (-.30 if a < .55 else lerp(-.30, .10, ss(.55, 1.2, a))) and not (abs(p.x) < .115 and -.235 < p.z < -.085)): continue
+                if kind == "goatee" and not (abs(p.x) < .062 and p.z < -.225 and p.y < -.05): continue
+                if kind == "chops" and not (.62 < a < 1.40 and -.80 < z < (.10 if a > 1.05 else -.22)): continue
+                q = p.normalized(); R.append((p * 1.004, q * .55 + Vector((0, -.12, -.85))))
+            s._tuft(H, hm, R, dict(full=.085, goatee=.13, chops=.060)[kind])
+        elif kind == "chin":
             for _ in range(700):
                 a = rs.uniform(-1, 1); z = rs.uniform(-.335, -.25); p = on_face(a * .105, z, .002); R.append((p, Vector((a * .25, -.35, -1))))
             s._tuft(H, hm, R, .13)
@@ -517,6 +562,7 @@ class Char:
             a = math.atan2(p.x, -p.y)  # 0 = front
             f = abs(a) / pi
             h = lerp(.27 if style in ("quiff", "tousle", "side") else .235, .10, ss(.12, .3, f)) if f < .3 else lerp(.10, -.17, ss(.3, .55, f))
+            if style in ("short", "slick", "crop"): h = (lerp(.265, .30, ss(.0, .10, f)) if f < .10 else lerp(.30, .10, ss(.10, .27, f))) if f < .27 else (-.05 if f < .36 and p.y < .0 else lerp(.06, -.15, ss(.36, .6, f)))
             if style == "bald": h = lerp(.42, .02, ss(.2, .36, f)) if f < .36 else lerp(.02, -.16, ss(.36, .6, f)); return h < p.z < .19 + .05 * f
             return p.z > h
         hv, hf = sph(HR, 64, 40, head_fn)
@@ -535,6 +581,9 @@ class Char:
             elif style == "side": d = nrm * .28 + Vector((-.9 if p.x < part else .9, -.1, .12)) + sw * .18; ln = .13; g = .9
             elif style == "back": d = nrm * .3 + Vector((0, 1, .1)) + sw * .15; ln = .12; g = .7
             elif style == "bald": d = nrm * .35 + Vector((0, .35, -.55)) + sw * .22; ln = .07; g = .5
+            elif style == "short": d = nrm * .30 + Vector((0, .55, .10 if p.z > .15 else -.45)) + sw * .16; ln = .062 if p.z > .16 else .036; g = .3
+            elif style == "crop": d = nrm * .8 + Vector((0, .3, 0)) + sw * .25; ln = .040; g = .1
+            elif style == "slick": d = nrm * (.30 if p.z > .2 else .16) + Vector(((-.75 if p.x < .10 else .6) if p.z > .14 else 0, .55, .25 if p.y < -.12 and p.z > .2 else (-.1 if p.z > .14 else -.5))) + sw * .06; ln = .120 if p.z > .14 else .045; g = .35
             elif style == "bowl": d = nrm * .35 + Vector((0, 0, -.7)) + sw * .12; ln = .13; g = .9
             else: d = nrm; ln = .05; g = .2
             if style == "curly":
@@ -548,7 +597,7 @@ class Char:
                 if L < m: q = q * (m / L)
                 P[i, j] = q
         if hat in ("bowler", "boater", "beret", "cap", "slouch"): P[..., 2] = np.minimum(P[..., 2], (.10 if hat == "beret" else .15) - .13 * P[..., 1])
-        strands(P, .0052, hm, H)
+        strands(P, .0040 if style in ("short", "slick", "crop") else .0052, hm, H)
         return cap
     def _hat(s, H, hat, brass, leather, black):
         if hat == "shako":
@@ -567,7 +616,7 @@ class Char:
             g.append(ball(mat("cock", (.02, .02, .022), .5), 1, H, (.13, -.135, .37), (.5, 0, 0), (.06, .015, .06), n=18)); g.append(ball(brass, .02, H, (.13, -.155, .37), n=10))
             join(g)
         if hat in ("bowler", "boater", "beret", "cap", "slouch"):
-            E = empty(H, (0, .015, .055), (-.13, 0, 0)); hc = s.hatcol or dict(bowler=(.025, .02, .02), boater=(.62, .44, .19), beret=(.03, .09, .34), cap=(.16, .11, .07), slouch=(.2, .13, .08))[hat]; fe = mat("hat%s%s" % (hat, hc), hc, .75, sheen=.45, bump=(150, .3), vary=.25, vscale=5); band = mat("band%s" % (hat,), dict(boater=(.05, .07, .22), bowler=(.008, .008, .01)).get(hat, (.05, .03, .02)), .4, sheen=.3); g = []
+            E = empty(H, (0, .012, .045), (-.12, 0, 0)); E.scale = (.93 * s.face.get("w", 1) * (1 + s.face.get("top", 0) * .5), .99, .96); hc = s.hatcol or dict(bowler=(.025, .02, .02), boater=(.62, .44, .19), beret=(.03, .09, .34), cap=(.16, .11, .07), slouch=(.2, .13, .08))[hat]; fe = mat("hat%s%s" % (hat, hc), hc, .75, sheen=.45, bump=(150, .3), vary=.25, vscale=5); band = mat("band%s" % (hat,), dict(boater=(.05, .07, .22), bowler=(.008, .008, .01)).get(hat, (.05, .03, .02)), .4, sheen=.3); g = []
             if hat == "bowler":
                 g = [lathe(smoothprof([(.318, .165), (.322, .25), (.308, .36), (.25, .455), (.13, .50), (.002, .508)], 5), fe, 56, sy=1.05), lathe(smoothprof([(.31, .160), (.38, .168), (.43, .192), (.452, .232), (.462, .236), (.448, .19), (.39, .155), (.31, .150)], 4), fe, 56, sy=1.08, cap=False, fn=lambda p, a: Vector((p.x, p.y, p.z - .035 * math.sin(a) ** 2 + .02 * math.cos(a) ** 2))), lathe([(.324, .165), (.329, .17), (.328, .225), (.323, .23)], band, 56, sy=1.05, cap=False)]
             if hat == "boater":
@@ -592,7 +641,7 @@ class Char:
     def pose(s, loc=(0, 0, 0), rz=0., lean=(0, 0, 0), hz=0., head=(0, 0, 0), look=(0, 0), lid=0., brow=0., brang=0., mouth="smile", mo=1., L=None, R=None, fL=None, fR=None, hl=(0, 0, 0), hr=(0, 0, 0), gl="open", gr="open", squash=1., pL=None, pR=None, lidl=None, sway=0., brow2=None, twist=0., hy=0.):
         """L/R: hand targets in torso space, fL/fR: feet in root space (x,y,z[,pitch]). lean about hips. hz: hip offset."""
         s.root.location = loc; s.root.rotation_euler = (0, 0, rz)
-        s.hips.location = (0, hy, .62 + hz); s.hips.rotation_euler = (lean[0], lean[1], lean[2]); s.tor.scale = (1 / math.sqrt(squash), 1 / math.sqrt(squash), squash); s.tor.rotation_euler = (0, 0, twist)
+        s.hips.location = (0, hy, s.hipz + hz); s.hips.rotation_euler = (lean[0], lean[1], lean[2]); s.tor.scale = (1 / math.sqrt(squash), 1 / math.sqrt(squash), squash); s.tor.rotation_euler = (0, 0, twist)
         s.head.rotation_euler = head
         for k, sd in (("L", 1), ("R", -1)):
             s.eyes[k].rotation_euler = (-look[1], 0, look[0])
@@ -609,7 +658,7 @@ class Char:
             for n, o in s.hands[k].items(): o.scale = (1.12,) * 3 if n == g else (0, 0, 0)
             th, sh, ft, Hp = s.legs[k]; F = (fL if k == "L" else fR) or (sd * .12, 0, 0)
             hp = Vector(s.hips.location) + Euler(s.hips.rotation_euler).to_matrix() @ Hp
-            A = Vector((F[0], F[1], F[2] + .11)); E, An = ik(hp, A, .25, .25, Vector((sd * .15, -1, 0)))
+            A = Vector((F[0], F[1], F[2] + .11)); E, An = ik(hp, A, .25 * s.leg, .25 * s.leg, Vector((sd * .15, -1, 0)))
             th.location = hp; th.rotation_quaternion = aim(E - hp, sd); sh.location = E; sh.rotation_quaternion = aim(An - E, sd)
             ft.location = An - Vector((0, 0, .11)); ft.rotation_euler = (F[3] if len(F) > 3 else 0, 0, sd * .18)
         for n, g in s.mouth.items():

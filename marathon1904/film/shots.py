@@ -1,20 +1,29 @@
 """Shots: name -> (length, build). build() returns fn(t). Objects registered in OWN are checked for clashes."""
 from sets import *
 OWN = {}
-GREEN = (.47, .55, .30)
-HICKS = dict(tone=GREEN, blush=(.36, .50, .20), drunk=.6, hair=(.10, .045, .02), eye=(.10, .28, .30), style="tousle", coat="run", cols=((.72, .70, .64), (.68, .66, .60)), num="20", seed=21, lids=.30, nose=1.05, stache=False)
-LORZ = dict(tone=(.76, .48, .35), hair=(.66, .42, .13), eye=(.10, .34, .52), style="quiff", coat="run", cols=((.70, .68, .62), (.03, .05, .16)), num="31", seed=22, drunk=.45, nose=1.1)
-FELIX = dict(tone=(.52, .28, .155), hair=(.022, .013, .009), eye=(.17, .085, .03), style="curly", hat="beret", stache=True, coat="felix", cols=((.70, .67, .60), (.16, .11, .07)), num="3", seed=23, tall=.92, drunk=.35, nose=1.2, blush=(.55, .14, .09))
-SULL = dict(tone=(.72, .45, .34), hair=(.12, .085, .06), eye=(.13, .16, .18), style="back", hat="bowler", stache=True, coat="suit", cols=((.05, .055, .065), (.045, .045, .05)), tie=(.28, .02, .03), seed=24, fat=1.22, drunk=.2, nose=1.2, lids=.22, specs=False)
-TR1 = dict(tone=(.74, .46, .34), hair=(.24, .10, .04), eye=(.12, .24, .16), style="back", hat="bowler", stache=True, coat="suit", cols=((.17, .10, .055), (.13, .08, .05)), tie=(.05, .12, .08), seed=25, tall=1.06, drunk=.5, nose=1.25, fat=1.10)
-TR2 = dict(tone=(.77, .50, .39), hair=(.40, .26, .11), eye=(.10, .26, .42), style="back", hat="boater", coat="suit", cols=((.26, .25, .22), (.24, .23, .20)), tie=(.32, .03, .04), seed=26, tall=1.03, drunk=.55, nose=1.0)
-DRIV = dict(tone=(.70, .43, .31), hair=(.10, .05, .025), eye=(.16, .10, .05), style="back", hat="cap", stache=True, coat="suit", cols=((.36, .29, .20), (.10, .08, .06)), tie=(.06, .05, .05), seed=27, sit=True, drunk=.4, nose=1.3)
-RUN5 = dict(tone=(.74, .46, .34), hair=(.17, .07, .025), eye=(.12, .22, .12), style="tousle", coat="run", cols=((.40, .06, .05), (.60, .56, .48)), num="7", seed=28, drunk=.95, blush=(.80, .10, .07))
+# ---------- the cast: every man has his own skull, build, nose, hair and beard ----------
+HICKS = dict(tone=(.52, .55, .36), blush=(.42, .46, .24), drunk=.35, hair=(.055, .032, .018), eye=(.16, .20, .16), style="slick", coat="run", cols=((.72, .70, .64), (.68, .66, .60)), num="20", seed=21, lids=.30,
+             face=dict(w=.90, l=.20, jaw=.10, chin=.13, ridge=.08, cheek=.13), nshape="long", nose=1.05, stub=.55, bags=.75, ear=1.15, hs=.80, leg=1.36, sh=1.08, es=.80, tall=1.04)
+LORZ = dict(tone=(.74, .45, .31), hair=(.55, .33, .10), eye=(.10, .30, .46), style="slick", coat="run", cols=((.70, .68, .62), (.03, .05, .16)), num="31", seed=22, drunk=.10, tall=1.06,
+            face=dict(w=1.0, l=.10, jaw=.42, chin=.16, ridge=.07, cheek=.02, cleft=1), nshape="straight", nose=1.0, stub=.10, ear=.92, hs=.80, leg=1.30, sh=1.32, es=.78, browt=1.05)
+FELIX = dict(tone=(.47, .245, .13), hair=(.018, .011, .008), eye=(.15, .075, .03), style="crop", hat="beret", stache="handlebar", coat="felix", cols=((.70, .67, .60), (.16, .11, .07)), num="3", seed=23, tall=.88, drunk=.08, blush=(.50, .16, .09),
+             face=dict(w=.96, l=.03, jaw=.14, chin=.10, ridge=.07, cheek=.08), nshape="hook", nose=1.12, stub=.75, ear=1.2, hs=.88, leg=1.06, sh=1.05, es=.90, browt=1.25)
+SULL = dict(tone=(.70, .42, .31), hair=(.10, .075, .055), eye=(.13, .16, .18), style="short", hat="bowler", stache="walrus", coat="suit", cols=((.05, .055, .065), (.045, .045, .05)), tie=(.28, .02, .03), seed=24, fat=1.30, drunk=.15,
+            face=dict(w=1.10, l=.06, jaw=.30, chin=.05, ridge=.10, jowl=.12), nshape="broad", nose=1.15, stub=.35, lids=.26, bags=.35, hs=.86, leg=1.16, sh=1.26, es=.74, browt=1.45)
+TR1 = dict(tone=(.71, .39, .28), hair=(.26, .085, .025), eye=(.12, .20, .14), style="short", hat="bowler", stache="walrus", beard="chops", coat="suit", cols=((.17, .10, .055), (.13, .08, .05)), tie=(.05, .12, .08), seed=25, tall=1.0, drunk=.38, blush=(.68, .17, .11), fat=1.42,
+           face=dict(w=1.12, l=.02, jaw=.26, chin=.04, ridge=.09, jowl=.16), nshape="bulb", nose=1.10, stub=0, hs=.90, leg=1.10, sh=1.30, es=.76, browt=1.35)
+TR2 = dict(tone=(.75, .50, .38), hair=(.13, .085, .05), eye=(.18, .24, .28), style="slick", hat="boater", stache="waxed", beard="goatee", coat="suit", cols=((.26, .25, .22), (.24, .23, .20)), tie=(.32, .03, .04), seed=26, tall=1.14, drunk=.06, specs=True,
+           face=dict(w=.84, l=.24, jaw=.0, chin=.12, ridge=.05, cheek=.10), nshape="long", nose=1.0, stub=.15, hs=.76, leg=1.40, sh=1.02, es=.80, browt=.75)
+DRIV = dict(tone=(.62, .36, .25), hair=(.30, .285, .27), eye=(.14, .10, .06), style="short", hat="cap", stache="walrus", beard="full", coat="suit", cols=((.36, .29, .20), (.10, .08, .06)), tie=(.06, .05, .05), seed=27, sit=True, drunk=.15,
+            face=dict(w=1.05, l=.10, jaw=.28, chin=.08, ridge=.10), nshape="broad", nose=1.1, hs=.84, leg=1.24, sh=1.24, es=.74, browt=1.5, bags=.3)
+RUN5 = dict(tone=(.76, .43, .31), hair=(.42, .125, .03), eye=(.14, .24, .14), style="bald", beard="full", stache="brush", coat="run", cols=((.40, .06, .05), (.60, .56, .48)), num="7", seed=28, drunk=.5, blush=(.74, .17, .11),
+            face=dict(w=1.04, l=.05, jaw=.22, chin=.07, ridge=.09, top=-.03), nshape="broad", nose=1.0, hs=.84, leg=1.16, sh=1.26, es=.80, fat=1.12, browt=1.2)
 def own(name, *o): OWN.setdefault(name, []).extend(o); return o[0]
 def seg(ch, side, part, k):
     """Point and direction on a limb. part 0 upper, 1 fore; k along its length."""
     up, fo, hd, S = ch.arms[side]; o = (up, fo)[part]; M_ = wmat(o); L = (.23, .225)[part]; return M_ @ Vector((0, 0, -L * k)), (M_.to_3x3() @ Vector((0, 0, -1))).normalized()
 def sweat(ch, pts):
+    set_face(ch.face)
     d = mat("sweat", (.8, .92, 1), .03, spec=1, trans=.9, ior=1.33); [ball(d, 1, ch.head, on_face(x, z, .006), None, (r, r * .6, r * 1.45), n=12) for x, z, r in pts]
 def bottle(m, label="BRANDY", h=.30, r=.045):
     e = anim(empty()); gl = mat("btl", (.12, .035, .008), .06, coat=1, spec=.9); L = [lathe(smoothprof([(r * .9, 0), (r, .008), (r, h * .52), (r * .8, h * .64), (r * .33, h * .74), (r * .31, h * .93), (r * .38, h * .95), (r * .36, h)], 4), gl, 32), cyl(mat("cork", (.42, .26, .13), .9), r * .27, h * .09, loc=(0, 0, h * .97)), lathe([(r * 1.012, h * .12), (r * 1.018, h * .13), (r * 1.018, h * .44), (r * 1.012, h * .45)], m["paper"], 32, cap=False)]; join(L).parent = e
@@ -122,6 +131,15 @@ def s_fair():
 def stone_paving():
     m = mat("pave", (.42, .35, .27), .7); nt = m.node_tree; b = nt.nodes["Principled BSDF"]; N = nt.nodes.new; K = nt.links.new; t = N("ShaderNodeTexCoord"); k = N("ShaderNodeTexBrick"); k.inputs["Scale"].default_value = 1.; k.inputs["Color1"].default_value = (.46, .38, .29, 1); k.inputs["Color2"].default_value = (.36, .295, .225, 1); k.inputs["Mortar"].default_value = (.16, .12, .09, 1); k.inputs["Mortar Size"].default_value = .012; k.inputs["Brick Width"].default_value = .9; k.inputs["Row Height"].default_value = .55; K(t.outputs["Object"], k.inputs["Vector"]); K(k.outputs["Color"], b.inputs["Base Color"])
     n = N("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 3; K(t.outputs["Object"], n.inputs["Vector"]); g = N("ShaderNodeMapRange"); g.inputs[3].default_value = .28; g.inputs[4].default_value = .8; K(n.outputs[0], g.inputs[0]); K(g.outputs[0], b.inputs["Roughness"]); p = N("ShaderNodeBump"); p.inputs["Strength"].default_value = .4; p.inputs["Distance"].default_value = .02; p.invert = True; K(k.outputs["Fac"], p.inputs["Height"]); K(p.outputs[0], b.inputs["Normal"]); return m
-SHOTS = dict(finish=(5, s_finish), car=(5, s_car), fair=(5, s_fair))
+def s_cast():
+    m = M(); world((.55, .60, .70), .35); cam = Cam(52, 7); wl = mat("studio", (.34, .245, .165), .9, vary=.4, vscale=.5); patch(wl, lambda u, v: Vector(((u - .5) * 30, 1.6 + 5 * min(1, max(0, v - .35) * 4) ** 1 * 0 + (0 if v > .5 else (v - .5) * 24), max(0, v - .5) * 14)), 4, 40)
+    order = [("driver", DRIV), ("trainer1", TR1), ("hicks", HICKS), ("trainer2", TR2), ("lorz", LORZ), ("felix", FELIX), ("sullivan", SULL), ("runner7", RUN5)]; C = [(n, Char(**{**c, "sit": False})) for n, c in order]; [own(n, c.root) for n, c in C]
+    light("AREA", (-4, -5, 5), 520, (1, .86, .70), 3, target=(0, 0, 1.2)); light("AREA", (5, -3, 3), 130, (.62, .74, 1), 3, target=(0, 0, 1.2)); light("AREA", (0, 1.3, 4.6), 260, (1, .75, .5), 5, target=(0, -.4, 1.2))
+    ex = dict(driver=dict(mouth="flat", brow=-.3, brang=.2), trainer1=dict(mouth="flat", brow=.1, brang=.12), hicks=dict(mouth="frown", brow=.4, brang=-.35, lid=.42), trainer2=dict(mouth="smile", brow=.5, brow2=.0, lid=.25), lorz=dict(mouth="grin", brow=.0, brow2=.7, lid=.25), felix=dict(mouth="smile", brow=.6), sullivan=dict(mouth="flat", brow=-.5, brang=.30), runner7=dict(mouth="open", mo=.7, brow=.5, brang=-.3))
+    def f(t):
+        for i, (n, c) in enumerate(C): c.pose(loc=((i - 3.5) * .98, 0, 0), rz=-(i - 3.5) * .04, look=(0, 0), L=(.36 + .03 * (c.fat > 1.2), -.06, .02), R=(-.36 - .03 * (c.fat > 1.2), -.06, .02), **ex[n])
+        cam.at((0, -6.05, 1.35), (0, 0, 1.06), 5.75, t=t)
+    return f
+SHOTS = dict(cast=(5, s_cast), finish=(5, s_finish), car=(5, s_car), fair=(5, s_fair))
 EXPO = dict(finish=.30, car=.25, fair=.10)
 HAZE = dict(finish=((1.0, .70, .42), 6, 40, .42), car=((.98, .78, .55), 7, 90, .55), fair=((1.0, .74, .55), 10, 110, .42))
