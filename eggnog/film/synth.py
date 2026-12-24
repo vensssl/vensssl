@@ -54,6 +54,7 @@ def between(A, B):
 def blur(F, shutter=.45, n=6):
     c, z, vp, vn = F; sp = np.sqrt((vn ** 2).sum(-1))
     if np.percentile(sp, 99.7) * shutter < 1.5: return c
+    n = int(np.clip(np.percentile(sp, 99.7) * shutter / 3.5, 6, 18))
     lin = np.clip(c, 0, 1) ** 2.2; acc = np.zeros_like(c); wt = np.zeros(c.shape[:2], np.float32)
     for t in np.linspace(-.5, .5, n) * shutter:
         im, d, k, _ = warp(lin, z, vn, float(t)); acc += im * k[..., None]; wt += k
