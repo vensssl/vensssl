@@ -11,8 +11,7 @@ Absurd Archive short, 9:16, 50.0 s, 24 fps, 1200 frames. Everything is Blender (
 ## Left to do
 1. `bash plane/film/setup.sh; export PY=$HOME/bl/bin/python`
 2. Collision check on every frame: done, pilot through door/counter (hook) and passers-by against cars (top) fixed. Re-run after staging changes: `PY=$PY plane/film/clipall.sh`. Single stills of `landing` must include a frame before 68.
-3. `PY=$PY W=720 plane/film/final.sh` in the background (started 2026-12-25; frames live only in that container, `plane/out/final720`). Resumable. Measured at 1080p, 8 samples: about 20 h for all; first single frames at 720p: bet 27 s against 49 s, hook 52 s against 77 s, so roughly 10-13 h. final.sh pushes `output/plane_bar.mp4` to the branch by itself.
-4. Check: 1200 frames, first/middle/last frame of each shot, sound level about -14 LUFS. Send `output/plane_bar.mp4`, 12 frames, the cast picture and the list of problems found and fixed.
+3. DONE 2026-12-25: `output/plane_bar.mp4` is the finished film (1200 frames, checked, sent). Three machines took about 3.5 h: two helper sessions ran `film/worker.sh <shots>` on branches `claude/plane-render-1` and `-2` and pushed packed frames, `final.sh` with `HELP="branch:shot,shot"` collected them and assembled the film.
 
 ## Files
 `film/cast.py` people, `people.py` clothes and cast, `props.py` surfaces, plane, cars, `sets2.py` places, `shots.py` the shots (`CUT` = timing), `render.py` one shot, `finish.py` grade, haze, titles, captions, encode, `clip.py` collisions, `audio/mix.py` voice, effects, music, `audio/jazz.py` unused code-made jazz.
