@@ -79,7 +79,7 @@ if __name__ == "__main__":
         sys.exit()
     rg = (0, 48.3)
     if a.only: q = [x for x in SH if x[0] in a.only.split(",")]; rg = (q[0][1], q[-1][2])
-    n0, n1 = round(rg[0] * FPS), round(rg[1] * FPS)
+    n0, n1 = int(np.ceil(rg[0] * FPS - 1e-6)), int(np.ceil(rg[1] * FPS - 1e-6))
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-ss", str(rg[0]), "-t", str(rg[1] - rg[0]), "-i", os.path.join(R, "audio/mix.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
     with ProcessPoolExecutor(a.jobs) as ex:
         for b in range(n0, n1, 32):

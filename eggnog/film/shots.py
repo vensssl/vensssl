@@ -142,30 +142,55 @@ def s_mug():
 
 # ---------------------------------------------------------------- 3  the boss
 def s_boss():
-    m = M(); world((.03, .04, .07), 1); g = room(m, 5.4, 4.0, 3.9, door=.62, doorw=1.02, win=False, bunk=False, fire=False); g["door"].location = (0, 0, -20); g["hall"].data.energy = 45; box(m["plaster"], 1.02, .12, 1.16, loc=(.62, 2.06, .58), bev=0); box(m["wood"], 1.0, .05, .88, loc=(.62, 1.97, .44)); mesh("nt", [(-1.5, 3.4, 0), (3, 3.4, 0), (3, 3.4, 3), (-1.5, 3.4, 3)], [(0, 1, 2, 3)], m["night"], False)
-    y = 1.98; bk = [mat("bk%d" % i, c, .6, vary=.4) for i, c in enumerate(((.30, .04, .03), (.05, .12, .09), (.06, .09, .22), (.35, .22, .07), (.16, .07, .04)))]; r = random.Random(1); L = []
-    for sx in (-1, 1):
-        X = -1.02 if sx < 0 else 1.90; L += [box(m["dark"], 1.35, .06, 2.7, loc=(X, y - .02, 1.4)), box(m["dark"], 1.45, .36, .08, loc=(X, y - .17, 2.72))] + [box(m["dark"], .06, .32, 2.7, loc=(X + q * .67, y - .17, 1.35)) for q in (-1, 1)]
-        for z in np.arange(.95, 2.6, .36):
-            L.append(box(m["dark"], 1.3, .30, .035, loc=(X, y - .16, z))); x = X - .62
-            while x < X + .58:
-                w, h = r.uniform(.035, .075), r.uniform(.21, .29)
-                if r.random() < .93: L.append(box(r.choice(bk), w, .2, h, loc=(x + w / 2, y - .18, z + .02 + h / 2), rot=(0, .12 if r.random() < .08 else 0, 0), bev=.006)); L.append(box(m["gold"], w * .9, .004, .012, loc=(x + w / 2, y - .282, z + h * .75), bev=0))
+    m = M(); moonsky(True, (.010, .020, .06), (.05, .085, .17)); r = random.Random(1); L = []; W, Y, HH = 7.0, 3.6, 4.6; dk, wd = m["dark"], m["wood"]
+    grn = mat("studywall", (.030, .075, .062), .8, vary=.35, vscale=2, bump=(9, .2), col2=(.022, .058, .050)); wx, ww, z0, z1 = .92, 1.70, .72, 3.35
+    # floor with a rug, coffered ceiling, back wall with a real window opening
+    for i in range(24): x = -W / 2 + (i + .5) * W / 24; c = r.uniform(-1, 1.5); L += [box(m["woody"], W / 24 - .008, b - a - .006, .05, loc=(x, (a + b) / 2, -.025), bev=.006) for a, b in ((-5, c), (c, Y))]
+    L += [box(grn, a, .2, h, loc=(x, Y + .1, z), bev=0) for x, a, z, h in ((-W / 4 + (wx - ww / 2) / 2, W / 2 + wx - ww / 2, HH / 2, HH), ((wx + ww / 2 + W / 2) / 2, W / 2 - wx - ww / 2, HH / 2, HH), (wx, ww, z0 / 2, z0), (wx, ww, (z1 + HH) / 2, HH - z1))]
+    L += [box(grn, .2, 9, HH, loc=(q * (W / 2 + .1), 0, HH / 2), bev=0) for q in (-1, 1)] + [box(dk, W, 9, .08, loc=(0, 0, HH + .04), bev=0)] + [box(wd, W, .18, .20, loc=(0, y, HH - .1), bev=.03) for y in (-1.8, 0, 1.8, 3.4)] + [box(wd, .18, 8, .20, loc=(x, 0, HH - .1), bev=.03) for x in (-2, 0, 2)]
+    L += [box(wd, W, .10, .26, loc=(0, Y - .05, HH - .34), bev=.03), box(m["gold"], W, .03, .03, loc=(0, Y - .11, HH - .50), bev=.008)]
+    # panelling under and beside the window
+    L += [box(wd, W, .05, z0 + .18, loc=(0, Y - .02, (z0 + .18) / 2)), box(dk, W, .11, .07, loc=(0, Y - .05, z0 + .18)), box(dk, W, .09, .16, loc=(0, Y - .04, .08))] + [box(dk, .50, .03, .50, loc=(-3.1 + i * .62, Y - .05, .50)) for i in range(11)]; join(L); L = []
+    join([box(m["red"], 3.6, 2.6, .014, loc=(-.1, .1, .008), bev=.004), box(m["quilt"], 3.3, 2.3, .018, loc=(-.1, .1, .009), bev=.004), box(m["red"], 2.9, 1.9, .022, loc=(-.1, .1, .010), bev=.004)] + [tube(m["gold"], [(-1.7, y, .02), (1.5, y, .02)], .012, n=6) for y in (-1.0, 1.2)])
+    # tall window: frame, bars, deep sill, heavy curtains with tie-backs
+    ln = m["linen"]; F = [box(ln, .10, .30, z1 - z0 + .1, loc=(wx + q * ww / 2, Y + .05, (z0 + z1) / 2)) for q in (-1, 1)] + [box(ln, ww + .3, .34, .10, loc=(wx, Y + .03, z1 + .04)), box(ln, ww + .4, .42, .08, loc=(wx, Y - .03, z0)), box(ln, .07, .07, z1 - z0, loc=(wx, Y + .10, (z0 + z1) / 2))]
+    F += [box(ln, .028, .04, z1 - z0, loc=(wx + q * ww / 4, Y + .10, (z0 + z1) / 2), bev=.005) for q in (-1, 1)] + [box(ln, ww, .04, .028, loc=(wx, Y + .10, z), bev=.005) for z in (1.42, 2.08, 2.74)] + [ball(m["snow"], 1, None, (wx, Y + .22, z0 + .05), None, (ww / 2, .10, .06), n=20)]; join(F)
+    for q in (-1, 1): patch(m["red"], lambda u, v, q=q: Vector((wx + q * (ww / 2 - .16 + (.52 - .24 * math.exp(-((v - .38) / .16) ** 2)) * u), Y - .16 - .05 * math.sin(u * 22), .06 + 3.55 * v)), 60, 24, thick=.014); tube(m["gold"], [(wx + q * (ww / 2 - .20), Y - .22, 1.42), (wx + q * (ww / 2 - .02), Y - .25, 1.37), (wx + q * (ww / 2 + .16), Y - .20, 1.45)], .028)
+    patch(m["red"], lambda u, v: Vector((wx + lerp(-1.32, 1.32, u), Y - .24 - .03 * math.sin(u * 40), 3.62 - (.34 + .16 * abs(math.sin(u * pi * 3))) * v)), 90, 8, thick=.014); tube(m["brass"], [(wx - 1.42, Y - .20, 3.66), (wx + 1.42, Y - .20, 3.66)], .03)
+    # bookcase wall on the left, with ladder
+    bk = [mat("bk%d" % i, c, .6, vary=.4) for i, c in enumerate(((.30, .04, .03), (.05, .12, .09), (.06, .09, .22), (.35, .22, .07), (.16, .07, .04)))]
+    for X in (-2.62, -1.28):
+        L += [box(dk, 1.28, .05, 3.55, loc=(X, Y - .06, 1.80)), box(wd, 1.42, .46, .14, loc=(X, Y - .26, 3.62), bev=.03), box(wd, 1.36, .44, .74, loc=(X, Y - .26, .37))] + [box(wd, .07, .42, 3.55, loc=(X + q * .645, Y - .25, 1.80)) for q in (-1, 1)] + [box(dk, .54, .03, .50, loc=(X + q * .31, Y - .49, .38)) for q in (-1, 1)] + [ball(m["brass"], .02, None, (X + q * .06, Y - .51, .40), n=8) for q in (-1, 1)]
+        for k, z in enumerate((.76, 1.22, 1.68, 2.14, 2.60, 3.06)):
+            L.append(box(wd, 1.26, .40, .035, loc=(X, Y - .25, z))); x = X - .60
+            while x < X + .54:
+                w, h = r.uniform(.035, .078), r.uniform(.27, .38)
+                if r.random() < .92: L += [box(r.choice(bk), w, .24, h, loc=(x + w / 2, Y - .27, z + .02 + h / 2), rot=(0, .13 if r.random() < .07 else 0, 0), bev=.007), box(m["gold"], w * .92, .004, .012, loc=(x + w / 2, Y - .392, z + h * .8), bev=0)]
                 x += w + .003
-    join(L); window(m, .94, .92, None, (.62, 1.97, 1.63), None, None, True, cols=3, rows=2); pw = [m["red"]]
-    for sd in (-1, 1): patch(m["red"], lambda u, v, sd=sd: Vector((.62 + sd * (.44 + .20 * u), 1.80 - .035 * math.sin(u * 16), .95 + 1.65 * v)), 30, 6, thick=.012)
-    # shakos and a jug sneaking past the window
-    sn = anim(empty()); fe = mat("felt", (.012, .012, .015), .8, sheen=.5, bump=(140, .3))
-    for i, x in enumerate((0, -.42)): lathe([(.145, 0), (.13, .08), (.15, .25), (.16, .28), (.05, .29)], fe, 24, parent=sn, loc=(x, 0, .06 * i)); ball(m["linen"], 1, sn, (x, 0, .32 + .06 * i), None, (.025, .025, .045), n=10); ball(m["brass"], 1, sn, (x, -.14, .16 + .06 * i), None, (.035, .01, .04), n=10); ball(skin((.74, .46, .33)), .15, sn, (x, .01, -.05 + .06 * i), n=20)
-    jug(m, sn, (.33, 0, -.12), None, .8)
-    tb = table(m, 1.9, .8, .80, (0, -.12, 0)); candle(m, tb, (-.62, -.08, .80), .16); candle(m, tb, (.66, .02, .80), .11); L = [box(m["paper"], .24, .32, .012, loc=(.30 + .01 * i, -.18, .806 + i * .012), rot=(0, 0, .2 + i * .13), bev=0) for i in range(5)] + [cyl(m["black"], .035, .06, loc=(-.36, -.14, .80)), tube(m["linen"], [(-.36, -.14, .85), (-.33, -.12, 1.0), (-.25, -.10, 1.14)], .012, flat=.3, taper=lambda k: .4 + 1.4 * k * (1.4 - k))]; join(L).parent = None
-    b = Char(**BOSS); ps = anim(empty()); P = [box(m["paper"], .74, .010, .92, bev=.003), tube(m["dark"], [(-.39, 0, .46), (.39, 0, .46)], .022), tube(m["dark"], [(-.39, 0, -.46), (.39, 0, -.46)], .022)]; join(P).parent = ps
-    ink = m["ink"]; text("BY ORDER", ink, .085, ps, (0, -.009, .33), (pi / 2, 0, 0), "rye.ttf", .001); text("NO", mat("inkred", (.42, .015, .012), .6), .27, ps, (0, -.009, .155), (pi / 2, 0, 0), "rye.ttf", .001); text("ALCOHOL", mat("inkred", (.4, .02, .02)), .150, ps, (0, -.009, -.055), (pi / 2, 0, 0), "rye.ttf", .001); text("NOT EVEN\nAT CHRISTMAS", ink, .072, ps, (0, -.009, -.255), (pi / 2, 0, 0), "rye.ttf", .001)
-    light("AREA", (-1.8, -1.7, 2.6), 70, (1, .70, .42), .9, target=(0, .2, 1.2)); light("AREA", (1.9, -.6, 2.3), 36, (.5, .66, 1), .7, target=(0, .4, 1.3)); light("POINT", (0, 1.2, 2.5), 14, (1, .62, .3), .2); light("AREA", (0, 1.6, 1.9), 8, (.4, .6, 1), .8, target=(0, 0, 1.5)); cam = Cam(44, 2.8)
+    join(L); garland(m, [(-3.25 + 2.6 * k, Y - .52, 3.60 - .12 * abs(math.sin(k * pi * 4))) for k in np.linspace(0, 1, 30)], None, 70, .06)
+    portrait(m, (2.55, Y - .06, 2.35), .85, 1.15)
+    # globe, flagless coat stand, grandfather clock
+    join([lathe(smoothprof([(.22, 0), (.20, .04), (.04, .10), (.035, .55), (.10, .62)], 4), wd, 20, loc=(2.35, 2.6, 0)), ball(mat("globe", (.10, .22, .30), .4, coat=.5, vary=1, vscale=2.2, col2=(.45, .33, .15)), .27, None, (2.35, 2.6, .92)), tube(m["brass"], [(2.35 + .31 * math.cos(a), 2.6, .92 + .31 * math.sin(a)) for a in np.linspace(-1.9, 1.9, 24)], .014)])
+    # outside: snowy yard, trees, a lamp, the other wing of the school with lit windows
+    snowground(m, 26, 14, (0, 11.2, .05), .10, n=60); [pine(m, None, (x, y, 0), h, i) for i, (x, y, h) in enumerate(((-1.2, 9.5, 3.6), (3.4, 8.8, 4.4), (4.6, 11, 5.5)))]; lamp(m, (1.95, 7.4, .05), 90)
+    st = stone(); wing = [box(st, 14, .5, 7, loc=(0, 15, 3.4), bev=0), box(m["snow"], 14.4, 1.2, .3, loc=(0, 14.9, 7.0), bev=.1)]; join(wing)
+    for i in range(7): [box(m["glow"], .8, .05, 1.1, loc=(-5.4 + i * 1.8, 14.72, z), bev=0) for z in (1.9, 4.4) if (i * 3 + int(z)) % 4]
+    # two cadets sneaking past outside, whole bodies, one with a jug
+    A, B2 = gang(2, hat="shako"), gang(1, hat="shako"); jg = jug(m, A.tor, (0, -.345, .06), None, .92)
+    # desk
+    tb = table(m, 2.1, .85, .80, (.12, -.10, 0)); candle(m, tb, (.70, .10, .80), .17); candle(m, tb, (.86, -.06, .80), .11); L = [box(m["paper"], .24, .32, .012, loc=(.52 + .01 * i, -.20, .806 + i * .012), rot=(0, 0, .2 + i * .13), bev=0) for i in range(5)]; join(L)
+    ip = join([cyl(m["black"], .035, .06, loc=(0, 0, 0)), tube(ln, [(0, 0, .05), (.03, .02, .2), (.11, .04, .34)], .012, flat=.3, taper=lambda k: .4 + 1.4 * k * (1.4 - k))]); ip.location = (.86, -.30, .80)
+    b = Char(**BOSS); ps = anim(empty()); join([box(m["paper"], .74, .010, .92, bev=.003), tube(dk, [(-.39, 0, .46), (.39, 0, .46)], .022), tube(dk, [(-.39, 0, -.46), (.39, 0, -.46)], .022)]).parent = ps
+    ink, red = m["ink"], mat("inkred", (.42, .015, .012), .6); [text(t_, c, z_, ps, (0, -.009, y_), (pi / 2, 0, 0), "rye.ttf", .001) for t_, c, z_, y_ in (("BY ORDER", ink, .085, .33), ("NO", red, .27, .155), ("ALCOHOL", red, .150, -.055), ("NOT EVEN\nAT CHRISTMAS", ink, .072, -.255))]
+    light("AREA", (-2.0, -2.4, 3.4), 175, (1, .72, .45), 1.2, target=(-.2, .4, 1.3)); light("AREA", (2.4, -1.0, 2.9), 45, (.5, .66, 1), .8, target=(0, .4, 1.4)); light("POINT", (.82, .02, 1.25), 14, (1, .60, .28), .1); light("AREA", (-1.6, 1.2, 4.2), 80, (1, .68, .38), 1.4, target=(-1.7, 3.4, 1.8)); light("POINT", (2.2, 2.0, 2.6), 26, (1, .62, .32), .3)
+    light("SUN", (0, 0, 9), 1.0, (.42, .58, 1), .06, rot=(math.radians(-48), math.radians(22), 0)); light("AREA", (.2, 4.6, 3.3), 150, (.6, .74, 1), 1.2, target=(1.0, 6.2, .9)); cam = Cam(42, 4.0)
     def f(t):
-        u = spring(t - .62, 2.2, 6); z = lerp(.62, 1.10, u); ps.location = (-.22, -.62 + .02 * math.sin(t * 2), z); ps.rotation_euler = (-.06 + .10 * (1 - u), 0, .03 * math.exp(-max(0, t - .62) * 4) * math.sin(t * 30))
-        b.pose(loc=(-.22, .42, .20), rz=0, lean=(.10 * u, 0, 0), head=(-.12 - .05 * u, 0, .10 * math.sin(t * 1.4)), look=(kf(t, (1.35, 0), (1.5, .45), (1.8, .45), (1.95, 0)), 0), brow=-1.0 + .5 * ss(1.35, 1.5, t), brang=.45, mouth="open" if .7 < t < 1.25 else "frown", mo=.7 + .3 * math.sin(t * 22), lid=blink(t, .3, 1.36), L=(.36, -.78, z - .62 - .20 + .12), R=(-.36, -.78, z - .62 - .20 + .12), gl="grip", gr="grip")
-        sn.location = (lerp(-.30, 1.25, ss(.85, 2.45, t)), 2.36, 1.42 + .05 * abs(math.sin(t * 7))); k = ss(0, 2.2, t); cam.at(vl((.25, -3.95, 1.45), (.10, -3.45, 1.48), k), vl((.02, 0, 1.36), (.02, 0, 1.42), k), (0, -.4, 1.35), t=t, shake=.02 * math.exp(-max(0, t - .7) * 7) * (t > .7))
+        u = spring(t - .62, 2.2, 6); z = lerp(.62, 1.10, u); ps.location = (-.26, -.68 + .02 * math.sin(t * 2), z); ps.rotation_euler = (-.06 + .10 * (1 - u), 0, .03 * math.exp(-max(0, t - .62) * 4) * math.sin(t * 30))
+        b.pose(loc=(-.26, .72, .16), lean=(.10 * u, 0, 0), head=(-.12 - .05 * u, 0, .10 * math.sin(t * 1.4)), look=(kf(t, (1.35, 0), (1.5, .45), (1.8, .45), (1.95, 0)), 0), brow=-1.0 + .5 * ss(1.35, 1.5, t), brang=.45, mouth="open" if .7 < t < 1.25 else "frown", mo=.7 + .3 * math.sin(t * 22), lid=blink(t, .3, 1.36), L=(.36, -.78, z - .66), R=(-.36, -.78, z - .66), gl="grip", gr="grip")
+        for i, c in enumerate((A, B2)):
+            a = 2 * pi * 1.6 * t + i * 2; x = lerp(-.55, 2.1, clamp(t / 2.15)) - i * .92; w = walk(t, 1.6, .16, .15, i * 2)
+            c.pose(loc=(x, 5.9 + i * .35, .16), rz=1.45, lean=(.16, .05 * math.sin(a), 0), head=(-.05, 0, kf(t, (.6, 0), (1.0, -1.0), (1.7, -1.0), (2.0, 0))), look=(kf(t, (.6, 0), (1.0, -.3)), 0), brow=.8, brang=-.3, mouth="grin" if i == 0 else "wavy", mo=.8, L=(.15, -.40, .15) if i == 0 else (.28, -.30, .30), R=(-.15, -.42, .12) if i == 0 else (-.28, -.30, .30), gl="grip", gr="grip", **w)
+        k = ss(0, 2.2, t); cam.at(vl((.42, -4.30, 1.62), (.16, -3.75, 1.60), k), vl((.06, 0, 1.52), (.10, 0, 1.55), k), (-.26, -.1, 1.4), t=t, shake=.02 * math.exp(-max(0, t - .7) * 7) * (t > .7))
     return f
 
 # ---------------------------------------------------------------- 4  the smugglers
