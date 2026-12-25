@@ -4,7 +4,7 @@ from kit import _sethand
 # ---------- extra men ----------
 GARC = dict(tone=(.62, .345, .22), hair=(.030, .018, .012), eye=(.11, .065, .035), style="crop", stache="walrus", coat="run", cols=((.10, .20, .13), (.62, .58, .50)), num="12", seed=41, drunk=.22, tall=1.0,
             face=dict(w=.95, l=.12, jaw=.24, chin=.10, ridge=.08, cheek=.06), nshape="hook", nose=1.05, stub=.55, ear=1.05, hs=.82, leg=1.24, sh=1.12, es=.84, browt=1.2)
-MED1 = dict(tone=(.72, .44, .31), hair=(.40, .29, .13), eye=(.12, .26, .38), style="side", stache="handlebar", coat="suit", cols=((.66, .64, .58), (.60, .58, .52)), tie=(.03, .05, .14), seed=42, drunk=.25,
+MED1 = dict(tone=(.72, .44, .31), hair=(.40, .29, .13), eye=(.12, .26, .38), style="short", stache="handlebar", coat="suit", cols=((.66, .64, .58), (.60, .58, .52)), tie=(.03, .05, .14), seed=42, drunk=.25,
             face=dict(w=1.08, l=.04, jaw=.36, chin=.08, ridge=.09, jowl=.06), nshape="broad", nose=1.05, stub=.2, hs=.84, leg=1.22, sh=1.24, es=.76, browt=1.3)
 MED2 = dict(tone=(.36, .19, .105), hair=(.014, .010, .009), eye=(.10, .05, .025), style="crop", beard="goatee", stache="pencil", coat="suit", cols=((.66, .64, .58), (.60, .58, .52)), tie=(.30, .03, .03), seed=43, drunk=.05, tall=1.05,
             face=dict(w=.90, l=.16, jaw=.12, chin=.12, ridge=.07, cheek=.08), nshape="bulb", nose=.95, stub=0, hs=.80, leg=1.34, sh=1.10, es=.80, browt=1.0)
