@@ -144,7 +144,7 @@ def s_landing():
         for sd in (-1, 1): c = car(CARC[r.randrange(6)]); c.location = (sd * 2.24, y, 0); c.rotation_euler = (0, 0, 0 if sd < 0 else pi)
     A = [citywin(1.5, 1.9, .42, 2.), citywin(1.2, 1.7, .34, 1.7, (.045, .045, .065))]
     for i in range(20): x = r.uniform(-50, 50); tower(x, -78 - r.uniform(16, 60), r.uniform(7, 12), 9, r.uniform(18, 40) * (1.2 if abs(x) > 10 else .7), A[i % 2], r.choice((1, 2, 3)))
-    wt = watertower(); wt.location = (7.4, -17, 14.9); wt.scale = (1.25,) * 3; wt2 = watertower(); wt2.location = (-8, -31, 13.2); st = Smoke(14, 8, (.40, .42, .50), .16); fog = [ghost(ball(Smoke(0, 1, (.15, .19, .30), .20).p and None or bpy.data.materials["smoke(0.15, 0.19, 0.3)0.2"], 1, None, (r.uniform(-4, 4), -r.uniform(26, 74), r.uniform(.5, 6)), None, (r.uniform(4, 7), r.uniform(4, 8), r.uniform(1.6, 3.4)), n=20)) for _ in range(16)]
+    wt = watertower(); wt.location = (7.4, -17, 14.9); wt.scale = (1.25,) * 3; wt2 = watertower(); wt2.location = (-8, -31, 13.2); st = Smoke(14, 8, (.40, .42, .50), .16); fog = [ghost(ball(Smoke(0, 1, (.15, .19, .30), .20).p and None or bpy.data.materials["smoke(0.15, 0.19, 0.3)0.2"], 1, None, (r.uniform(-4, 4), -r.uniform(26, 74), r.uniform(.5, 6)), None, (r.uniform(4, 7), r.uniform(4, 8), r.uniform(1.6, 3.4)), n=20)) for _ in range(5)]
     pl = Plane(); sp, sm = Sparks(60, 4), Smoke(18, 5); hl = light("SPOT", (0, -1.75, 1.02), 420, (1, .82, .55), .08, spread=.9, parent=pl.att); hl.rotation_euler = Vector((0, -1, -.10)).to_track_quat("-Z", "Y").to_euler(); rs = np.random.RandomState(2); wet = glassm((.85, .92, 1.), .30, .05)
     for c in [q for q in g["cars"] if 6 < q.location.y < 34]:
         P = []; bpy.context.view_layer.update()
