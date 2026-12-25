@@ -159,10 +159,10 @@ def s604():
         # vial: first exactly one drop, then a lot
         tilt = 0; Cv = Vector((-.20, -.50, 1.17))
         if A_: k = ss(1.35, 1.7, t) * (1 - ss(2.5, 2.8, t)); tilt = 2.05 * k; Cv = Cv.lerp(Vector((-.150, -.565, 1.12)), k)
-        if B_: Cv = Vector((-.24, -.60, .955 + .008 * math.sin(t * 5)))
+        if B_: Cv = Vector((-.27, -.62, 1.03 + .008 * math.sin(t * 5)))
         if C_: k = ss(4.1, 4.4, t) * (1 - ss(5.7, 5.95, t) * .0); tilt = 1.85 * k + .10 * math.sin(t * 17) * k; Cv = Cv.lerp(Vector((-.150, -.565, 1.14)), k)
         if D_: Cv = Vector((-.24, -.50, 1.17))
-        av = Vector((math.sin(tilt), -.05, math.cos(tilt))); Cv = hold(b, "L", vial, Cv, av, .027, .045, N=(-.35, -.8, 0) if tilt < .1 else (-.2, -.9, -.2), pole=(.7, .5, -.6)); tipv = Cv + av.normalized() * .155
+        av = Vector((math.sin(tilt), -.05, math.cos(tilt))); Cv = hold(b, "L", vial, Cv, av, .027, .160 if B_ else .045, N=(-.35, -.8, 0) if tilt < .1 else (-.2, -.9, -.2), pole=(.7, .5, -.6)); tipv = Cv + av.normalized() * .155
         T0 = [1.85] if A_ else [4.35 + .16 * i for i in range(9)] if C_ else []; top = G.z + .13
         for i, d in enumerate(dr):
             q = [t - x for j, x in enumerate(T0) if j % 5 == i and 0 <= t - x < .30]; z = tipv.z - .01 - 4.9 * q[0] ** 2 if q else 0; show(d, 0); 
