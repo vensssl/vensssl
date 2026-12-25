@@ -145,7 +145,7 @@ def s604():
     tb = own("table", empty()); ck = mat("check1", (.62, .06, .05), .85, sheen=.3, bump=(60, .3)); L = [box(m["wood"], 2.3, .62, .05, loc=(0, -.76, TZ - .029))] + [box(m["wood"], .07, .07, TZ - .05, loc=(x, y, (TZ - .05) / 2)) for x in (-1.05, 1.05) for y in (-.50, -1.02)]; join(L).parent = tb
     patch(mat("linen", (.50, .46, .38), .9, sheen=.3, bump=(60, .3)), lambda u, v: Vector(((u - .5) * 1.7, *((lerp(-.47, -1.075, v / .7), TZ - .001) if v < .7 else (-1.078 - .012 * math.sin(u * 40) * (v - .7) * 3, TZ - .004 - (v - .7) / .3 * .24))) if 1 else (0, 0, 0)), 60, 40, tb, .003); [patch(ck, lambda u, v, i=i: Vector((-.85 + (i * 2 + .5 + u) * .085 * 1.0 + .0, -1.086 - .012 * math.sin(((i * 2 + .5 + u) * .05) * 40) * v * .9, TZ - .01 - v * .225)), 6, 10, tb, .002) for i in range(10)]
     g, liq = tumbler(m, (.72, .60, .34), .17, .048, .8); G = Vector((0, -.62, TZ + .003)); g.location = G; own("glass", g); yolk = anim(ball(mat("yolk", (.90, .42, .03), .15, coat=1), 1, None, None, None, None, n=20)); wh = anim(ball(mat("eggwh", (.80, .80, .70), .08, coat=1, alpha=.55), 1, n=16))
-    eg, eA, eB, es = eggs(m); own("egg", eg, eB); sp = anim(empty()); join([rod(m["steel"], (0, 0, 0), (0, 0, .27), .0065), ball(m["steel"], 1, None, (0, 0, -.012), None, (.017, .006, .026), n=16), ball(m["steel"], 1, None, (0, 0, .272), None, (.010, .005, .016), n=10)]).parent = sp; own("spoon", sp)
+    eg, eA, eB, es = eggs(m); own("egg", eg, eB); sp = anim(empty()); join([rod(m["steel"], (0, 0, 0), (0, 0, .27), .0065), ball(m["steel"], 1, None, (0, 0, -.010), None, (.014, .005, .021), n=16), ball(m["steel"], 1, None, (0, 0, .272), None, (.010, .005, .016), n=10)]).parent = sp; own("spoon", sp)
     vial = vial_(m); own("vial", vial); br = bottle(m); own("brandy", br); dm = mat("dropm", (.16, .05, .015), .05, coat=1); dr = [anim(ball(dm, 1, n=12)) for _ in range(5)]; strm = anim(empty()); lathe([(.0065, 0), (.007, -.5), (.009, -1)], mat("brandyst", (.42, .16, .03), .05, coat=1, emit=.05), 12, parent=strm)
     r = rat(m, 1.05); own("rat", r["root"]); r["root"].location = (-.42, -.80, TZ + .002)
     bk = own("eggbasket", empty(None, (.60, -.83, TZ + .003))); wk = mat("wick", (.46, .27, .10), .6, vary=.6, vscale=20); join([tube(wk, [(.115 * (1 + .025 * i) * math.cos(a_), .095 * (1 + .025 * i) * math.sin(a_), .008 + i * .014 + .002 * math.sin(a_ * 14 + pi * i)) for a_ in np.linspace(0, 2 * pi, 61)[:-1]], .0085, closed=True, n=6) for i in range(6)] + [cyl(wk, .10, .012)] + [ball(es, 1, None, (.055 * math.cos(i * 1.9) * (i > 0), .045 * math.sin(i * 1.9) * (i > 0), .075 + .02 * (i == 0)), (.4 * i, .3, 0), (.033, .033, .042), n=16) for i in range(5)]).parent = bk
@@ -176,16 +176,16 @@ def s604():
             if t < crack: put(eB, Ce + Vector((0, 0, .030)), al, .030)
             else: q = t - crack; z = max(TZ + .062, 1.10 - 4.9 * q * q); eB.rotation_mode = "XYZ"; eB.location = (lerp(.05, .175, min(1, q / .25)), -.63 - .10 * min(1, q / .25), z); eB.rotation_euler = (0, .3 * min(1, q * 4), 0)
             q = t - crack
-            if 0 < q: z = Ce.z - .02 - 3.2 * q * q; ld = z < G.z + .055; z = max(z, G.z + .055); yolk.location = (.0 if ld else .02, G.y, z); yolk.scale = (.021, .021, .017) if ld else (.016, .016, .021); wh.location = (yolk.location.x, G.y, z + .012); wh.scale = (0, 0, 0) if ld else (.020, .020, .045)
-            liq.scale = (1, 1, .02 + .42 * ss(1.15, 1.4, t))
+            if 0 < q: z = Ce.z - .02 - 3.2 * q * q; ld = z < G.z + .040; z = max(z, G.z + .040); yolk.location = (.0 if ld else .02, G.y, z); yolk.scale = (.021, .021, .017) if ld else (.016, .016, .021); wh.location = (yolk.location.x, G.y, z + .012); wh.scale = (0, 0, 0) if ld else (.020, .020, .045)
+            liq.scale = (1, 1, .02 + .26 * ss(1.15, 1.4, t))
         if B_: hold(a, "R", None, T(a, (-.30, -.30, .30)), (0, -.3, 1), .02)
         if C_ or B_:
-            show(yolk, 0); liq.scale = (1, 1, .5 + .1 * ss(4.4, 5.6, t))
+            show(yolk, 0); liq.scale = (1, 1, .28)
         if C_:
-            show(sp, 1); w = t * 9; bt = Vector((-.004 + .009 * math.cos(w), G.y + .009 * math.sin(w), G.z + .0435)); tp = Vector((.050 + .010 * math.cos(w), G.y + .012 + .010 * math.sin(w), G.z + .285)); ax = tp - bt; hold(a, "R", sp, bt + ax * .84, ax, .0085, ax.length * .84, N=(-.45, -.8, 0), pole=(-.5, .5, -.8), plate=True)
+            show(sp, 1); w = t * 9; bt = Vector((-.004 + .009 * math.cos(w), G.y + .009 * math.sin(w), G.z + .072)); tp = Vector((.050 + .010 * math.cos(w), G.y + .012 + .010 * math.sin(w), G.z + .285)); ax = tp - bt; hold(a, "R", sp, bt + ax * .84, ax, .0085, ax.length * .84, N=(-.45, -.8, 0), pole=(-.5, .5, -.8), plate=True)
         if D_:
             k = ss(5.95, 6.35, t) * (1 - ss(7.15, 7.4, t) * .4); tl = 1.95 * k; Cb = Vector((.27, -.53, 1.08)).lerp(Vector((.150, -.585, 1.10)), k); ab = Vector((-math.sin(tl), -.12, math.cos(tl))); Cb = hold(a, "R", br, Cb, ab, .0505, .152, N=(-.3, -.9, -.1), pole=(-.5, .6, -.7)); tb_ = Cb + ab.normalized() * .148
-            lv = .6 + .36 * ss(6.4, 7.3, t); liq.scale = (1, 1, lv); h_ = tb_.z - (G.z + .01 + .136 * lv)
+            lv = .28 + .62 * ss(6.4, 7.3, t); liq.scale = (1, 1, lv); h_ = tb_.z - (G.z + .01 + .136 * lv)
             if 6.36 < t: strm.location = tb_; strm.scale = (1, 1, max(.01, h_ * ss(6.36, 6.46, t)))
         openhand(a, "L", T(a, (.52, -.20, .30 + .02 * math.sin(t * 2.2))), (.55, -.8, .15), (-.1, 0, 1), pole=(.8, .3, -.8))
         yes = ss(3.05, 3.2, t) * (1 - ss(3.95, 4.1, t)); rat_pose(r, t, yaw=lerp(.55, 0, yes) + .55 * math.sin((t - 3.05) * 17) * yes, nod=-.18 * (1 - yes)); r["root"].rotation_euler = (0, 0, .25)
@@ -203,8 +203,8 @@ def spiky(ch):
         if last[0] == k: return
         last[0] = k; A_.foreach_set("vector", (P0 * (1 - k) + P1 * k).astype(np.float32).ravel()); o.data.update_tag()
     return f
-def clap(ch, t, f=3.4, z=.40, y=-.42, amp=.14, ph=0):
-    g = .052 + amp * (.5 + .5 * math.cos(2 * pi * f * t + ph)); [openhand(ch, sd, T(ch, (q * g, y, z)), (-q * .12, -.45, .9), (-q, -.1, 0), pole=(q * .9, .3, -.7)) for sd, q in (("L", 1), ("R", -1))]
+def clap(ch, t, f=3.4, z=.40, y=-.42, amp=.14, ph=0, gap=.052):
+    g = gap + amp * (.5 + .5 * math.cos(2 * pi * f * t + ph)); [openhand(ch, sd, T(ch, (q * g, y, z)), (-q * .12, -.45, .9), (-q, -.1, 0), pole=(q * .9, .3, -.7)) for sd, q in (("L", 1), ("R", -1))]
 def s605():
     m = M(); set_road(m); light_warm((0, 0, 1.2)); cam = Cam(44, 3.2); h = Char(**HICKS); a = Char(**TR1); b = Char(**TR2); own("hicks", h.root); own("trainerA", a.root); own("trainerB", b.root); hair = spiky(h); g, liq = tumbler(m, (.72, .45, .14), .17, .044, .85); own("glass", g)
     rs = random.Random(2); pm = puff_mat((.95, .70, .44), .55); pf = [(anim(mesh("puff", [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [(0, 1, 2, 3)], pm, False)), rs.uniform(-1, 1), rs.uniform(0, 1), rs.uniform(.6, 1.2)) for _ in range(16)]; [setattr(p[0], "visible_shadow", False) for p in pf]; GO = 6.35; F, ST = 3.2, .30
@@ -221,7 +221,7 @@ def s605():
         hx = h.root.location; ap = t > 6.7
         stand_(a, 1.10, .22, rz=-.42, t=t, ph=.3, lean=(.10 + .05 * dr, 0, 0), head=(-.02, 0, -.16 + (.30 if ap else 0) * 0), look=(-.30, -.02) if not ap else (-.25, -.05), brow=.6 + .4 * wide, mouth="flat" if not ap else "flat", lid=blink(t, 2.9))
         stand_(b, -1.05, .22, rz=.42, t=t, ph=.8, lean=(.10 + .05 * dr, 0, 0), head=(.02, 0, .16), look=(.28, -.06) if not ap else (.1, -.08), brow=.6, mouth="smile" if t < 5 else "grin", lid=max(.05, blink(t, 2.4)))
-        if ap: clap(a, t, 3.2, .42, -.40, .12); clap(b, t, 3.5, .36, -.36, .13, 1)
+        if ap: clap(a, t, 3.2, .45, -.47, .10, gap=.075); clap(b, t, 3.5, .36, -.36, .13, 1)
         else:
             cx = ss(4.9, 5.2, t)
             for c_, z in ((a, .36), (b, .30)):
@@ -304,7 +304,7 @@ def s607():
     LN = [box(ink, .22, .0022, .0004, bk, (-.148, -.095 + i * .026, PZ), bev=0) for i in range(4)]; [anim(o) for o in LN]
     def star(): v = [Vector(((.024 if i % 2 == 0 else .0105) * math.sin(i * pi / 5), (.024 if i % 2 == 0 else .0105) * math.cos(i * pi / 5), 0)) for i in range(10)]; o = mesh("star", v + [Vector((0, 0, .005))], [(i, 10, (i + 1) % 10) for i in range(10)], mat("goldink", (.95, .60, .08), .25, .7, emit=.25), False, bk); return anim(o)
     ST_ = [star() for _ in range(5)]; SX = [-.054 - i * .047 for i in range(5)]; [setattr(o, "location", (x, .075, PZ)) for o, x in zip(ST_, SX)]; [setattr(o, "rotation_euler", (0, 0, pi)) for o in ST_]
-    qu = own("quill", anim(empty())); join([rod(m["cream"], (0, 0, .006), (0, 0, .25), .0040), lathe([(.0004, 0), (.0035, .012)], m["ink"], 10, cap=False), patch(mat("feather", (.78, .76, .70), .8, sheen=.6), lambda u, v: Vector(((u - .5) * (.080 + .012 * math.sin(v * 60)) * math.sin(clamp(v * .80 + .18) * pi) ** .6 + .09 * v * v, .006 * math.sin(u * 30), .200 + .22 * v)), 14, 16, None, .002)]).parent = qu
+    qu = own("quill", anim(empty())); join([rod(m["cream"], (0, 0, .006), (0, 0, .29), .0040), lathe([(.0004, 0), (.0035, .012)], m["ink"], 10, cap=False), patch(mat("feather", (.78, .76, .70), .8, sheen=.6), lambda u, v: Vector(((u - .5) * (.080 + .012 * math.sin(v * 60)) * math.sin(clamp(v * .80 + .18) * pi) ** .6 + .09 * v * v, .006 * math.sin(u * 30), .235 + .21 * v)), 14, 16, None, .002)]).parent = qu
     iw = own("inkwell", empty(None, (-.44, -.62, TZ + .001))); join([lathe(smoothprof([(.045, 0), (.05, .02), (.04, .05), (.022, .06), (.026, .07)], 4), mat("inkgl", (.02, .03, .08), .08, coat=1), 24)]).parent = iw; v2 = vial_(m); own("vial", v2); put(v2, (.36, -.88, TZ + .001), (0, 0, 1), 0); r = rat(m, 1.0); own("rat", r["root"]); r["root"].location = (-.70, -.72, TZ + .002)
     def f(t):
         ins = t >= 6.55; pr_ = ss(2.95, 3.25, t) * (1 - ss(4.0, 4.4, t)); bl = ss(4.9, 5.3, t) * (1 - ss(6.2, 6.5, t)); wr = 1 - max(pr_, bl); li = (t * .55) % 1; tw = math.sin(t * 9)
@@ -313,7 +313,7 @@ def s607():
         L0 = Vector((-.05 - .20 * li, BY - .095 + .026 * min(3, int(t * .55)), TZ + .003 + PZ + .001 + .004 * abs(tw)))
         if ins:
             q = t - 8.12; i = clamp(q / .14, 0, 4.99); L0 = Vector((SX[int(i)] + .012 * math.cos(t * 30), BY + .075 + .012 * math.sin(t * 30), TZ + .003 + PZ + .006)) if q > 0 else Vector(kf(t, (6.55, (.02, BY + .02, TZ + .06)), (7.5, (-.02, BY + .06, TZ + .06)), (8.12, (SX[0], BY + .075, TZ + .035))))
-        up = Vector(T(b, (-.36, -.30, .52))); ti = L0.lerp(up, max(pr_, bl * .55)); ax = Vector((-.36, .25, 1)) if not ins else Vector((-.75, .55, .8)); ti2 = hold(b, "R", None, ti + ax.normalized() * .110, ax, .0074, N=(.5, -.6, -.2), pole=(-.9, .3, -.1), plate=True); put(qu, ti2, ax, .110)
+        up = Vector(T(b, (-.36, -.30, .52))); ti = L0.lerp(up, max(pr_, bl * .55)); ax = Vector((-.36, .25, 1)) if not ins else Vector((-.75, .55, .8)); ti2 = hold(b, "R", None, ti + ax.normalized() * .118, ax, .0074, N=(.5, -.6, -.2), pole=(-.9, .3, -.1), plate=True); put(qu, ti2, ax, .118)
         for i, o in enumerate(LN): k = clamp(t * .55 - i, .001, 1) if not ins else 1; o.scale = (k, 1, 1); o.location.x = -.038 - .11 * k
         for i, o in enumerate(ST_): o.scale = (max(0, spring(t - 8.14 - .14 * i, 3, 9)),) * 3 if t > 8.14 + .14 * i else (0, 0, 0)
         # left hand: rests on the desk, then twirls the moustache
