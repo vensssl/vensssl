@@ -1,5 +1,5 @@
 """Section 1: the poisoned champion, the three suspects, the title. 0 - 38.91 s"""
-from shared import *
+from sec6 import *
 F = dict(expo=.3, haze=HAZE["finish"]); V = .52
 def surround(m):
     """Fields, trees and hills past the edge of the stadium ground."""
@@ -21,15 +21,59 @@ def trio(m):
         C = Vector((1.62, -.38, 1.02 + .02 * math.sin(t * 5.8))) + Y; ax = Vector((.12, -.10, 1)); put(btl, C, ax, .12); grasp(a, "L", C, ax, (-.55, -.6, 0), .046, pole=(.8, .5, -.6))
         palm(b, "R", Vector((-1.60 + .04 * math.sin(t * 7), -.16, 1.58)) + Y, (-.40 + .35 * math.sin(t * 7), -.05, 1), (.1, -1, 0), pole=(-1, .1, -.6))
     pose.h, pose.a, pose.b, pose.vial = h, a, b, vial; return pose
+def sicken(ch, tint=(.74, 1.18, 1.10)):
+    """Returns fn(k): 0 healthy skin, 1 poisoned green. Works on this character's own skin materials."""
+    F_ = []
+    for m_ in {ch.skin, ch.limb}:
+        nt = m_.node_tree; b = nt.nodes["Principled BSDF"].inputs["Base Color"]; x = nt.nodes.new("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs[7].default_value = (*tint, 1); s_ = b.links[0].from_socket; nt.links.new(s_, x.inputs[6]); nt.links.new(x.outputs[2], b); F_.append(x)
+    def f(k):
+        for x in F_: x.inputs[0].default_value = k
+    return f
+def canary(m, col):
+    """Little cartoon bird; returns (root, wings)."""
+    e = anim(empty()); y = mat("bird%s" % (col,), col, .8, sheen=.4); bk = mat("beak", (.80, .30, .03), .5); grp([ball(y, 1, None, None, None, (.034, .050, .034), n=18), ball(y, .027, None, (0, -.042, .024), n=16), lathe([(.009, 0), (.001, .022)], bk, 10, loc=(0, -.066, .022), rot=(pi / 2, 0, 0)), ball(y, 1, None, (0, .062, .010), (-.3, 0, 0), (.016, .032, .005), n=12)] + [ball(m["black"], .0055, None, (sd * .017, -.060, .032), n=8) for sd in (-1, 1)], e); W_ = []
+    for sd in (-1, 1): w = anim(empty(e, (sd * .024, .0, .012))); ball(y, 1, w, (sd * .034, .004, 0), None, (.038, .024, .005), n=14); W_.append((w, sd))
+    return e, W_
+WELL = {**HICKS, "tone": (.73, .465, .335), "blush": (.72, .24, .16), "bags": .35, "lids": .20, "stub": .45}
 def s101():
-    m = M(); set_stadium(m); surround(m); light_warm((0, .4, 1.2)); cam = Cam(50, 2.8); tr = trio(m); P = people(); cp = (0, -5, 1)
-    dust(cp, ((-3, 3), (2.2, 3.6), (.0, .1)), 10, (.5, .8), 2, (.95, .66, .40), a=.30)
-    def f(t): y = 2.1 - V * t; tr(t, y); cheer(t, P); k = ss(0, 6.8, t); cam.at((-1.2 + .75 * k, y - 5.3 + .75 * k, .75 + .25 * k), (0, y, 1.45), (0, y - .3, 1.55), t=t)
+    """The hook: they poison him in front of us. 0-2.5 macro of the drops, 2.5-6.9 he drinks it, 6.9-10.5 it works."""
+    m = M(); set_road(m); light_warm((0, -.4, 1.45), 1.05); light("AREA", (-.3, -2.6, 2.1), 16, (1, .86, .7), .8, target=(-.15, -.6, 1.4)); cam = Cam(60, 2.4)
+    c = car(m); c["root"].location = (1.7, 5.0, 0); c["root"].rotation_euler = (0, 0, -.35); own("car", c["root"])
+    h = Char(**WELL); a = Char(**TR1); b = Char(**TR2); own("hicks", h.root); own("trainerA", a.root); own("trainerB", b.root); gr = sicken(h); sweat(h, [(-.12, .23, .014), (.17, .21, .013), (.02, .26, .012), (-.25, .10, .013), (.26, .06, .014)])
+    g, liq = tumbler(m, (.62, .50, .22), .21, .047, .72); own("glass", g); v = own("vial", anim(empty())); set_vial(m, v, False); v.scale = (.95,) * 3; br = bottle(m); own("brandy", br)
+    dm = mat("poison", (.10, .30, .04), .05, coat=1, emit=.35); dr = [anim(ball(dm, 1, n=12)) for _ in range(6)]; T0 = [.92, 1.16, 1.40, 1.64, 1.88, 2.12, 2.32]; cl = [anim(ball(mat("cloudy", (.08, .42, .03), .4, alpha=.9, emit=.25), 1, g, n=14)) for _ in T0]
+    lq = liq.data.materials[0].node_tree.nodes["Principled BSDF"].inputs
+    B_ = [canary(m, c_) for c_ in ((.90, .62, .06), (.90, .62, .06), (.16, .40, .78))]
+    def f(t):
+        dk = ss(2.75, 3.45, t) * (1 - ss(4.75, 5.15, t)); sick = ss(4.85, 6.0, t); h.lidbase = .20 * (1 - ss(4.85, 4.95, t) * (1 - ss(5.8, 6.2, t))); zz = ss(6.0, 7.2, t); gr(sick); pop = ss(4.85, 4.98, t) * (1 - ss(5.7, 6.2, t)); gulp = dk * (.5 + .5 * math.sin(t * 11)) if 3.5 < t < 5 else 0; pant = math.sin(t * 7.5) * (1 - dk) * (1 - .5 * zz)
+        act(h, loc=(.02, .10, 0), rz=-.06 * (1 - dk), lean=(.10 - .16 * dk + .015 * pant + .03 * math.sin(t * 1.7) * zz, .03 * math.sin(t * 1.3) + .07 * math.sin(t * 1.5) * zz, 0), hz=-.05 - .03 * zz, head=(.06 - .30 * dk + .02 * gulp - .10 * pop + .08 * math.sin(t * 1.6) * zz, .06 + .22 * math.sin(t * 1.25) * zz, -.18 * (1 - ss(2.4, 2.9, t)) + .18 * math.sin(t * .95) * zz), look=(lerp(-.22, .06, ss(2.4, 3, t)) + .45 * math.sin((t - 6) * 3.0) * zz, lerp(-.34, -.10, dk) * (1 - zz) + .15 * math.cos((t - 6) * 3.0) * zz), lid=lerp(max(.22 + .45 * dk, blink(t, 2.2) * .9), .0, pop) * (1 - zz) + (.42 + .15 * math.sin(t * 1.9)) * zz, brow=.55 + .6 * pop, brang=-.42 * (1 - pop), mouth="o" if 2.9 < t < 4.8 else "open" if t < 2.9 else ("flat" if t < 5.45 else "wavy" if t < 7.0 else "open"), mo=(.85 + .15 * pant) if t < 2.9 else .62 + .2 * math.sin(t * 2.4), fL=(.13, -.10, 0), fR=(-.13, .08, 0), L=(.55, -.10, .40), pL=(.2, .3, -1))
+        if zz > 0: h.eyes["L"].rotation_euler = (-.15 * math.cos((t - 6) * 3.0) * zz, 0, lerp(.06, -.45 * math.sin((t - 6) * 3.0), zz))
+        gk = ss(1.0, 2.5, t); lc = (*vl((.62, .50, .22), (.13, .46, .05), gk), 1); lq["Base Color"].default_value = lc; lq["Emission Color"].default_value = lc; lq["Emission Strength"].default_value = .05 + .25 * gk
+        # the round one holds him up and has the brandy ready
+        stand_(a, 1.17, .10, rz=-.36, t=t, ph=.3, lean=(.08, .04, 0), head=(-.03, 0, -.10), look=(-.32, .10), brow=.55, brang=-.12, mouth="flat"); p, d = seg(h, "L", 1, .30); grasp(a, "R", p, d, (-.1, -.25, 1), .053, pole=(-.2, .6, -1)); hold(a, "L", br, Vector((1.62, -.34, 1.03 + .008 * math.sin(t * 2))), (.10, -.08, 1), .0505, .12, N=(-.55, -.6, 0))
+        # the tall one: vial in his right hand, glass in his left
+        stand_(b, -.74, -.40, rz=.86, t=t, ph=.8, lean=(.07 + .05 * dk, 0, 0), head=(.12 - .10 * dk, -.04, lerp(-.06, .16, dk) - .40 * ss(5.3, 5.8, t) * (1 - ss(6.9, 7.3, t))), look=(lerp(.10, .05, dk) - .20 * ss(5.4, 5.8, t), lerp(-.34, -.05, dk)), brow=.35 + .4 * pop, brang=.10, mouth="smile" if t < 5.2 else "grin", lid=max(.18, blink(t, 2.9, 1.1)))
+        G1 = Vector((-.17, -.68, 1.27)); G2 = T_mouth(h, .046); C = G1.lerp(G2, dk); C.z += .10 * math.sin(pi * dk) * (dk < 1); ti = .95 + .60 * ss(3.4, 4.6, t); ax = Vector((0, lerp(0, -math.sin(ti), -dk) if 0 else math.sin(ti) * dk * -1 * -1, 0)); ax = Vector((0, math.sin(ti) * dk, 1 - (1 - math.cos(ti)) * dk)); ax = Vector((.06 * dk, ax.y, ax.z)).normalized()
+        C0 = C - ax * .075 if dk > 0 else C; Cg = C0.lerp(C, 0) if dk > 0 else C; rim = G2; base_off = lerp(.040, .050, dk); Cg = (G1 - Vector((0, 0, .060))).lerp(rim - ax * (.21 - base_off), dk); Cg.y -= .10 * math.sin(pi * dk); Cg = hold(b, "L", g, Cg, ax, .0465, base_off, N=(.35, -.8, 0), pole=(.6, .4, -.8)); liq.scale = (1, 1, max(.03, 1 - .95 * ss(3.6, 4.7, t))); liq.scale = liq.scale if t < 4.7 else (0, 0, 0)
+        pour = ss(.42, .86, t) * (1 - ss(2.42, 2.66, t)); V1 = Vector((-.445, -.765, 1.545)); V2 = Vector((-.43, -.82, 1.33)).lerp(Vector((-.56, -.80, 1.17)), ss(2.4, 2.9, t)); Cv = V2.lerp(V1, pour); Cv += Vector((-.085, -.05, .10)) * math.sin(pi * pour) ** .8; tl = 1.95 * pour + .05 * math.sin(t * 9) * pour; av = Vector((math.sin(tl) * .97, .24 * math.sin(tl), math.cos(tl))); Cv = hold(b, "R", v, Cv, av, .0560, .036, N=(.55, .75, 0), pole=(-.5, .5, -.8)); tip = Cv + av.normalized() * (.34 * .95 - .036); top = Cg.z - base_off + .010 + .151
+        for i, d in enumerate(dr):
+            q = [t - x for j, x in enumerate(T0) if j % 6 == i and 0 <= t - x < .3]; z = tip.z - .006 - 4.9 * q[0] ** 2 if q else 0; on = q and z > top; d.scale = (.0095, .0095, .0135) if on else (0, 0, 0); d.location = (tip.x, tip.y, z if on else 0)
+        for i, o in enumerate(cl): q = t - T0[i] - .17; k_ = clamp(q / .8); o.scale = tuple(x * (1 if 0 < q and t < 2.9 else 0) for x in (.008 + .020 * k_, .008 + .020 * k_, .010 + .012 * k_)); o.location = (.012 * math.cos(i * 2.1), .012 * math.sin(i * 2.1), .125 - .070 * k_)
+        openhand(h, "R", T(h, (-.33, -.18 - .06 * dk, .16 + .05 * math.sin(t * 3))), (.2, -.6, .5), (.3, 0, 1), pole=(-.9, .4, -.4))
+        H_ = wmat(h.head) @ Vector((0, .02, .47))
+        for i, (e, W_) in enumerate(B_):
+            q = 2.6 * t + i * 2 * pi / 3; on = ss(6.7 + .15 * i, 7.0 + .15 * i, t); e.location = H_ + Vector((.40 * math.cos(q), .36 * math.sin(q), .05 + .03 * math.sin(t * 6 + i * 2))); e.rotation_euler = (0, .2, q + pi); e.scale = (1.15 * on,) * 3; [setattr(w, "rotation_euler", (0, sd * (.75 * math.sin(t * 34 + i)), 0)) for w, sd in W_]
+        if t < 2.5: k = ss(0, 2.5, t); cam.at((.02 + .05 * k, -2.0 + .30 * k, 1.36), (-.17, -.55, 1.37), (-.20, -.72, 1.36), t=t, lens=68)
+        elif t < 4.8: k = ss(2.5, 4.8, t); cam.at((.98 - .12 * k, -2.35 + .35 * k, 1.60), (.0, -.20, 1.55), (0, -.3, 1.6), t=t, lens=48)
+        elif t < 6.9: k = ss(4.8, 6.7, t); cam.at((.20, -2.45 + .45 * k, 1.52), (.05, 0, 1.58), (.02, -.22, 1.65), t=t, lens=50)
+        else: k = ss(6.9, 10.5, t); cam.at((.52 - .22 * k, -1.85 + .12 * k, 1.62), (.05, 0, 1.76), (.02, -.22, 1.65), t=t, lens=54, roll=.05 * math.sin(t * 1.4))
     return f
-def s102():
-    m = M(); set_stadium(m); light_warm((0, -1, 1.5)); cam = Cam(62, 2.4); tr = trio(m); P = people()
-    def f(t): y = -.9 - V * t; tr(t + 6.8, y, roll=-.12); cheer(t, P); k = ss(0, 3.7, t); cam.at((.30 - .5 * k, y - 1.9 + .25 * k, 1.60), (.03, y - .1, 1.66), (.03, y - .35, 1.68), t=t, roll=.05 * math.sin(t * 1.3))
-    return f
+def T_mouth(h, r): """Point where the far rim of a glass rests on his lower lip."""; return wmat(h.head) @ (on_face_of(h, 0, -.215) + Vector((0, -.034, .0)))
+def on_face_of(h, x, z):
+    if getattr(h, "_fc", None) is None: set_face(h.face); h._fc = {}
+    k = (x, z)
+    if k not in h._fc: set_face(h.face); h._fc[k] = on_face(x, z)
+    return h._fc[k]
 def s103():
     m = M(); set_stadium(m); surround(m); light_warm((0, -2, .8)); cam = Cam(44, 3); tr = trio(m); P = people(); pebbles(m["dirt"], 90, -2.5, 2.5, -7, -2, 8)
     def f(t): y = -2.7 - V * t; tr(t + 10.5, y); cheer(t, P); k = ss(.6, 4.1, t); cam.at((-1.0 + .5 * k, y - 2.7 - .9 * k, .30 + .55 * k), (0, y, .42 + .75 * k), (0, y - .1, .5), t=t)
@@ -81,8 +125,10 @@ def s105():
         a = .45 * math.sin(t * 9); C = wmat(D[2].tor) @ Vector((.46, -.20, .50)); ax = Vector((.10 + .5 * a, -.15, 1)).normalized(); fn.rotation_mode = "QUATERNION"; fn.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(ax); fn.location = C + ax * .02; grasp(D[2], "L", C, ax, (-.6, -.5, 0), .015, pole=(.9, .4, -.5))
         cheer(t, P, .04); k = ss(0, 4.2, t); cam.at((-.20 + .45 * k, -4.7 + .5 * k, 1.35), (-.02, 0, 1.12), (0, -.3, 1.4), t=t)
     return f
-def set_vial(m, e):
-    v = bottle(m, "", .34, .058); v.parent = e; sk = mat("skullw", (.80, .76, .66), .6); k = empty(v, (0, -.0600, .100)); ball(m["ink"], 1, k, (0, .001, 0), None, (.040, .003, .046), n=24)
+def set_vial(m, e, cork=True):
+    if cork: v = bottle(m, "", .34, .058)
+    else: v = anim(empty()); h, r = .34, .058; bottle(m, "", .1, .01).location = (0, 0, -80); grp([lathe(smoothprof([(r * .9, 0), (r, .008), (r, h * .52), (r * .8, h * .64), (r * .33, h * .74), (r * .31, h * .93), (r * .38, h * .95), (r * .36, h), (r * .22, h), (r * .20, h * .8)], 4), MATS["btl"], 32), lathe([(r * 1.008, h * .235), (r * 1.014, h * .24), (r * 1.014, h * .505), (r * 1.008, h * .51)], m["paper"], 32, cap=False)], v)
+    v.parent = e; sk = mat("skullw", (.80, .76, .66), .6); k = empty(v, (0, -.0600, .100 if cork else .128)); ball(m["ink"], 1, k, (0, .001, 0), None, (.040, .003, .046), n=24)
     ball(sk, 1, k, (0, -.002, .008), None, (.023, .004, .021), n=18); box(sk, .022, .006, .014, k, (0, -.002, -.014), bev=.003); [ball(m["ink"], 1, k, (sd * .0085, -.0055, .007), None, (.0058, .002, .0066), n=10) for sd in (-1, 1)]; [ball(m["ink"], 1, k, (0, -.0055, -.003), None, (.002, .001, .003), n=8)]; [box(m["ink"], .0012, .001, .010, k, ((i - 1) * .0055, -.0055, -.015), bev=0) for i in range(3)]
     for a in (.62, -.62): box(sk, .066, .004, .0075, k, (0, -.0008, -.030), (0, a, 0), .002)
     return v
@@ -106,4 +152,4 @@ def s108():
     ink = mat("titleink", (.045, .02, .012), .8); red = mat("stampred", (.45, .02, .02), .8); text("WHO POISONED", ink, .225, e, (0, .30, .0125), None, "rye.ttf", .0006); text("THE OLYMPIC", ink, .150, e, (0, .085, .0125), None, "rye.ttf", .0006); text("CHAMPION?", red, .27, e, (0, -.145, .0125), None, "rye.ttf", .0006); text("CASE 1904", ink, .085, e, (-.68, .705, .0115), None, "rye.ttf", .0004); s = stamp("TRUE STORY", size=.105, parent=e, loc=(.58, -.46, .0135), rz=.16)
     def f(t): z = drop(t, .05, 1.2, .25); e.location = (0, -.04, .024 + z); e.rotation_euler = (.2 * min(1, z), 0, .02); s.scale = (hit(t, 1.25),) * 3; k = ss(0, 3.3, t); cam.at((0, -1.0 + .12 * k, 2.25 - .22 * k), (0, -.02, 0), t=t)
     return f
-SHOTS = {101: (0, 6.8, s101, F), 102: (6.8, 10.5, s102, F), 103: (10.5, 14.6, s103, F), 104: (14.6, 18.9, s104, F), 105: (18.9, 23.05, s105, F), 106: (23.05, 30.55, s106, {}), 107: (30.55, 35.6, s107, {}), 108: (35.6, 38.91, s108, {})}
+SHOTS = {101: (0, 10.5, s101, ROAD), 103: (10.5, 14.6, s103, F), 104: (14.6, 18.9, s104, F), 105: (18.9, 23.05, s105, F), 106: (23.05, 30.55, s106, {}), 107: (30.55, 35.6, s107, {}), 108: (35.6, 38.91, s108, {})}
