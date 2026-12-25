@@ -44,6 +44,7 @@ def report(own, tol=.006, quiet=False, tag=""):
     names = {o: k for k, v in own.items() for o in v}; gr = [o for o in bpy.data.objects if o.name.startswith(("ground", "pave"))]; gb = [g[2] for g in geo(gr)]
     for c in CHARS:  # own arms against own body, head, hat and legs; feet against the ground
         n = names.get(c.root, "char"); allp = {o.name: o for o in tree_of(c.root)}
+        say(n, "own coat", (c.poke(), Vector(c.root.matrix_world.translation), "leg", "coat"), .004)
         for sd in "LR":
             up, fo, hd, S = c.arms[sd]; arm = {o.name for o in tree_of(up) + tree_of(fo)}; say(n, "own body/" + sd, _pair(geo(tree_of(fo)), geo([o for k, o in allp.items() if k not in arm])), .012)
             ft = c.legs[sd][2]; low = (0, None)
