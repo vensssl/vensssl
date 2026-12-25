@@ -7,7 +7,7 @@ def depth(p):
         for n, c in q.channels.items():
             if "Depth" in n: return np.array(c.pixels, np.float32)
 def run(p, haze):
-    im = cv2.imread(p + "_raw.png", -1)[..., :3].astype(np.float32) / 65535; H, W = im.shape[:2]; k = W / 1920; z = depth(p)
+    im = cv2.imread(p + "_raw.png", -1)[..., :3].astype(np.float32) / 65535; H, W = im.shape[:2]; k = W / 1920; z = depth(p) if haze else None
     if haze and z is not None:
         col, n, f, a = haze; z = cv2.medianBlur(cv2.medianBlur(np.minimum(z, 1e5), 5), 5); q = np.clip((np.minimum(z, f) - n) / (f - n), 0, 1) ** .6 * a; q = np.where(z > 1e4, a * .35, q); q = cv2.GaussianBlur(q.astype(np.float32), (0, 0), 2.2 * k)[..., None]; im = im * (1 - q) + np.array(col[::-1], np.float32) * .80 * q
     elif haze: print("no depth")
