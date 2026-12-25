@@ -72,9 +72,9 @@ def scan(shot):
         cur = load(f"{SRC}/{shot}/{f:04d}")
         if prev is not None and f - fs[i - 1] == 2:
             a, da, ka, _ = warp(prev[0], prev[1], prev[3], 1.0); b, db, kb, _ = warp(cur[0], cur[1], cur[2], 1.0); k = ka & kb & (np.abs(da - db) < .06 * db)
-            d = cv2.erode(((cv2.absdiff(cv2.GaussianBlur(a, (0, 0), 1.2), cv2.GaussianBlur(b, (0, 0), 1.2)).max(-1) > .10) & k).astype(np.uint8), np.ones((3, 3), np.uint8)); hole = cv2.erode((~(ka | kb)).astype(np.uint8), np.ones((3, 3), np.uint8)); r.append((f - 1, round(1e4 * float(d.mean()), 1), round(1e4 * float(hole.mean()), 1)))
+            d = cv2.erode(((cv2.absdiff(cv2.GaussianBlur(a, (0, 0), 1.2), cv2.GaussianBlur(b, (0, 0), 1.2)).max(-1) > .10) & k).astype(np.uint8), np.ones((3, 3), np.uint8)); hole = cv2.erode((~(ka | kb)).astype(np.uint8), np.ones((3, 3), np.uint8)); spot = float(cv2.boxFilter(d.astype(np.float32), -1, (11, 11)).max()); r.append((f - 1, round(1e4 * float(d.mean()), 1), round(1e4 * float(hole.mean()), 1), round(spot, 2)))   # spot: a small bad patch, such as an eye
         prev = cur
-    print(shot, " ".join(f"{f}:{x}/{h}" for f, x, h in r), flush=True)
+    print(shot, " ".join(f"{f}:{x}/{h}/{q}" for f, x, h, q in r), flush=True)
 
 def selftest(shot):
     """Find vector signs by checking which warp reproduces the neighbour."""
