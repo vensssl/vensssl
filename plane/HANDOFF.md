@@ -4,8 +4,9 @@ Absurd Archive short, 9:16, 50.0 s, 24 fps, 1200 frames. Everything is Blender (
 
 ## State
 - Draft of the whole film approved ("the rest is fine"): `output/plane_bar_draft.mp4`. Quality frames: `output/12_frames.jpg`.
-- Asked for after the draft and done: the tall man's (green coat) nose is part of his face (`output/new_nose.png`); jazz from ElevenLabs is `plane/audio/raw/jazz11.mp3` (450 credits, paid; the user likes it, keep it).
-- The user approved "jazz and final", then found 20 h (true 1080p) too long and leaned to 720p enlarged, as in the eggnog film. Two frames were compared: `output/compare_720_1080.jpg`. **Open: their choice, W=720 or W=1080.**
+- **New nose for the man in the green coat (`doubter2`): done, already in the code** (`nose=("natural", 1.25)` in `film/people.py`, built in `film/cast.py`). It grows out of the face, with bridge, wings and nostrils; the user found the old hanging one indecent. Approved look: `output/new_nose.png`. The draft video still shows the OLD nose, so do not copy anything from the draft; the final render picks the new one up by itself. Check it in the bet, again and mistake shots.
+- Music: ElevenLabs jazz `plane/audio/raw/jazz11.mp3` (450 credits, paid). The user likes it, keep it; `final.sh` mixes it in.
+- **Decided: final render in 720p (W=720), enlarged to 1080x1920, every frame truly rendered.** Not started anywhere yet: the user moved to a new chat to start it there. Comparison: `output/compare_720_1080.jpg`.
 - Do not spend more ElevenLabs credits without asking.
 
 ## Left to do
