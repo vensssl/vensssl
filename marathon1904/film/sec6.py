@@ -313,7 +313,7 @@ def s607():
         L0 = Vector((-.05 - .20 * li, BY - .095 + .026 * min(3, int(t * .55)), TZ + .003 + PZ + .001 + .004 * abs(tw)))
         if ins:
             q = t - 8.12; i = clamp(q / .14, 0, 4.99); L0 = Vector((SX[int(i)] + .012 * math.cos(t * 30), BY + .075 + .012 * math.sin(t * 30), TZ + .003 + PZ + .006)) if q > 0 else Vector(kf(t, (6.55, (.02, BY + .02, TZ + .06)), (7.5, (-.02, BY + .06, TZ + .06)), (8.12, (SX[0], BY + .075, TZ + .035))))
-        up = Vector(T(b, (-.36, -.30, .52))); ti = L0.lerp(up, max(pr_, bl * .55)); ax = Vector((-.36, .25, 1)) if not ins else Vector((-.75, .55, .8)); ti2 = hold(b, "R", None, ti + ax.normalized() * .118, ax, .0074, N=(.5, -.6, -.2), pole=(-.9, .3, -.1), plate=True); put(qu, ti2, ax, .118)
+        up = Vector(T(b, (-.36, -.30, .52))); ti = L0.lerp(up, max(pr_, bl * .55)); ax = Vector((-.36, .25, 1)) if not ins else Vector((-.75, .55, .8)); ti2 = hold(b, "R", None, ti + ax.normalized() * .127, ax, .0074, N=(.5, -.6, -.2), pole=(-.9, .3, -.1), plate=True); put(qu, ti2, ax, .127)
         for i, o in enumerate(LN): k = clamp(t * .55 - i, .001, 1) if not ins else 1; o.scale = (k, 1, 1); o.location.x = -.038 - .11 * k
         for i, o in enumerate(ST_): o.scale = (max(0, spring(t - 8.14 - .14 * i, 3, 9)),) * 3 if t > 8.14 + .14 * i else (0, 0, 0)
         # left hand: rests on the desk, then twirls the moustache
