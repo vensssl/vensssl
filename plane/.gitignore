@@ -2,4 +2,3 @@ out/
 __pycache__/
 *.nbi
 *.nbc
-output/*.mp4
