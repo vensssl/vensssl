@@ -89,7 +89,7 @@ def office(m, day=False):
     # desk
     D = [box(m["woodx"], 2.1, .62, .05, loc=(0, -.70, .695), bev=.012), box(mat("blot", (.03, .09, .06), .8), 1.1, .42, .006, loc=(0, -.70, .7225), bev=.002), box(wd, 1.98, .04, .60, loc=(0, -.95, .36), bev=.01)] + [box(m["woodx"], .52, .52, .66, loc=(x, -.68, .33), bev=.01) for x in (-.76, .76)] + [box(wd, .56, .02, .44, loc=(x, -.976, .38), bev=.01) for x in (-.62, 0, .62)]; dk = join(D)
     # chair
-    ch = join([box(m["leather"], .62, .60, .10, loc=(0, .0, .285), bev=.04, seg=4), box(m["leather"], .66, .10, .82, loc=(0, .43, .76), rot=(-.06, 0, 0), bev=.045, seg=4), box(wd, .72, .06, .90, loc=(0, .50, .78), rot=(-.06, 0, 0), bev=.02)] + [box(wd, .06, .06, .26, loc=(x, y, .13)) for x in (-.27, .27) for y in (-.22, .40)] + [ball(m["brass"], .014, None, (x, .372 + .06 * (z - .8), z), n=8) for x in (-.2, 0, .2) for z in (.6, .8, 1.0)])
+    ch = join([box(m["leather"], .62, .44, .10, loc=(0, .13, .285), bev=.04, seg=4), box(m["leather"], .66, .10, .82, loc=(0, .43, .76), rot=(-.06, 0, 0), bev=.045, seg=4), box(wd, .72, .06, .90, loc=(0, .50, .78), rot=(-.06, 0, 0), bev=.02)] + [box(wd, .06, .06, .26, loc=(x, y, .13)) for x in (-.27, .27) for y in (-.02, .40)] + [ball(m["brass"], .014, None, (x, .372 + .06 * (z - .8), z), n=8) for x in (-.2, 0, .2) for z in (.6, .8, 1.0)])
     # cabinet, clock, frames, books
     cb = [box(m["wood"], .62, .50, 1.36, loc=(-1.75, 1.18, .68), bev=.012)] + [box(m["woodx"], .54, .03, .28, loc=(-1.75, .92, .22 + i * .32), bev=.012) for i in range(4)] + [box(m["brass"], .12, .03, .03, loc=(-1.75, .895, .22 + i * .32), bev=.006) for i in range(4)]; join(cb)
     bk = [(.30, .04, .04), (.05, .12, .22), (.10, .20, .10), (.36, .24, .08), (.12, .05, .10)]; [box(mat("bk%d" % (i % 5), bk[i % 5], .6), .05 + .012 * (i % 3), .20, .26 + .03 * (i * 7 % 4), loc=(-1.98 + i * .066, 1.16, 1.49 + .015 * (i * 7 % 4)), rot=(0, .02 * (i % 3), 0), bev=.005) for i in range(7)]
@@ -104,9 +104,9 @@ def seated(ch, t, **k):
     a = dict(loc=(0, 0, -.20), fL=(.13, -.36, .205), fR=(-.13, -.38, .205), hz=bob(t, .003)); a.update(k); ch.pose(**a)
 def write(ch, m, nb, pc, C, t, k=1., tip=None, bk=.0):
     """Left hand holds the open notebook by its edge, right hand writes in it. C = grip point."""
-    ax = Vector((0, -.62, .78)); N = Vector((-1, 0, 0)); Z = Vector((0, .78, .62)); C = Vector(C); grasp(ch, "L", C, ax, N, .022, pole=(.8, .4, -.7), plate=True); matq(nb, -N, ax, Z) if 0 else matq(nb, (1, 0, 0) if 0 else (-1, 0, 0), ax, Vector((-1, 0, 0)).cross(ax.normalized())); nb.location = C + N * .088
-    p = nb.location + ax.normalized() * (.03 + .010 * math.sin(t * 23) * k) + Vector((-.02 + .035 * math.sin(t * 5.1) * k, 0, 0)) + Z.normalized() * .0185 if tip is None else tip
-    d = (Z.normalized() * .55 + Vector((-.75, .0, .0))).normalized(); pc.rotation_mode = "QUATERNION"; pc.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d); pc.location = p + d * .002; grasp(ch, "R", p + d * .105, d, (.5, -.75, -.1), .012, pole=(-.9, .3, -.6))
+    ax = Vector((0, -.62, .78)); N = Vector((-1, 0, 0)); Z = Vector((0, .78, .62)); C = Vector(C); grasp(ch, "L", C, ax, N, .025, pole=(.8, .4, -.7), plate=True); matq(nb, -N, ax, Z) if 0 else matq(nb, (1, 0, 0) if 0 else (-1, 0, 0), ax, Vector((-1, 0, 0)).cross(ax.normalized())); nb.location = C + N * .088
+    p = nb.location + ax.normalized() * (.03 + .010 * math.sin(t * 23) * k) + Vector((-.036 + .024 * math.sin(t * 5.1) * k, 0, 0)) + Z.normalized() * .0185 if tip is None else tip
+    d = Vector((-.66, .02, .45)).normalized(); pc.rotation_mode = "QUATERNION"; pc.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d); pc.location = p + d * .002; grasp(ch, "R", p + d * .134, d, (.75, -.5, .3), .012, pole=(-1, -.05, .05))
 
 def s401():
     m = M(); set_desk(m, 1.05); cam = Cam(45, 4); a = dossier(m, "lorz", "FRED\nLORZ", 1); st = stamp("BANNED", parent=a, loc=(.05, -.12, .026), size=.15); b = dossier(m, "sullivan", "JAMES\nSULLIVAN", 2); own("fileA", a); own("fileB", b); sw, hd = stopwatch(m, .11); own("watch", sw); matte()
@@ -126,8 +126,8 @@ def s402():
     for i in range(15): o = box(m["black"], 1.6, .066, .004, bev=0); o.location = c + U * (i - 7) * .105; matq(o, X, U, -D); o.visible_camera = False
     def f(t):
         up = ss(2.35, 2.75, t); gl = ss(3.55, 3.75, t); hh[0].rotation_euler = (0, 2.4, 0); hh[1].rotation_euler = (0, 5.2 + math.floor(t) * .105, 0)
-        seated(s, t, lean=(.10 - .06 * up, .01 * math.sin(t), 0), head=(lerp(.30, -.02, up), .03 * math.sin(t * .9) - .05 * up, lerp(-.03, .10, up) - .30 * gl), look=(lerp(.02, .06, up) - .30 * gl + .05 * math.sin(t * 5) * (1 - up), lerp(-.38, .04, up) - .22 * gl), lid=max(lerp(.42, .16, up), blink(t, 2.3, 0)), brow=lerp(-.55, .25, up), brow2=lerp(-.55, .95, up), brang=lerp(.30, .16, up), mouth="flat")
-        write(s, m, nb, pc, (.14, -.475, .930), t, 1 - ss(2.2, 2.4, t)); e = e_t[nb.name]
+        seated(s, t, lean=(.10 - .06 * up, .01 * math.sin(t), 0), twist=.12, head=(lerp(.30, -.02, up), .03 * math.sin(t * .9) - .05 * up, lerp(-.03, .10, up) - .30 * gl), look=(lerp(.02, .06, up) - .30 * gl + .05 * math.sin(t * 5) * (1 - up), lerp(-.38, .04, up) - .22 * gl), lid=max(lerp(.42, .16, up), blink(t, 2.3, 0)), brow=lerp(-.55, .25, up), brow2=lerp(-.55, .95, up), brang=lerp(.30, .16, up), mouth="flat")
+        write(s, m, nb, pc, (.12, -.475, .925), t, 1 - ss(2.2, 2.4, t)); e = e_t[nb.name]
         for i, o in enumerate(e): o.scale = (1,) * 3 if i < 3 else (0,) * 3
         k = ss(0, 4.3, t); cam.at(vl((-.62, -3.15, 1.52), (-.30, -2.30, 1.40), k), vl((.10, 0, 1.18), (.03, 0, 1.22), k), (0, -.28, 1.3), t=t)
     return f
@@ -173,20 +173,20 @@ def s403():
     return f
 
 def s404():
-    m = M(); world((.22, .24, .28), .5); hh = office(m, True); cam = Cam(50, 3.4); s = Char(**{**SULL, "sit": True}); own("sull", s.root); nb = notebook(m); own("notebook", nb); pc = pencil(m); own("pencil", pc)
+    m = M(); world((.22, .24, .28), .5); hh = office(m, True); cam = Cam(50, 5.); s = Char(**{**SULL, "sit": True}); own("sull", s.root); nb = notebook(m); own("notebook", nb); pc = pencil(m); own("pencil", pc)
     r = Char(**RUN5); own("runner7", r.root); sweat(r, [(-.12, .23, .017), (.16, .20, .014), (.03, .26, .013), (-.24, .08, .014), (.25, .05, .015)])
     # hot day outside
     mesh("back", [(-6, 9, -1), (8, 9, -1), (8, 9, 6), (-6, 9, 6)], [(0, 1, 2, 3)], mat("haz", (1.0, .78, .48), 1, emit=.75), False); mesh("yard", [(-6, 1.7, 0), (8, 1.7, 0), (8, 9, 0), (-6, 9, 0)], [(0, 1, 2, 3)], m["dirt"], False); tree(m, (4.4, 7.8, 0), 3.6, 3, n=1200); light("AREA", (2.6, 2.2, 3.2), 130, (1, .80, .52), 1.2, target=(.95, 2.1, 1.4)); light("AREA", (-.4, 2.3, 2.4), 40, (1, .84, .62), .8, target=(.95, 2.1, 1.5))
     gp = box(mat("pane", (.8, .9, .95), .02, alpha=.10, spec=1, coat=1), 1.0, .006, 1.0, loc=(.92, 1.60, 1.42), bev=0); own("pane", gp)
     light("AREA", (-1.8, -2.4, 2.3), 62, (1, .82, .62), 1.2, target=(0, 0, 1.1)); light("SPOT", (.70, -.70, 1.03), 12, (1, .62, .28), .05, target=(.35, -.35, .4), spread=2.7); light("AREA", (2.2, -1.2, 1.9), 16, (.6, .74, 1), 1, target=(0, 0, 1.1))
-    G = Vector((-.33, -.72, .727)); mouth = Vector((-.035, -.335, 1.175)); g, lev = lemonade(m, 1.75, tuple(mouth - G)); own("lemonade", g); g.location = G
+    G = Vector((-.37, -.76, .727)); mouth = Vector((-.075, -.382, 1.165)); g, lev = lemonade(m, 1.75, tuple(mouth - G)); own("lemonade", g); g.location = G
     def f(t):
         sip = ss(.2, .5, t) - ss(4.05, 4.3, t); tk = ss(4.4, 4.7, t); br = math.sin(t * 2 * pi * .45); hh[0].rotation_euler = (0, .4, 0); hh[1].rotation_euler = (0, 1.2 + math.floor(t) * .105, 0)
         lev(1 - .62 * ss(.5, 4.1, t)); sm = ss(5.6, 5.9, t)
-        seated(s, t, lean=(.04 + .06 * sip - .04 * tk, .0, 0), head=(lerp(.02, .06, sip) + .22 * tk * (1 - sm), .02 * br, -.02 * sip - .04 * tk + .02 * sm), look=(-.10 * sip + .02 * tk, -.22 * sip - .34 * tk * (1 - sm) + .02), lid=max(.40 * sip + .15, .35 * tk * (1 - sm), blink(t, 2.9, .9)), brow=.15 * sip - .3 * tk + .6 * sm, brang=.16 * (1 - sip) * (1 - sm), mouth="o" if sip > .5 else ("smile" if sm > .5 else "flat"), mo=.62)
-        write(s, m, nb, pc, (.15, -.475, .935), t, 0 if t > 4.6 else .0, None)
+        seated(s, t, lean=(.06 - .02 * tk, .0, 0), twist=.12, head=(lerp(.0, .02, sip) + .22 * tk * (1 - sm), .02 * br, -.02 * sip - .04 * tk + .02 * sm), look=(-.10 * sip + .02 * tk, -.22 * sip - .34 * tk * (1 - sm) + .02), lid=max(.40 * sip + .15, .35 * tk * (1 - sm), blink(t, 2.9, .9)), brow=.15 * sip - .3 * tk + .6 * sm, brang=.16 * (1 - sip) * (1 - sm), mouth="o" if sip > .5 else ("smile" if sm > .5 else "flat"), mo=.62)
+        write(s, m, nb, pc, (.13, -.482, .925), t, 0 if t > 4.6 else .0, None)
         q = nb.location.copy(); ax = Vector((0, -.62, .78)).normalized(); Z = Vector((-1, 0, 0)).cross(ax); y = .27 * (.36 - 3 * .135); a = ss(4.75, 4.95, t); b = ss(5.0, 5.2, t); loc = Vector((.06, 0, 0)); o = lerp(-.012, -.003, a) + .021 * b; u = lerp(.002, -.010, a) + .032 * b
-        lift = .03 * (1 - ss(4.5, 4.75, t)) + .02 * ss(5.3, 5.5, t); p = q + Vector((-1, 0, 0)) * (-.06 + o) + ax * (y + u) + Z * (.0195 + lift); write(s, m, nb, pc, (.15, -.475, .935), t, 0, p)
+        lift = .03 * (1 - ss(4.5, 4.75, t)) + .003 * ss(5.3, 5.5, t); p = q + Vector((-1, 0, 0)) * (-.06 + o) + ax * (y + u) + Z * (.0195 + lift); write(s, m, nb, pc, (.13, -.482, .925), t, 0, p)
         for i, o_ in enumerate(e_t[nb.name]): o_.scale = (1,) * 3 if i < 3 or (i == 3 and t > 5.1) else (0,) * 3
         lk = -.30; dn = ss(5.9, 6.7, t); r.pose(loc=(.93, 2.10 + .02 * dn, bob(t, .006, .9) - .10 * dn), lean=(.03, .02 * math.sin(t * 1.3), 0), head=(.10 + .05 * dn, .10 * math.sin(t * .8), -.26 + .03 * math.sin(t * 1.7)), look=(-.34, -.22 - .05 * math.sin(t * 1.2)), lid=max(.12 + .35 * dn, blink(t, 1.9)), brow=1.0, brang=-.5, mouth="open", mo=.75 + .18 * math.sin(t * 7), fL=(.12, 0, 0), fR=(-.12, 0, 0))
         for sd, S, x in ((1, "L", 1.24), (-1, "R", .62)): palm(r, S, (x + .0, 1.66, 1.20 - .10 * dn - .012 * math.sin(t * 2 + sd)), (.12 * sd, -.16, 1), (0, -1, 0), pole=(sd, .4, -.8))
@@ -198,7 +198,7 @@ def s405():
     rs = random.Random(3); B = puffset(cp, [(rs.uniform(-1.0, 1.0), rs.uniform(-.5, 2.4), rs.uniform(.05, .30), rs.uniform(.35, .75)) for _ in range(26)], (.86, .62, .38), .5)
     def f(t):
         T0 = .95; k_, v = gait(r, t, f=1.35); y = 1.05 - v * min(t, T0); st = ss(T0 - .1, T0 + .25, t); fall = clamp((t - 1.92) / .46); A = fall ** 2.2; over = .055 * math.sin(clamp((t - 2.38) / .22) * pi) if t > 2.38 else 0; pv.rotation_euler = (LIE * A + over, 0, 0); pv.location = (0, y + .06, .012); 
-        sw = math.sin((t - T0) * 5.2) * st * (1 - fall); a = dict(loc=(0, -.06, .0), mouth="open" if t < 1.9 else "o", mo=.7, lid=max(.30 + .35 * st, blink(t)) if fall < 1 else 1., brow=.9, brang=-.5, look=(.1 * sw, .1 + .3 * fall))
+        sw = math.sin((t - T0) * 5.2) * st * (1 - fall); a = dict(loc=(0, -.06, .017), mouth="open" if t < 1.9 else "o", mo=.7, lid=max(.30 + .35 * st, blink(t)) if fall < 1 else 1., brow=.9, brang=-.5, look=(.1 * sw, .1 + .3 * fall))
         if t < T0: r.pose(**{**a, **k_, "head": (-.10, .10 * math.sin(t * 9), .38)})
         else:
             q = ss(0, .22, t - T0); p0, _ = gait(r, T0, f=1.35); fL, fR = p0["fL"], p0["fR"]; mv = lambda f0, x: (lerp(f0[0], x, q), lerp(f0[1], 0, q), f0[2] * (1 - q) + .05 * math.sin(q * pi) * (abs(f0[1]) > .02), lerp(f0[3], 0, q))
@@ -221,10 +221,10 @@ def s406():
         cg = lambda c: math.exp(-((t - c) / .10) ** 2); cough = max(cg(1.75), cg(2.10), cg(2.95), cg(3.30))
         if A:
             pv.rotation_euler = (0, 0, 0); pv.location = (0, 0, 0); k, v = gait(g, t, f=1.4); y = 1.2 - v * t; h = ss(1.2, 1.5, t); k["lean"] = (.12 + .10 * h + .14 * cough, k["lean"][1], k["lean"][2]); k["R"] = vl(k["R"], (-.175, -.41, .485), h)
-            g.pose(loc=(0, y, .0), head=(.02 + .22 * cough, .05 * math.sin(t * 7), .04 * math.sin(t * 3)), look=(.05, .0), lid=max(.25, .95 * cough, blink(t, 1.6), .55 * h), brow=.6 - .5 * cough, brang=-.45, mouth="open" if h < .5 or cough > .3 else "wavy", mo=.6 + .5 * cough, gr="grip" if h > .5 else "open", **k); a.root.location = (40, 200, 0); b.root.location = (42, 200, 0); st.location = (0, 200, 5); wl.location = (2, y - 3, 2.2); wl.rotation_euler = (1.2, 0, .6); cam.at((-.75, y - 3.0, 1.35), (.05, y, 1.22), (0, y - .3, 1.4), t=t, shake=.006, lens=44); return
+            g.pose(loc=(0, y, .022), head=(.02 + .22 * cough, .05 * math.sin(t * 7), .04 * math.sin(t * 3)), look=(.05, .0), lid=max(.25, .95 * cough, blink(t, 1.6), .55 * h), brow=.6 - .5 * cough, brang=-.45, mouth="open" if h < .5 or cough > .3 else "wavy", mo=.6 + .5 * cough, gr="grip" if h > .5 else "open", **k); a.root.location = (40, 200, 0); b.root.location = (42, 200, 0); st.location = (0, 200, 5); wl.location = (2, y - 3, 2.2); wl.rotation_euler = (1.2, 0, .6); cam.at((-.75, y - 3.0, 1.35), (.05, y, 1.22), (0, y - .3, 1.4), t=t, shake=.006, lens=44); return
         if t < lying:  # found lying by the road
             s = t - P0; C = Vector((2.75, 3.0, .06)); pv.location = C; pv.rotation_euler = (LIE, 0, 0); g.pose(loc=(0, -.06, 0), head=(-.02, .10, -.35 + .05 * math.sin(s * 2)), lid=.97 if s < 1.05 else .5, look=(-.3, .2), brow=.7, brang=-.5, mouth="open", mo=.45 + .12 * math.sin(s * 5), L=(.36, -.03, .02), R=(-.36, -.03, .02), hz=-.012, squash=1 + .012 * math.sin(s * 6))
-            pose_ = lambda c, x, y, rz, q: c.pose(loc=(x, y, .045 if x < 2.6 else .10), rz=rz, lean=(.34 + .02 * math.sin(s * 2 + q), .02 * math.sin(s * 1.6 + q), 0), head=(.32, .06 * math.sin(s * 1.5 + q), .12 * math.sin(s * 1.1 + q)), look=(0, -.35), lid=max(.15, blink(s + q, 1.5)), brow=.8, brang=-.4, mouth="o" if q else "frown", mo=.8, fL=(.14, .05, .0), fR=(-.14, -.05, .0), L=(.33, -.20, .02), R=(-.33, -.20, .02), hz=-.02)
+            pose_ = lambda c, x, y, rz, q: c.pose(loc=(x, y, .045 if x < 2.6 else .10), rz=rz, lean=(.34 + .02 * math.sin(s * 2 + q), .02 * math.sin(s * 1.6 + q), 0), head=(.32, .06 * math.sin(s * 1.5 + q), .12 * math.sin(s * 1.1 + q)), look=(0, -.35), lid=max(.15, blink(s + q, 1.5)), brow=.8, brang=-.4, mouth="o" if q else "frown", mo=.8, fL=(.14, .05, .0), fR=(-.14, -.05, .0), L=(.38, -.20, .02), R=(-.38, -.20, .02), hz=-.02)
             pose_(a, 1.92, 4.35, .62, 0.); pose_(b, 3.62, 4.45, -.50, 1.7); st.location = (0, 200, 5); wl.location = (4.5, 1.7, 1.8); wl.rotation_euler = (1.35, 0, .75)
             k = ss(0, 1.85, s); cam.at(vl((4.55, 1.35, .95), (4.35, 1.75, 1.02), k), vl((2.78, 4.05, .98), (2.78, 4.10, .94), k), (2.8, 4.3, .7), t=t, lens=34); return
         s = t - lying; _, v = gait(a, s, f=1.15, st=.17, lift=.06, run=False, arms=False, lean=.03); y0 = 2.6 - v * s; Z = .735 + .008 * math.sin(s * 14.4)
@@ -234,8 +234,8 @@ def s406():
         st.location = (0, y0, Z)
         for c, dy in ((a, -1.28), (b, 1.62)):
             for S, x in (("L", .345), ("R", -.345)): grasp(c, S, (x, y0 + dy - .02, Z), (0, 1, 0), (-1 if x > 0 else 1, 0, -.35), .022, pole=(x * 2, .8, 0))
-        pv.location = (0, y0 - .86, Z + .02); pv.rotation_euler = (LIE + math.radians(1.5), 0, 0); g.pose(loc=(0, -.06, 0), head=(-.10, .06, .22 + .04 * math.sin(s * 2)), lid=max(.45, blink(s, 1.4)), look=(.25, .10), brow=.6, brang=-.5, mouth="wavy" if s < .75 else "smile", L=(.25, -.05, .02), R=(-.25, -.05, .02), pL=(.3, -.1, -.2), hz=-.012, squash=1 + .012 * math.sin(s * 6))
-        u = ss(.30, .62, s); w0 = Vector((.22, y0 + .32, Z + .17)); w1 = Vector((.36, y0 + .06, Z + .60 + .012 * math.sin(s * 9))); w = w0.lerp(w1, u); thumb_up(g, "L", w, (.95, -.35, .1), (0, 0, 1), pole=(.8, -.2, .0)) if u > .02 else None
+        pv.location = (0, y0 - .86, Z + .02); pv.rotation_euler = (LIE + math.radians(1.5), 0, 0); g.pose(loc=(0, -.06, 0), head=(-.10, .06, .22 + .04 * math.sin(s * 2)), lid=max(.45, blink(s, 1.4)), look=(.25, .10), brow=.6, brang=-.5, mouth="wavy" if s < .75 else "smile", L=(.31, -.05, .02), R=(-.31, -.05, .02), pL=(.3, -.1, -.2), hz=-.012, squash=1 + .012 * math.sin(s * 6))
+        u = ss(.30, .62, s); w0 = Vector((.33, y0 + .10, Z + .22)); w1 = Vector((.36, y0 + .06, Z + .60 + .012 * math.sin(s * 9))); w = w0.lerp(w1, u); thumb_up(g, "L", w, (.8, -.3, .6), (-.5, .15, .8), pole=(.8, -.2, .0)) if u > .02 else None
         k = ss(.1, 1.9, s); wl.location = (2.6, y0 - .8, 2.3); wl.rotation_euler = (.95, 0, 1.2); cam.at(vl((2.75, y0 - 2.55, 1.35), (1.85, y0 - .75, 1.42), k), vl((0, y0 + .05, 1.02), (.05, y0 + .45, 1.14), k), (.2, y0 + .5, 1.0), t=t, lens=44)
     v_ = lambda t: 4 * .24 * 1.4 * t - 1.2
     return f
@@ -257,7 +257,7 @@ def s407():
         x = kf(t, (0, -.45), (1.2, -.35), (2.2, .05), (3.1, .10), (4.0, .50), (4.5, .56)); cam.at((x * .9, lerp(-.92, -.62, ss(0, 4.5, t)), lerp(1.75, 1.42, ss(0, 4.5, t))), (x, .02, 0), t=t)
     return f
 
-def bigmousewheel(m, R=1.42, w=.62):
+def bigmousewheel(m, R=1.42, w=.84):
     """Hamster wheel for a runner: axle along Y. Returns (stand, wheel empty). Inner floor radius R."""
     e = own("wheel", empty()); A = np.linspace(0, 2 * pi, 73)[:-1]; wh = anim(empty(e, (0, 0, R + .16))); L = [tube(m["red"], [(( R + .045) * math.cos(a), y, (R + .045) * math.sin(a)) for a in A], .042, closed=True, n=10) for y in (-w / 2 - .05, w / 2 + .05)]
     for i in range(48): a = 2 * pi * i / 48; L.append(box(m["wood"], .16, w, .035, loc=((R + .020) * math.cos(a), 0, (R + .020) * math.sin(a)), rot=(0, pi / 2 - a, 0), bev=.006))
@@ -273,7 +273,7 @@ def s408():
         tip = ss(5.35, 5.75, t); lift = ss(5.85, 6.15, t) - ss(6.75, 7.05, t); dn = ss(1.0, 1.4, t) - ss(3.2, 3.6, t); lk = kf(t, (0, 0.), (.9, 0.), (1.3, 1.), (3.4, 1.), (3.8, 0.)); br = math.sin(2 * pi * .4 * t)
         s.pose(loc=(-.40, 0, .46), rz=.10, lean=(.02 + .05 * tip, -.06 * tip + .01 * br, 0), head=(.06 * lk + .06 * tip, -.50 * tip, .05 + .16 * lk - .1 * tip), look=(.22 * lk, -.26 * lk + .02), lid=max(.12, .35 * lk, blink(t, 2.6), .55 * lift), brow=lerp(-.2, .7, tip), brow2=lerp(.4, .7, tip), brang=.22 * (1 - tip), mouth="smile" if tip > .4 or (2.6 < t < 3.6) else "flat", fL=(.14, -.05, 0), fR=(-.14, .03, 0), hz=-.012 + .004 * br, R=(-.42, -.04, .06), pR=(-1, .2, -.2))
         hat.location = hh + Vector((-.02, 0, .13)) * lift; hat.rotation_euler = (0, -.10 * lift, 0)
-        w = Vector((-.09, -.42, 1.50 + .02 * br)); ax = Vector((-.15, .0, 1)).normalized(); Zd = (Vector((.05, .85, .30))); Zd = (Zd - ax * Zd.dot(ax)).normalized(); X = ax.cross(Zd); matq(sw, X, ax, Zd); sw.location = w; hd.rotation_euler = (0, 0, -t * 2 * pi / 4); grasp(s, "L", w + X * .058, ax, -X, .030, pole=(.8, .4, -.7), plate=True)
+        w = Vector((-.05, -.46, 1.50 + .02 * br)); ax = Vector((-.15, .0, 1)).normalized(); Zd = (Vector((.05, .85, .30))); Zd = (Zd - ax * Zd.dot(ax)).normalized(); X = ax.cross(Zd); matq(sw, X, ax, Zd); sw.location = w; hd.rotation_euler = (0, 0, -t * 2 * pi / 4); grasp(s, "L", w + X * .058, ax, -X, .030, pole=(1, .0, -.15), plate=True)
         if tip > .01:
             M_ = wmat(hat); B = M_ @ Vector((-.452, .02, .235)); sh = wmat(s.tor) @ Vector((-.42, -.04, .06)); C = M_ @ Vector((-.432, .0, .220)); up = (M_.to_3x3() @ Vector((0, 1, 0))); N = M_.to_3x3() @ Vector((1, 0, -.02)); a0, b0, c0 = s.arms["R"][:3]; q0 = [o.rotation_quaternion.copy() if o.rotation_mode == "QUATERNION" else o.rotation_euler.to_quaternion() for o in (a0, b0)]; l0 = b0.location.copy(); h0 = c0.rotation_euler.to_quaternion(); grasp(s, "R", C, up, N, .024, pole=(-1, .2, -.4), plate=True)
             if tip < 1:
@@ -281,7 +281,7 @@ def s408():
         # the test subjects
         P = lambda q, f_=.5, a=.02: a * math.sin(2 * pi * f_ * t + q)
         sit_ = lambda c, x, y, rz, q, **k: c.pose(**{**dict(loc=(x, y, -c.hipz * c.root.scale.x + .20 * c.root.scale.x + .02), rz=rz, fL=(.17, -.56, c.hipz - .185, -.35), fR=(-.17, -.54, c.hipz - .185, -.35), lean=(.12 + P(q), P(q, .3), 0), head=(.30 + P(q, .5, .04), .10 + P(q, .3, .05), P(q, .35, .1)), lid=max(.55, blink(t + q)), brow=.5, brang=-.5, mouth="open", mo=.6 + P(q, .9, .2), L=(.40, -.20, -.07), R=(-.40, -.20, -.07)), **k})
-        sit_(r5, -3.05, 2.45, .30, 0.); sit_(rC, -1.30, 2.50, .10, 2.2, head=(-.25, -.14, .1 + P(2, .35, .1)), lean=(-.06 + P(2.2), 0, 0), mouth="open", mo=.85, L=(.36, .06, -.09), R=(-.36, .06, -.09))
+        sit_(r5, -3.05, 2.45, .30, 0.); sit_(rC, -1.30, 2.50, .10, 2.2, head=(-.25, -.14, .1 + P(2, .35, .1)), lean=(-.06 + P(2.2), 0, 0), mouth="open", mo=.85, L=(.43, .06, -.07), R=(-.43, .06, -.07))
         pc_.location = (-2.15, 1.95, .035); pc_.rotation_euler = (LIE, 0, 0); rA.pose(loc=(0, -.06, 0), lid=.98, mouth="open", mo=.5 + P(0, .5, .2), brow=.6, brang=-.3, L=(.36, -.02, .05), R=(-.36, -.02, .05), hz=-.012, squash=1 + P(1, .5, .015)); pg.location = (.30, 2.0, .035); pg.rotation_euler = (LIE, 0, .0)
         kk = max(0, math.sin(t * 5)) * .10 * (1 if 2 < t < 4.5 else 0); gc.pose(loc=(0, -.06, 0), lid=.98, mouth="wavy", brow=.5, brang=-.4, L=(.36, -.02, .05), R=(-.36, -.02, .05), hz=-.012, fL=(.12, -kk, 0), fR=(-.12, 0, 0), squash=1 + P(3, .5, .015))
         k, v = gait(rB, t, f=1.7, st=.20); rr = 1.42 / rB.root.scale.x; k["fL"], k["fR"] = [(q[0], q[1], q[2] + q[1] ** 2 / (2 * rr) + .012, q[3] + q[1] / rr * (.8 if q[1] < 0 else .3)) for q in (k["fL"], k["fR"])]
