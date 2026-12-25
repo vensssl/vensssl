@@ -64,7 +64,7 @@ def gait(ch, t, f=1.5, st=.24, lift=.10, ph=0., run=True, arms=True, lean=.12):
         if p < .5: return -st + 4 * st * p, 0., (-.25 * (1 - p / .1) if p < .1 else .55 * ss(.36, .5, p))       # stance: heel strike, flat, toe-off
         q = (p - .5) * 2; return st - 2 * st * ss(0, 1, q), lift * math.sin(pi * q), .55 * (1 - ss(0, .3, q)) + .7 * math.sin(pi * q) * (1 if run else .4) - .25 * ss(.8, 1, q)
     a = f * t + ph; l, r = foot(a), foot(a + .5); c = math.cos(2 * pi * a); k = dict(fL=(.115, l[0], l[1], l[2]), fR=(-.115, r[0], r[1], r[2]), hz=-.055 + .025 * abs(math.sin(2 * pi * a)) - (.03 if run else 0), lean=(lean, .02 * c, .05 * c))
-    if arms: X = .33 + .05 * (ch.sh - 1) / .3 + .30 * max(0, ch.fat - 1.05); k.update(L=(X, -.10 + .20 * c, .22 if run else .03), R=(-X, -.10 - .20 * c, .22 if run else .03))
+    if arms: X = .33 + .05 * (ch.sh - 1) / .3 + .60 * max(0, ch.fat - 1.05); W = .16 if ch.fat > 1.2 else .20; k.update(L=(X, -.10 + W * c, .22 if run else .03), R=(-X, -.10 - W * c, .22 if run else .03)); k.update(dict(pL=(1, .25, .1), pR=(-1, .25, .1)) if ch.fat > 1.2 else {})
     return k, 4 * st * f * ch.root.scale.x
 def cheer(t, crowd, amp=.10, f=1.9):
     """Bounce crowd figures. crowd = [(object, base z, phase)] from people()."""

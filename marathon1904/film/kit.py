@@ -369,7 +369,8 @@ class Char:
                 pts2 = [front(sd * lerp(-.15, .16, k), lerp(.485, .0, k), .013, True) for k in np.linspace(0, 1, 14)]
                 B += [ribbon(white, pts, .024, .006, T), ribbon(white, pts2, .024, .006, T)]
             B.append(box(brass, .062, .012, .05, T, front(0, .25, .024), None, .006))
-        if B: join([body] + B)
+        nb_, NR = len(body.data.vertices), len(smoothprof(prof, 5)); jb = join([body] + B) if B else body
+        s.skirt = s._skirt_init(jb, nb_, NR) if coat == "suit" and not sit else None
         # scarf
         s.scarf = None
         if scarf:
@@ -388,7 +389,7 @@ class Char:
                 rg = coat == "felix"; q = lambda p, a: Vector((p.x, p.y, p.z + (.012 * math.sin(a * 9) + .008 * math.sin(a * 14 + 1) if rg and p.z < -.15 else 0)))
                 sl = lathe([(.074, -.165), (.090, -.18), (.095, -.176), (.095, -.12), (.097, -.03), (.09, .03), (.05, .07)], s.pant, 40, parent=th, cap=False, fn=q); sl.modifiers.new("s", "SOLIDIFY").thickness = .006
             else: th = seg_mesh(s.pant if not night else s.skin, .108 if not night else .07, .083 if not night else .055, .25)
-            if not run: sh = seg_mesh(s.pant if not night else s.skin, .083 if not night else .055, .072 if not night else .045, .25)
+            if not run: sh = seg_mesh(s.pant if not night else s.skin, .083 if not night else .055, .058 if not night else .045, .25)
             th.scale = sh.scale = (1.06, 1.06, leg); th.parent = s.root; sh.parent = s.root; anim(th, sh); th.rotation_mode = sh.rotation_mode = "QUATERNION"
             ft = anim(empty(s.root))
             if bare or night:
@@ -396,7 +397,8 @@ class Char:
                 for i in range(5): L.append(ball(fs, 1, ft, (sd * (-.042 + i * .022), -.165 + abs(i - .6) * .011, .026), None, (.0155 if i else .021, .024, .02 if i else .024), n=10))
                 if bare: L.append(ball(s.pant, 1, ft, (0, .01, .12), None, (.078, .078, .03), n=14))
             else:
-                lt = s.shoe if coat == "run" else leather; L = [ball(lt, 1, ft, (0, -.065, .055), None, (.075, .135, .06), n=20, fn=lambda p: Vector((p.x, p.y, max(p.z, -.7)))), lathe([(.080, .04), (.086, .1), (.092, .17), (.094, .185), (.080, .190)] if not run else [(.072, .04), (.071, .09), (.066, .13), (.060, .135)], lt, 20, parent=ft), lathe([(.95, 0), (1, .25), (1, .8), (.95, 1)], mat("sole", (.035, .022, .015), .6), 32, parent=ft, loc=(0, -.065, 0), scale=(.077, .137, .028))]
+                lt = s.shoe if coat == "run" else leather; L = [ball(lt, 1, ft, (0, -.065, .055), None, (.075, .135, .06), n=20, fn=lambda p: Vector((p.x, p.y, max(p.z, -.7)))), lathe([(.072, .04), (.071, .09), (.066, .13), (.060, .135)] if run else [(.079, .03), (.083, .07), (.083, .10), (.06, .15)], lt, 24, parent=ft)] + ([] if run else [ball(lt, .083, ft, (0, 0, .108), n=20)]) + [lathe([(.95, 0), (1, .25), (1, .8), (.95, 1)], mat("sole", (.035, .022, .015), .6), 32, parent=ft, loc=(0, -.065, 0), scale=(.077, .137, .028))]
+            if not run and not night and not bare: lathe([(.076, -.252), (.080, -.23), (.083, -.25 + .055 / leg), (.0865, -.25 + .092 / leg), (.0885, -.25 + .100 / leg), (.083, -.25 + .104 / leg), (.07, -.25 + .09 / leg)], leather, 28, parent=sh, cap=False)
             if run:
                 sock = mat("sock", (.62, .58, .50) if coat == "run" else (.10, .075, .06), .9, sheen=.4, bump=(120, .5), stretch=(1, 1, .15)); lace = mat("lace", (.65, .6, .5), .8)
                 L += [ball(sock, .052, ft, (0, 0, .125), n=16)]; sk_ = lathe([(.044, -.262), (.046, -.22), (.064, -.125), (.069, -.12), (.069, -.098), (.060, -.095)], sock, 28, parent=sh, cap=False, fn=lambda p, a: Vector((p.x, p.y + .012 * math.exp(-((p.z + .1) / .06) ** 2), p.z)))
@@ -482,6 +484,36 @@ class Char:
         if hat: s._hat(H, hat, brass, leather, black)
         s.pose()
 
+    def _skirt_init(s, o, nb, NR):
+        """Rest shape of the coat so that its lower part can hang over the legs in every pose."""
+        P = np.zeros(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", P); P = P.reshape(-1, 3); G = P[:nb].reshape(NR, 64, 3); low = np.where(P[nb:, 2] < .15)[0] + nb; cand = np.where(P[:nb, 2] < .18)[0]
+        near = np.array([cand[np.argmin(((P[cand] - P[i]) ** 2).sum(1))] for i in low], int) if len(low) else np.zeros(0, int)
+        h = np.hypot(G[..., 0], G[..., 1])[..., None]; return dict(o=o, P=P, G=G, D=np.concatenate([G[..., :2] / np.maximum(h, 1e-6), np.zeros((NR, 64, 1))], 2), nb=nb, low=low, near=near, w=np.clip((.14 - G[..., 2]) / .10, 0, 1))
+    def _drape(s, legs):
+        """Push the coat out where a thigh or knee lifts it; the cloth below hangs from there. legs: [(hip, knee, ankle)] in root space."""
+        K = s.skirt; M_ = (Matrix.LocRotScale(s.hips.location, s.hips.rotation_euler, s.hips.scale) @ Matrix.LocRotScale(s.tor.location, s.tor.rotation_euler, s.tor.scale)).inverted(); G, D = K["G"], K["D"]; S = np.zeros(G.shape[:2]); mg = .016
+        for h, k, a in legs:
+            e1, e2 = (k - h).normalized(), (a - k).normalized(); ex = .088 * (s.leg - 1) + .004  # the knee caps are stretched with the leg
+            for p, q, r0, r1, n in ((h, k, .1145, .089, 12), (k, k + e1 * ex, .089, .087, 4), (k - e2 * ex, k, .087, .089, 4), (k, a, .089, .080, 10)):
+                for i in range(n):
+                    u = i / (n - 1); c = np.array(M_ @ p.lerp(q, u)); R = lerp(r0, r1, u) + mg; v = G - c; b = (v * D).sum(2); ds = b * b - ((v ** 2).sum(2) - R * R); S = np.maximum(S, np.where(ds > 0, -b + np.sqrt(np.maximum(ds, 0)), 0))
+        S = np.minimum(S * K["w"], .26); raw = S.copy()
+        for r in range(len(S) - 2, -1, -1): S[r] = np.maximum(S[r], .97 * S[r + 1])
+        for _ in range(5): S = np.maximum(.25 * np.roll(S, 1, 1) + .5 * S + .25 * np.roll(S, -1, 1), raw)
+        T_ = S.copy(); T_[1:-1] = .25 * S[:-2] + .5 * S[1:-1] + .25 * S[2:]; S = np.maximum(T_, raw); P = K["P"].copy(); d = (D * S[..., None]).reshape(-1, 3); P[:K["nb"]] += d; P[K["low"]] += d[K["near"]]
+        me = K["o"].data; me.vertices.foreach_set("co", P.ravel()); me.update(); K["now"] = P[:K["nb"]].reshape(G.shape)
+    def poke(s):
+        """How far (m) a leg comes through the coat above its hem."""
+        if not s.skirt or "now" not in s.skirt: return 0.
+        N_ = s.skirt["now"]; Z = N_[:, 0, 2]; TI = wmat(s.tor).inverted(); w = 0.
+        for k in "LR":
+            for o in s.legs[k][:2]:
+                M_ = TI @ wmat(o)
+                for v in list(o.data.vertices)[::2]:
+                    p = M_ @ v.co
+                    if p.z < Z[2] + .006 or p.z > .0: continue
+                    r = int(np.clip(np.searchsorted(Z, p.z), 1, len(Z) - 1)); u = (p.z - Z[r - 1]) / max(Z[r] - Z[r - 1], 1e-6); a = (math.atan2(p.y, p.x) % (2 * pi)); ring = N_[r - 1] * (1 - u) + N_[r] * u; an = np.unwrap(np.arctan2(ring[:, 1], ring[:, 0])); an = (an - an[0]); off = math.atan2(ring[0, 1], ring[0, 0]); rr = np.hypot(ring[:, 0], ring[:, 1]); R = float(np.interp((a - off) % (2 * pi), np.append(an, 2 * pi), np.append(rr, rr[0]))); w = max(w, math.hypot(p.x, p.y) - R)
+        return w
     def _outfit(s, T, prof, bf, bt, front, coat, B, tie, num, brass, leather):
         pr = np.array(smoothprof(prof, 5)); rad = lambda z: float(np.interp(z, pr[:, 1], pr[:, 0])); white = mat("shirt", (.78, .76, .72), .75, bump=(150, .2), sheen=.2)
         ray = lambda x, th, off, z0=.40: (lambda h: h[0] + (h[1] if h[1].dot(Vector((0, -math.cos(th), math.sin(th)))) > 0 else -h[1]) * off)(bt.ray_cast(Vector((x, 0, z0)), Vector((0, -math.cos(th), math.sin(th)))))
@@ -682,11 +714,13 @@ class Char:
             s.pole = getattr(s, "pole", {}); s.pole[k] = Vector(pole)
             for n, o in s.hands[k].items(): o.scale = (1.12,) * 3 if n == g else (0, 0, 0)
             th, sh, ft, Hp = s.legs[k]; F = (fL if k == "L" else fR) or (sd * .12, 0, 0)
+            if k == "L": LG_ = []
             hp = Vector(s.hips.location) + Euler(s.hips.rotation_euler).to_matrix() @ Hp
             pt = F[3] if len(F) > 3 else 0; lift = .205 * math.sin(pt) - .02 * (1 - math.cos(pt)) if pt > 0 else -.075 * math.sin(pt)  # a tilted shoe stays on the ground, not in it
             A = Vector((F[0], F[1], F[2] + .11 + lift)); E, An = ik(hp, A, .25 * s.leg, .25 * s.leg, Vector((sd * .15, -1, 0)))
             th.location = hp; th.rotation_quaternion = aim(E - hp, sd); sh.location = E; sh.rotation_quaternion = aim(An - E, sd)
-            ft.location = An - Vector((0, 0, .11)); ft.rotation_euler = (F[3] if len(F) > 3 else 0, 0, sd * .18)
+            LG_.append((hp, E, An)); ft.location = An - Vector((0, 0, .11)); ft.rotation_euler = (F[3] if len(F) > 3 else 0, 0, sd * .18)
+        if s.skirt: s._drape(LG_)
         for n, g in s.mouth.items():
             on = n == mouth; g.scale = ((1, 1, mo) if n in ("open", "o", "grin") else (1, 1, 1)) if on else (0, 0, 0)
         if s.scarf: s.scarf.rotation_euler = (sway - lean[0] * .8, 0, -lean[1])
