@@ -257,7 +257,7 @@ def s407():
         x = kf(t, (0, -.45), (1.2, -.35), (2.2, .05), (3.1, .10), (4.0, .50), (4.5, .56)); cam.at((x * .9, lerp(-.92, -.62, ss(0, 4.5, t)), lerp(1.75, 1.42, ss(0, 4.5, t))), (x, .02, 0), t=t)
     return f
 
-def bigmousewheel(m, R=1.42, w=.84):
+def bigmousewheel(m, R=1.42, w=.98):
     """Hamster wheel for a runner: axle along Y. Returns (stand, wheel empty). Inner floor radius R."""
     e = own("wheel", empty()); A = np.linspace(0, 2 * pi, 73)[:-1]; wh = anim(empty(e, (0, 0, R + .16))); L = [tube(m["red"], [(( R + .045) * math.cos(a), y, (R + .045) * math.sin(a)) for a in A], .042, closed=True, n=10) for y in (-w / 2 - .05, w / 2 + .05)]
     for i in range(48): a = 2 * pi * i / 48; L.append(box(m["wood"], .16, w, .035, loc=((R + .020) * math.cos(a), 0, (R + .020) * math.sin(a)), rot=(0, pi / 2 - a, 0), bev=.006))
