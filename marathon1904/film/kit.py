@@ -7,13 +7,13 @@ pi = math.pi
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "../fonts/")
 
-MATS, MESH, ANIM = {}, {}, set()
+MATS, MESH, ANIM, CHARS = {}, {}, set(), []
 # ---------- scene ----------
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     if s.world is None: s.world = bpy.data.worlds.new("w")
-    MATS.clear(); MESH.clear(); ANIM.clear()
+    CHARS.clear(); MATS.clear(); MESH.clear(); ANIM.clear()
     return s
 
 
@@ -64,6 +64,25 @@ def mat(name, col=(.8, .8, .8), rough=.5, metal=0, sheen=0, coat=0, sss=0, bump=
         nt.links.new(co, n.inputs["Vector"]); nt.links.new(n.outputs[0], k.inputs["Height"]); nt.links.new(k.outputs[0], I["Normal"])
     MATS[name] = m
     return m
+
+def pattern(m, kind):
+    """Woven pattern on a suit: pinstripe, check or herringbone, laid over the cloth colour."""
+    if m.get("pat"): return
+    m["pat"] = kind; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; N = nt.nodes.new; K = nt.links.new; src = b.inputs["Base Color"].links[0].from_socket; t = N("ShaderNodeTexCoord"); s = N("ShaderNodeSeparateXYZ"); K(t.outputs["Object"], s.inputs[0])
+    def mt(op, a, v=None, c=None):
+        n = N("ShaderNodeMath"); n.operation = op
+        for i, q in enumerate((a, v, c)):
+            if q is None: continue
+            if isinstance(q, (int, float)): n.inputs[i].default_value = q
+            else: K(q, n.inputs[i])
+        return n.outputs[0]
+    ang = mt("ARCTAN2", s.outputs[0], mt("MULTIPLY", s.outputs[1], -1)); hor = mt("MULTIPLY", ang, .22)  # stripes run down the cloth, all the way round
+    line = lambda c, f, w: mt("GREATER_THAN", mt("ABSOLUTE", mt("SUBTRACT", mt("FRACT", mt("MULTIPLY", c, f)), .5)), .5 - w)
+    if kind == "pin": f = mt("MULTIPLY", line(hor, 34, .045), .42); col = (.50, .50, .50)
+    elif kind == "check": f = mt("MULTIPLY", mt("ADD", line(hor, 19, .13), line(s.outputs[2], 19, .13)), .26); col = (.030, .016, .010)
+    elif kind == "windowpane": f = mt("MULTIPLY", mt("MAXIMUM", line(hor, 13, .035), line(s.outputs[2], 13, .035)), .45); col = (.09, .10, .15)
+    else: zz = mt("ADD", mt("MULTIPLY", s.outputs[2], 1.), mt("MULTIPLY", mt("ABSOLUTE", mt("SUBTRACT", mt("FRACT", mt("MULTIPLY", hor, 22)), .5)), .05)); f = mt("MULTIPLY", line(zz, 62, .24), .34); col = (.12, .085, .05)
+    x = N("ShaderNodeMix"); x.data_type = "RGBA"; K(f, x.inputs[0]); K(src, x.inputs[6]); x.inputs[7].default_value = (*col, 1); K(x.outputs[2], b.inputs["Base Color"])
 
 def skin(tone, blush=(.75, .16, .11), drunk=.55, stub=0, hair=(0, 0, 0), bags=0):
     key = f"skin{tone}{drunk}{blush}{stub}{hair}{bags}"
@@ -277,8 +296,8 @@ def seg_mesh(m, r1, r2, L, cuff=None):
 
 class Char:
     def __init__(s, tone=(.72, .43, .3), hair=(.10, .045, .02), eye=(.08, .22, .42), coat="cadet", style="tousle", hat=None, fat=1., tall=1., seed=1, nose=1., side=0, belts=True,
-                 drunk=.55, scarf=None, beard=None, stache=False, bare=False, strands_n=1700, blood=0, specs=False, lids=0., old=False, blush=(.75, .16, .11), cols=None, tie=(.35, .03, .03), num=None, sit=False, hatcol=None, face=None, hs=.82, leg=1.24, sh=1.12, es=.82, nshape="straight", stub=0., bags=0., ear=1., browt=1.):
-        s.face = face or {}; set_face(s.face); s.leg = leg; s.sh = sh; s.hipz = .11 + .51 * leg; s.browt = browt; s.hatcol = hatcol; s.r = random.Random(seed); s.seed = seed; s.lidbase = lids; s.lowhat = bool(hat)
+                 drunk=.55, scarf=None, beard=None, stache=False, bare=False, strands_n=1700, blood=0, specs=False, lids=0., old=False, blush=(.75, .16, .11), cols=None, tie=(.35, .03, .03), num=None, sit=False, hatcol=None, face=None, hs=.82, leg=1.24, sh=1.12, es=.82, pat=None, nshape="straight", stub=0., bags=0., ear=1., browt=1.):
+        CHARS.append(s); s.face = face or {}; set_face(s.face); s.leg = leg; s.sh = sh; s.hipz = .11 + .51 * leg; s.browt = browt; s.hatcol = hatcol; s.r = random.Random(seed); s.seed = seed; s.lidbase = lids; s.lowhat = bool(hat)
         s.root = anim(empty()); s.root.scale = (tall,) * 3
         s.hips = anim(empty(s.root, (0, 0, s.hipz)))
         s.tor = anim(empty(s.hips))
@@ -286,6 +305,7 @@ class Char:
         s.fat = fat
         C = dict(cadet=((.155, .175, .21), (.62, .62, .58)), captain=((.018, .035, .10), (.62, .62, .58)), boss=((.016, .025, .07), (.55, .5, .4)), night=((.62, .58, .5), (.62, .58, .5)), judge=((.02, .02, .025), (.02, .02, .025)), pres=((.055, .05, .055), (.05, .05, .055))).get(coat) or cols; run = coat in ("run", "felix"); s.key = coat + str(cols)
         s.cloth = mat("wool" + s.key, C[0], .85, sheen=.35, bump=(260, .35), vary=.35, vscale=9, col2=tuple(c * .7 for c in C[0]))
+        if pat: pattern(s.cloth, pat)
         s.pant = mat("pant" + s.key, C[1], .85, sheen=.25, bump=(240, .3), vary=.3, vscale=7, col2=tuple(c * .75 for c in C[1]))
         s.skin = skin(tone, blush, drunk, stub, hair, bags); s.limb = skin(tone, blush, 0); brass = mat("brass", (.83, .55, .18), .25, 1); black = mat("blackcord", (.012, .012, .014), .6, sheen=.2)
         s.shoe = mat("runshoe", (.13, .060, .028), .55, coat=.12, bump=(70, .3), vary=.5, vscale=14)
@@ -421,7 +441,11 @@ class Char:
             tube(dk, [(rr * math.cos(a), -rr * math.sin(a), 0) for a in np.linspace(.25, pi - .25, 18)], .0034, u, n=6, taper=lambda q: .35 + .65 * math.sin(q * pi))
             s.lid[k] = (u, l)
             bz_ = .163; bc = on_face(sd * .122, bz_, .012); b = anim(empty(H, bc)); hm = hair_mat(tuple(c * .55 for c in hair) if not old else hair)
-            th = .0255 * browt
+            th = .0165 * browt; rb = np.random.RandomState(seed * 3 + sd + 1); P_ = []
+            for _ in range(int(330 * browt)):
+                q_ = rb.uniform(-1, 1); in_ = q_ * sd  # -1 by the nose, +1 at the temple
+                p_ = on_face(sd * .122 + q_ * .080, bz_ + .010 * math.cos(q_ * .080 * 20) + rb.uniform(-1, .7) * .017 * browt * (1 - .55 * max(0, in_)), .007) - bc; P_.append((p_, Vector((sd * (.55 + .5 * in_), -.42, .55 - .75 * (in_ * .5 + .5)))))
+            s._tuft(b, hm, P_, .030 * min(1.25, browt))
             tube(hm, [on_face(sd * .122 + x, bz_ + .010 * math.cos(x * 20), .012) - bc for x in np.linspace(-.080, .080, 12)], th, b, n=10, flat=.75, taper=lambda q, sd=sd: .35 + .75 * math.sin(clamp((q if sd > 0 else 1 - q) * .70 + .24) * pi) ** .6)
             s.brow[k] = (b, bc, sd)
         # mouths, projected on the face
@@ -469,9 +493,10 @@ class Char:
                 def fn(u, v):
                     a = u * 2 * pi; zz = lerp(zb, zt(a) if callable(zt) else zt, v); r = rad(zz) + off + wr * math.sin(a * 13 + zz * 20) * math.sin(zz * 34 + a * 3); return bf(Vector((r * math.cos(a), r * math.sin(a), zz)), a)
                 o = patch(m, fn, 97, 26, T); o.modifiers.new("s", "SOLIDIFY").thickness = .005; return o
-            zt = lambda a: float(np.interp(abs(math.cos(a)), [0, .3, .52, .74, 1], [.40 if math.sin(a) < 0 else .47, .43 if math.sin(a) < 0 else .475, .50, .42, .35]))
+            zt = lambda a: float(np.interp(abs(math.cos(a)), [0, .34, .60, .78, 1], [.40 if math.sin(a) < 0 else .47, .43 if math.sin(a) < 0 else .475, .50, .42, .35]))
             B.append(shell(s.cloth, -.03, zt, .011, .0035)); B.append(shell(s.pant, -.172, .035, .020, .003)); B.append(shell(mat("trim" + s.key, tuple(c * .4 for c in s.pant.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:3]), .8), .012, .042, .024))
-            for sd in (-1, 1): o = patch(s.cloth, lambda u, v, sd=sd: ray(sd * .098 + (u - .5) * .062, lerp(.35, pi - .35, v), .011), 6, 20, T); o.modifiers.new("s", "SOLIDIFY").thickness = .006; B.append(o)
+            for sd in (-1, 1): X = .205 * s.sh + .006; B += [ball(s.limb, 1, T, (sd * (X - .020), 0, .425), (0, sd * .35, 0), (.080, .076, .092), n=24), tube(s.limb, [(sd * .05, .016, .575), (sd * (X * .55), .012, .530), (sd * (X - .01), .004, .462)], .046, T, n=14, taper=lambda k: 1.05 - .1 * k)]
+            for sd in (-1, 1): o = patch(s.cloth, lambda u, v, sd=sd: ray(sd * .112 * s.sh + (u - .5) * .062, lerp(.35, pi - .35, v), .011), 6, 20, T); o.modifiers.new("s", "SOLIDIFY").thickness = .006; B.append(o)
         if coat == "felix":
             def sh(u, v): a = u * 2 * pi; zz = lerp(-.172, .035, v); r = rad(zz) + .016; return bf(Vector((r * math.cos(a), r * math.sin(a), zz)), a)
             B.append(patch(s.pant, sh, 65, 12, T)); su = mat("susp", (.20, .06, .03), .6, bump=(90, .2))
@@ -658,7 +683,8 @@ class Char:
             for n, o in s.hands[k].items(): o.scale = (1.12,) * 3 if n == g else (0, 0, 0)
             th, sh, ft, Hp = s.legs[k]; F = (fL if k == "L" else fR) or (sd * .12, 0, 0)
             hp = Vector(s.hips.location) + Euler(s.hips.rotation_euler).to_matrix() @ Hp
-            A = Vector((F[0], F[1], F[2] + .11)); E, An = ik(hp, A, .25 * s.leg, .25 * s.leg, Vector((sd * .15, -1, 0)))
+            pt = F[3] if len(F) > 3 else 0; lift = .205 * math.sin(pt) - .02 * (1 - math.cos(pt)) if pt > 0 else -.075 * math.sin(pt)  # a tilted shoe stays on the ground, not in it
+            A = Vector((F[0], F[1], F[2] + .11 + lift)); E, An = ik(hp, A, .25 * s.leg, .25 * s.leg, Vector((sd * .15, -1, 0)))
             th.location = hp; th.rotation_quaternion = aim(E - hp, sd); sh.location = E; sh.rotation_quaternion = aim(An - E, sd)
             ft.location = An - Vector((0, 0, .11)); ft.rotation_euler = (F[3] if len(F) > 3 else 0, 0, sd * .18)
         for n, g in s.mouth.items():

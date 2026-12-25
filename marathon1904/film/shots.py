@@ -8,13 +8,13 @@ LORZ = dict(tone=(.74, .45, .31), hair=(.55, .33, .10), eye=(.10, .30, .46), sty
             face=dict(w=1.0, l=.10, jaw=.42, chin=.16, ridge=.07, cheek=.02, cleft=1), nshape="straight", nose=1.0, stub=.10, ear=.92, hs=.80, leg=1.30, sh=1.32, es=.78, browt=1.05)
 FELIX = dict(tone=(.47, .245, .13), hair=(.018, .011, .008), eye=(.15, .075, .03), style="crop", hat="beret", stache="handlebar", coat="felix", cols=((.70, .67, .60), (.16, .11, .07)), num="3", seed=23, tall=.88, drunk=.08, blush=(.50, .16, .09),
              face=dict(w=.96, l=.03, jaw=.14, chin=.10, ridge=.07, cheek=.08), nshape="hook", nose=1.12, stub=.75, ear=1.2, hs=.88, leg=1.06, sh=1.05, es=.90, browt=1.25)
-SULL = dict(tone=(.70, .42, .31), hair=(.10, .075, .055), eye=(.13, .16, .18), style="short", hat="bowler", stache="walrus", coat="suit", cols=((.05, .055, .065), (.045, .045, .05)), tie=(.28, .02, .03), seed=24, fat=1.30, drunk=.15,
+SULL = dict(tone=(.70, .42, .31), hair=(.10, .075, .055), eye=(.13, .16, .18), style="short", hat="bowler", stache="walrus", coat="suit", cols=((.05, .055, .065), (.045, .045, .05)), tie=(.28, .02, .03), pat="pin", seed=24, fat=1.30, drunk=.15,
             face=dict(w=1.10, l=.06, jaw=.30, chin=.05, ridge=.10, jowl=.12), nshape="broad", nose=1.15, stub=.35, lids=.26, bags=.35, hs=.86, leg=1.16, sh=1.26, es=.74, browt=1.45)
-TR1 = dict(tone=(.71, .39, .28), hair=(.26, .085, .025), eye=(.12, .20, .14), style="short", hat="bowler", stache="walrus", beard="chops", coat="suit", cols=((.17, .10, .055), (.13, .08, .05)), tie=(.05, .12, .08), seed=25, tall=1.0, drunk=.38, blush=(.68, .17, .11), fat=1.42,
+TR1 = dict(tone=(.71, .39, .28), hair=(.26, .085, .025), eye=(.12, .20, .14), style="short", hat="bowler", stache="walrus", beard="chops", coat="suit", cols=((.17, .10, .055), (.13, .08, .05)), tie=(.05, .12, .08), pat="check", seed=25, tall=1.0, drunk=.38, blush=(.68, .17, .11), fat=1.42,
            face=dict(w=1.12, l=.02, jaw=.26, chin=.04, ridge=.09, jowl=.16), nshape="bulb", nose=1.10, stub=0, hs=.90, leg=1.10, sh=1.30, es=.76, browt=1.35)
-TR2 = dict(tone=(.75, .50, .38), hair=(.13, .085, .05), eye=(.18, .24, .28), style="slick", hat="boater", stache="waxed", beard="goatee", coat="suit", cols=((.26, .25, .22), (.24, .23, .20)), tie=(.32, .03, .04), seed=26, tall=1.14, drunk=.06, specs=True,
+TR2 = dict(tone=(.75, .50, .38), hair=(.13, .085, .05), eye=(.18, .24, .28), style="slick", hat="boater", stache="waxed", beard="goatee", coat="suit", cols=((.26, .25, .22), (.24, .23, .20)), tie=(.32, .03, .04), pat="windowpane", seed=26, tall=1.14, drunk=.06, specs=True,
            face=dict(w=.84, l=.24, jaw=.0, chin=.12, ridge=.05, cheek=.10), nshape="long", nose=1.0, stub=.15, hs=.76, leg=1.40, sh=1.02, es=.80, browt=.75)
-DRIV = dict(tone=(.62, .36, .25), hair=(.30, .285, .27), eye=(.14, .10, .06), style="short", hat="cap", stache="walrus", beard="full", coat="suit", cols=((.36, .29, .20), (.10, .08, .06)), tie=(.06, .05, .05), seed=27, sit=True, drunk=.15,
+DRIV = dict(tone=(.62, .36, .25), hair=(.30, .285, .27), eye=(.14, .10, .06), style="short", hat="cap", stache="walrus", beard="full", coat="suit", cols=((.36, .29, .20), (.10, .08, .06)), tie=(.06, .05, .05), pat="herring", seed=27, sit=True, drunk=.15,
             face=dict(w=1.05, l=.10, jaw=.28, chin=.08, ridge=.10), nshape="broad", nose=1.1, hs=.84, leg=1.24, sh=1.24, es=.74, browt=1.5, bags=.3)
 RUN5 = dict(tone=(.76, .43, .31), hair=(.42, .125, .03), eye=(.14, .24, .14), style="bald", beard="full", stache="brush", coat="run", cols=((.40, .06, .05), (.60, .56, .48)), num="7", seed=28, drunk=.5, blush=(.74, .17, .11),
             face=dict(w=1.04, l=.05, jaw=.22, chin=.07, ridge=.09, top=-.03), nshape="broad", nose=1.0, hs=.84, leg=1.16, sh=1.26, es=.80, fat=1.12, browt=1.2)
@@ -35,12 +35,12 @@ def dust(cam, area, n, r, seed=1, col=(.80, .55, .32), a=.4):
     rs = random.Random(seed); puffs([(rs.uniform(*area[0]), rs.uniform(*area[1]), rs.uniform(*area[2]), rs.uniform(*r)) for _ in range(n)], cam, puff_mat(col, a))
 
 def s_finish():
-    m = M(); S = Vector((1, .42, .52)); sky(S, strength=.9); sun(S, 9, (1, .68, .36)); cam = Cam(52, 2.8); cp = (-.45, -4.30, .95)
+    m = M(); S = Vector((1, .42, .52)); sky(S, strength=.9); sun(S, 9, (1, .68, .36)); cam = Cam(52, 2.8); cp = (-.40, -4.50, 1.0)
     ground(m["dirt"], 34, 30, (0, 4, 0), .035, 150, None, 1.6); pebbles(m["dirt"], 420, -3.5, 3.5, -3.8, 5, 3); g = ground(m["grass"], 60, 6, (0, 9.4, .03), .05, 60)
     line = mat("chalk", (.80, .77, .70), .95, vary=.5, vscale=14, col2=(.45, .30, .18)); patch(line, lambda u, v: Vector((lerp(-7, 7, u), 1.02 + .16 * (v - .5) + .01 * math.sin(u * 60), .047 + .02 * noise.noise(Vector((u * 9, v, 0))))), 80, 4)
     stand(m, -17, 17, 11.5, 7, 4)
     for x in (-3.6, 3.6): box(m["white"], .17, .17, 3.5, loc=(x, 1.1, 1.75)); ball(m["gold"], .13, None, (x, 1.1, 3.6)); [box(m["red"], .178, .178, .22, loc=(x, 1.1, .5 + i * .6)) for i in range(5)]
-    patch(mat("banner", (.74, .69, .58), .85, bump=(50, .2), vary=.2, vscale=2), lambda u, v: Vector((lerp(-3.5, 3.5, u), 1.1 + .05 * math.sin(u * 14), 2.56 + .62 * v - .10 * math.sin(u * pi))), 60, 6); text("FINISH", mat("bred", (.36, .02, .02), .8), .50, None, (0, 1.02, 2.78), (pi / 2, 0, 0), "rye.ttf", .002)
+    patch(mat("banner", (.74, .69, .58), .85, bump=(50, .2), vary=.2, vscale=2), lambda u, v: Vector((lerp(-3.5, 3.5, u), 1.1 + .05 * math.sin(u * 14), 2.72 + .62 * v - .10 * math.sin(u * pi))), 60, 6); text("FINISH", mat("bred", (.36, .02, .02), .8), .50, None, (0, 1.02, 2.94), (pi / 2, 0, 0), "rye.ttf", .002)
     bunting(m, (-3.6, 1.1, 3.45), (-12, 10, 5.2), 12, .5, .5); bunting(m, (3.6, 1.1, 3.45), (12, 10, 5.2), 12, .5, .5)
     for i, x in enumerate((-15, -9, 9, 15)): flag(m, (x, 13.6, 6.6), 3.2, 2.1, i)
     rs = random.Random(5)
@@ -53,13 +53,13 @@ def s_finish():
     dust(cp, ((-4.5, 4.5), (2.2, 8), (.0, .4)), 16, (.8, 1.5), 2, (.95, .66, .40), a=.30); dust(cp, ((-2.4, 2.4), (.95, 1.9), (.05, .2)), 12, (.4, .7), 4, (.95, .66, .40), a=.35)
     def f(t):
         h.pose(loc=(0, 0, .02), lean=(.10, .10, 0), hz=-.13, head=(-.16, .30, .10), look=(.25, .30), lid=.42, brow=.6, brang=-.42, mouth="open", mo=.72, hl=(.0, -.75, 0), hr=(0, .75, 0), L=(.55, -.10, .46), R=(-.55, -.10, .52), pL=(.2, .3, -1), pR=(-.2, .3, -1), fL=(.10, -.16, .0, -.1), fR=(-.10, .28, .07, .95)); h.eyes["L"].rotation_euler = (.22, 0, -.28)
-        a.pose(loc=(1.02, .08, 0), rz=-.30, lean=(.14, .13, 0), head=(-.04, -.02, -.34), look=(-.35, -.05), brow=.7, brang=-.35, mouth="flat", fL=(.14, -.22, 0), fR=(-.12, .18, .04, .5), hz=-.04)
-        b.pose(loc=(-1.03, .08, 0), rz=.26, lean=(.12, -.12, 0), head=(-.06, .04, -.10), look=(.15, .05), lid=.05, brow=.9, brang=-.25, mouth="grin", fL=(.12, .16, .04, .5), fR=(-.14, -.2, 0), hz=-.04)
+        a.pose(loc=(1.17, .06, 0), rz=-.34, lean=(.14, .13, 0), head=(-.04, -.02, -.34), look=(-.35, -.05), brow=.7, brang=-.35, mouth="flat", fL=(.15, -.20, 0), fR=(-.14, .16, .04, .5), hz=-.03)
+        b.pose(loc=(-1.03, .08, 0), rz=.26, lean=(.12, -.12, 0), head=(-.06, .04, -.10), look=(.15, .05), lid=.12, brow=.5, brang=-.12, mouth="grin", fL=(.12, .16, .04, .5), fR=(-.14, -.2, 0), hz=-.04)
         p, d = seg(h, "L", 1, .30); grasp(a, "R", p, d, (-.1, -.25, 1), .050, pole=(-.2, .6, -1))
         p, d = seg(h, "R", 1, .30); grasp(b, "L", p, d, (.1, -.25, 1), .050, pole=(.2, .6, -1))
-        C = Vector((1.47, -.36, .98)); ax = Vector((.12, -.10, 1)); put(btl, C, ax, .12); grasp(a, "L", C, ax, (-.55, -.6, 0), .046, pole=(.8, .5, -.6))
-        w = Vector((-1.50, -.12, 1.30)); palm(b, "R", w, (-.40, -.05, 1), (.1, -1, 0), pole=(-1, .1, -.6))
-        cam.at(cp, (.02, 0, 1.33), (0, -.33, 1.45), t=t)
+        C = Vector((1.62, -.38, 1.02)); ax = Vector((.12, -.10, 1)); put(btl, C, ax, .12); grasp(a, "L", C, ax, (-.55, -.6, 0), .046, pole=(.8, .5, -.6))
+        w = Vector((-1.60, -.16, 1.60)); palm(b, "R", w, (-.40, -.05, 1), (.1, -1, 0), pole=(-1, .1, -.6))
+        cam.at(cp, (.0, 0, 1.36), (0, -.30, 1.6), t=t)
     return f
 
 def s_car():
@@ -75,7 +75,7 @@ def s_car():
     for i in range(6): y = 6 + i * 9; box(m["wood"], .16, .16, 6.4, loc=(-4.3, y, 3.2)); box(m["wood"], 1.3, .10, .12, loc=(-4.3, y, 5.9)); [tube(m["black"], [(-4.3 + dx, y + 9 * k, 6.0 - 1.4 * k * (1 - k)) for k in np.linspace(0, 1, 9)], .012, n=5) for dx in (-.55, .55)]
     hm = mat("hill", (.16, .22, .13), .95, vary=.5, vscale=.25)
     for i in range(11): lathe([(15, -1), (9.5, 2.0), (4, 4.0 + i % 3), (.1, 4.6 + i % 3)], hm, 24, loc=(-55 + i * 11, 78 + 5 * (i % 2), 0))
-    c = car(m); own("car", c["root"]); piv = steer(m, c["root"], (-.42, -.50, 1.30), -1.0); box(m["woodx"], 1.5, .52, .03, c["root"], (0, -.52, .845)); own("steer", piv); piv.parent = None
+    c = car(m); own("car", c["root"]); piv = steer(m, c["root"], (-.42, -.50, 1.36), -1.0); box(m["woodx"], 1.5, .52, .03, c["root"], (0, -.56, .665)); own("steer", piv); piv.parent = None
     lz = Char(**LORZ); dr = Char(**DRIV); r1 = Char(**RUN5); r2 = Char(**HICKS); own("lorz", lz.root); own("driver", dr.root); own("runner7", r1.root); own("hicks", r2.root)
     gl = anim(empty()); lem = mat("lemon", (.80, .60, .16), .08, coat=1, spec=.8); join([lathe([(.030, 0), (.034, .004), (.040, .15), (.041, .152), (.036, .15), (.030, .012)], m["glass"], 28), lathe([(.027, .012), (.034, .118), (.001, .12)], lem, 24), rod(m["red"], (-.01, 0, .02), (.028, 0, .235), .005), ball(lem, 1, None, (-.040, 0, .150), None, (.007, .030, .030), n=14)]).parent = gl; own("lemonade", gl)
     wk = mat("wick", (.46, .27, .10), .6, vary=.6, vscale=20); rr = lambda a, k: Vector((.40 + .245 * k * math.copysign(abs(math.cos(a)) ** .35, math.cos(a)), -.08 + .165 * k * math.copysign(abs(math.sin(a)) ** .35, math.sin(a)), 0))
@@ -85,9 +85,9 @@ def s_car():
     light("AREA", (3.6, -4.2, 3.6), 210, (1, .84, .68), 3, target=(0, .9, 2)); light("AREA", (-3, -3.2, 2.4), 45, (.65, .78, 1), 2.5, target=(-.4, 0, 1.8))
     dust(cp, ((-3, 3), (4.2, 12), (.0, .8)), 24, (1.0, 2.1), 3, (.95, .70, .44), .45); dust(cp, ((-1.6, 1.7), (1.2, 2.6), (.05, .35)), 14, (.45, .8), 5, (.95, .70, .44), .45)
     def f(t):
-        piv.location = (-.42, -.50, 1.30); nb = .012 * nz(t * 5, 2)
-        lz.pose(loc=(.02, 1.12, .74 + nb), rz=.10, lean=(-.16, 0, 0), head=(.03, -.08, .30), look=(.16, -.02), lid=.40, brow=.05, brang=.12, brow2=1.0, mouth="grin", fL=(.13, -.35, .425), fR=(-.13, -.36, .425))
-        dr.pose(loc=(-.42, -.02, .437 + nb), rz=0, lean=(.05, 0, 0), head=(-.02, 0, .06), look=(-.05, 0), lid=.15, brow=-.4, brang=.30, mouth="flat", fL=(.12, -.44, .43), fR=(-.12, -.44, .43))
+        piv.location = (-.42, -.50, 1.36); nb = .012 * nz(t * 5, 2)
+        lz.pose(loc=(.02, 1.12, .545 + nb), rz=.10, lean=(-.16, 0, 0), head=(.03, -.08, .30), look=(.16, -.02), lid=.40, brow=.05, brang=.12, brow2=1.0, mouth="grin", fL=(.13, -.40, .20, 1.0), fR=(-.13, -.41, .20, 1.0))
+        dr.pose(loc=(-.42, -.02, .30 + nb), rz=0, lean=(.05, 0, 0), head=(-.02, 0, .06), look=(-.05, 0), lid=.15, brow=-.4, brang=.30, mouth="flat", fL=(.13, -.48, .39), fR=(-.13, -.48, .39))
         P = wmat(piv)
         for sd, q in ((1, -.3), (-1, pi + .3)):
             C = P @ Vector((.19 * math.cos(q), .19 * math.sin(q) * -1, 0)); ax = P.to_3x3() @ Vector((math.sin(q), math.cos(q), 0)); N = P.to_3x3() @ Vector((-math.cos(q), math.sin(q), 0)); grasp(dr, "L" if sd > 0 else "R", C, ax, N, .023, pole=(sd * .9, .3, -.7))
@@ -126,7 +126,7 @@ def s_fair():
         H = Vector((.55, -.05, .60)); r = Matrix.Rotation(-.38, 3, "Z"); cs.rotation_euler = (0, 0, -.38); cs.location = H - Vector((0, 0, .062)); grasp(fx, "R", H, r @ Vector((0, 1, 0)), r @ Vector((.35, 0, -1)), .015, pole=(-.8, .5, -.3))
         C = Vector((1.13, -.40, .98)); ax = r @ Vector((.25, 0, 1)); N = r @ Vector((-1, -.35, .25)); N = (N - ax * N.dot(ax.normalized())).normalized(); grasp(fx, "L", C, ax, N, .022, pole=(.8, .4, -.7), plate=True)
         ax.normalize(); X = -N; Z = X.cross(ax); lt_.rotation_mode = "QUATERNION"; lt_.rotation_quaternion = Matrix((X, ax, Z)).transposed().to_quaternion(); lt_.location = C + N * .105
-        cam.at(cp, (.04, 0, 1.66), (.98, -.33, 1.38), t=t)
+        cam.at(cp, (.04, 0, 1.66), (.98, -.30, 1.35), t=t)
     return f
 def stone_paving():
     m = mat("pave", (.42, .35, .27), .7); nt = m.node_tree; b = nt.nodes["Principled BSDF"]; N = nt.nodes.new; K = nt.links.new; t = N("ShaderNodeTexCoord"); k = N("ShaderNodeTexBrick"); k.inputs["Scale"].default_value = 1.; k.inputs["Color1"].default_value = (.46, .38, .29, 1); k.inputs["Color2"].default_value = (.36, .295, .225, 1); k.inputs["Mortar"].default_value = (.16, .12, .09, 1); k.inputs["Mortar Size"].default_value = .012; k.inputs["Brick Width"].default_value = .9; k.inputs["Row Height"].default_value = .55; K(t.outputs["Object"], k.inputs["Vector"]); K(k.outputs["Color"], b.inputs["Base Color"])

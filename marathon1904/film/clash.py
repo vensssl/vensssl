@@ -32,10 +32,35 @@ def depth(A, B):
             n = T.find_nearest(p)
             if n[0] is not None and n[3] > best[0] and inside(T, p): best = (n[3], p)
     return best
-def report(own, tol=.006):
-    G = {k: geo(sum((tree_of(o) for o in v), [])) for k, v in own.items()}; K = list(G); bad = 0
+def _pair(A, B): return max(((*depth(x, y), x[0].name, y[0].name) for x in A for y in B), key=lambda q: q[0], default=(0,))
+def report(own, tol=.006, quiet=False, tag=""):
+    bpy.context.view_layer.update(); G = {k: geo(sum((tree_of(o) for o in v), [])) for k, v in own.items()}; K = list(G); bad = 0
+    def say(a, b, r, tl):
+        nonlocal bad
+        if r[0] > tl: bad += 1
+        if r[0] > (tl if quiet else 0): print("CLASH%s %-9s x %-10s %5.1f mm%s  %s" % (tag, a, b, r[0] * 1000, "  !!" if r[0] > tl else "  ok (touch)", "(%.2f %.2f %.2f) %s/%s" % (*r[1], r[2], r[3]) if len(r) > 2 else ""), flush=True)
     for i, a in enumerate(K):
-        for b in K[i + 1:]:
-            r = max(((*depth(x, y), x[0].name, y[0].name) for x in G[a] for y in G[b]), key=lambda q: q[0], default=(0,))
-            if r[0] > 0: bad += r[0] > tol; print("CLASH %-9s x %-9s %5.1f mm%s  %s" % (a, b, r[0] * 1000, "  !!" if r[0] > tol else "  ok (touch)", "(%.2f %.2f %.2f) %s/%s" % (*r[1], r[2], r[3])), flush=True)
-    print("CLASH TEST:", bad, "problem(s)", flush=True)
+        for b in K[i + 1:]: say(a, b, _pair(G[a], G[b]), tol)
+    names = {o: k for k, v in own.items() for o in v}; gr = [o for o in bpy.data.objects if o.name.startswith(("ground", "pave"))]; gb = [g[2] for g in geo(gr)]
+    for c in CHARS:  # own arms against own body, head, hat and legs; feet against the ground
+        n = names.get(c.root, "char"); allp = {o.name: o for o in tree_of(c.root)}
+        for sd in "LR":
+            up, fo, hd, S = c.arms[sd]; arm = {o.name for o in tree_of(up) + tree_of(fo)}; say(n, "own body/" + sd, _pair(geo(tree_of(fo)), geo([o for k, o in allp.items() if k not in arm])), .012)
+            ft = c.legs[sd][2]; low = (0, None)
+            for _, v, *_r in geo(tree_of(ft)):
+                for p in v[::5]:
+                    for b in gb:
+                        h = b.ray_cast(Vector((p.x, p.y, p.z + 1)), Vector((0, 0, -1)))
+                        if h[0] and h[0].z - p.z > low[0]: low = (h[0].z - p.z, p, "foot", "ground")
+            say(n, "ground/" + sd, low, .015)
+    F = [o for o in bpy.data.objects if o.name.startswith("joined") and any(o.data is m.data for k, m in MESH.items() if k.startswith("folk")) and o.location.y < 500]; W = [(o.matrix_world.translation, o.name) for o in F] + [(c.root.matrix_world.translation, names.get(c.root, "char")) for c in CHARS]
+    for i, (p, a) in enumerate(W):
+        for q, b in W[i + 1:]:
+            if abs(p.z - q.z) < .3 and (p.xy - q.xy).length < .52: say(a, b, (.52 - (p.xy - q.xy).length, p, "crowd", "crowd"), .0)
+    if not quiet or bad: print("CLASH TEST%s:" % tag, bad, "problem(s);", len(F), "in crowd", flush=True)
+    return bad
+def sweep(own, fn, T, n=12):
+    """Same test along the whole movement."""
+    b = 0
+    for i in range(n): t = T * i / (n - 1); fn(t); b += report(own, quiet=i > 0, tag=" t=%.2f" % t)
+    print("SWEEP %d moments: %d problem(s)" % (n, b), flush=True); return b
