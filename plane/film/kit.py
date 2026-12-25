@@ -7,13 +7,13 @@ pi = math.pi
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "../fonts/")
 
-MATS, MESH, ANIM = {}, {}, set()
+MATS, MESH, ANIM, VIS = {}, {}, set(), {}
 # ---------- scene ----------
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     if s.world is None: s.world = bpy.data.worlds.new("w")
-    MATS.clear(); MESH.clear(); ANIM.clear()
+    MATS.clear(); MESH.clear(); ANIM.clear(); VIS.clear()
     return s
 
 
@@ -181,19 +181,28 @@ def tube(m, pts, r, parent=None, loc=None, rot=None, n=10, taper=None, closed=Fa
     if closed: f += [(((N - 1) * n + j), ((N - 1) * n + (j + 1) % n), (j + 1) % n, j) for j in range(n)]
     else: f.append(tuple(range(n))[::-1]); f.append(tuple(range((N - 1) * n, N * n)))
     return mesh("tube", v, f, m, True, parent, loc, rot)
+def workshop(objs):
+    """Evaluate modifiers in a small side scene, so a big set does not get recalculated for every piece."""
+    w = bpy.data.scenes.get("workshop") or bpy.data.scenes.new("workshop"); main = bpy.context.scene.collection
+    for o in list(w.collection.objects): w.collection.objects.unlink(o)
+    for o in objs:
+        w.collection.objects.link(o)
+        if o.name in main.objects: main.objects.unlink(o)
+    vl = w.view_layers[0]; vl.update(); return vl.depsgraph
 def join(objs):
     """Bake a list of same-parent objects into one mesh object (keeps materials)."""
-    dg = bpy.context.evaluated_depsgraph_get(); V, F, S, M = [], [], [], []
-    par = objs[0].parent; base = objs[0].matrix_local.copy()
+    V, F, S, M = [], [], [], []; par = objs[0].parent
+    dg = workshop([o for o in objs if o.modifiers])
     for o in objs:
-        e = o.evaluated_get(dg); me = e.to_mesh(); mw = Matrix.LocRotScale(o.location, o.rotation_euler if o.rotation_mode != "QUATERNION" else o.rotation_quaternion, o.scale); k = len(V)
-        V += [mw @ x.co for x in me.vertices]
-        mats = [s.material for s in o.material_slots]
-        for p in me.polygons:
-            F.append([i + k for i in p.vertices]); S.append(p.use_smooth); mm = mats[p.material_index] if mats else None
+        e = o.evaluated_get(dg) if o.modifiers else None; me = e.to_mesh() if e else o.data; mw = Matrix.LocRotScale(o.location, o.rotation_euler if o.rotation_mode != "QUATERNION" else o.rotation_quaternion, o.scale); k = len(V); nv = len(me.vertices)
+        co = np.empty(nv * 3, np.float64); me.vertices.foreach_get("co", co); m4 = np.array(mw); V.append(co.reshape(-1, 3) @ m4[:3, :3].T + m4[:3, 3]); k = sum(len(x) for x in V[:-1]) if False else join.n; join.n += nv
+        mats = [s.material for s in o.material_slots]; idx = []
+        for mm in (mats or [None]):
             if mm not in M: M.append(mm)
-            S[-1] = (p.use_smooth, M.index(mm))
-        e.to_mesh_clear()
+            idx.append(M.index(mm))
+        for p in me.polygons: F.append([i + k for i in p.vertices]); S.append((p.use_smooth, idx[min(p.material_index, len(idx) - 1)]))
+        if e: e.to_mesh_clear()
+    V = np.concatenate(V).tolist(); join.n = 0
     r = mesh("joined", V, F, None, False, par)
     for mm in M: r.data.materials.append(mm)
     r.data.polygons.foreach_set("use_smooth", [s[0] for s in S]); r.data.polygons.foreach_set("material_index", [s[1] for s in S])
@@ -214,6 +223,7 @@ def strands(P, R, m, parent=None):
     c.materials.append(m)
     return link(bpy.data.objects.new("hair", c), parent)
 
+join.n = 0
 # ---------- easing ----------
 def clamp(x, a=0., b=1.): return a if x < a else b if x > b else x
 def ss(a, b, t): x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x)

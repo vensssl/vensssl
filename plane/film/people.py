@@ -112,15 +112,17 @@ def doubter1():
     return Toon("doubter1", head=(.375, .335, .295), jaw=.02, crown=.22, cheek=.13, eyes=(.118, .055, .080), eye=(.20, .12, .05), lids=.14, nose=("ball", 1.55), mouth=(-.52, 1.05), tone=(.78, .47, .36), blush=.6, hair=(.10, .045, .018), style="bald", hairn=1500, brow=(1.5, (.085, .038, .016)), ears=1.05,
                 body=((-.17, .235, .205), (-.02, .320, .285), (.12, .345, .320), (.26, .305, .265), (.38, .215, .185), (.44, .120, .115)), belly=.045, leg=.42, hip=(.125, .2), th=(.128, .098), sh=(.262, .325), arm=(.185, .165), ar=(.092, .066), neck=.12, top=sh_, trous=tr, shoe=(.030, .014, .010), fore=True, extra=(dress,), seed=7, hc=.44 + .235)
 
-def doubter2():
+def doubter2(sit=False):
     co = cloth("d2_coat", (.055, .105, .060), "wool", (.030, .062, .036)); tr = cloth("d2_tr", (.075, .072, .070), "wool"); shirt = cloth("d2_sh", (.66, .62, .54), "cotton"); tie = cloth("d2_tie", (.30, .055, .030), "satin", stripes=((.62, .45, .12), .035, .3))
     def dress(s):
-        s.fat_ = 0; lapels(s, co, .24, .60, .062, shirt, tie); collar(s, shirt, None, h=.045, spread=.02, tip=.02); placket(s, co, -.44, .235, 5, mat("hornb", (.16, .09, .04), .3, coat=.6)); band(s, .055, .100, co, .006, .008); add(s, box(mat("hornb", (.16, .09, .04), .3, coat=.6), .05, .012, .055, s.tor, s.out(-.02, .078, .020), None, .008))
-        for sd in (-1, 1): pocket(s, co, sd * .110, -.085, .085, .08, True); stitch(s, [s.out(sd * .024, q, .013) for q in np.linspace(-.13, .22, 12)], (.10, .16, .10))
+        s.fat_ = 0; lapels(s, co, .24, .60, .062, shirt, tie); collar(s, shirt, None, h=.045, spread=.02, tip=.02); placket(s, co, -.13 if sit else -.44, .235, 3 if sit else 5, mat("hornb", (.16, .09, .04), .3, coat=.6)); band(s, .055, .100, co, .006, .008); add(s, box(mat("hornb", (.16, .09, .04), .3, coat=.6), .05, .012, .055, s.tor, s.out(-.02, .078, .020), None, .008))
+        for sd in (-1, 1): pocket(s, co, sd * .105, .0 if sit else -.085, .075, .07, True); stitch(s, [s.out(sd * .024, q, .013) for q in np.linspace(-.13, .22, 12)], (.10, .16, .10))
         f = cloth("d2_hat", (.20, .20, .205), "wool"); brimhat(s, f, cloth("d2_band", (.03, .03, .032), "satin"), .20, .135, .20)
         moustache(s, .055, .022, 200, .4, (.10, .09, .08), .008)
     s = Toon("doubter2", head=(.205, .245, .415), jaw=.22, crown=.05, cheek=.03, chin=.36, eyes=(.082, .075, .068), eye=(.25, .30, .33), lids=.24, nose=("hook", 1.25), mouth=(-.50, .80), tone=(.72, .47, .36), blush=.25, hair=(.13, .115, .10), style="under", hatz=.20, hairn=1500, brow=(1.0, None), ears=1.0,
-             body=((-.46, .250, .215), (-.30, .222, .188), (-.12, .178, .142), (.07, .148, .118), (.30, .178, .130), (.48, .200, .135), (.57, .160, .118), (.65, .078, .078)), leg=.98, hip=(.075, .14), th=(.074, .056), sh=(.180, .545), arm=(.31, .29), ar=(.062, .050), neck=.062, top=co, trous=tr, shoe=(.022, .018, .016), foot=1.12, extra=(dress,), seed=12, hc=.65 + .40)
+             body=(((-.15, .172, .138), (-.12, .176, .140)) if sit else ((-.46, .250, .215), (-.30, .222, .188), (-.12, .178, .142))) + ( (.07, .148, .118), (.30, .178, .130), (.48, .200, .135), (.57, .160, .118), (.65, .078, .078),), leg=.98, hip=(.075, .14), th=(.074, .056), sh=(.180, .545), arm=(.31, .29), ar=(.062, .050), neck=.062, top=co, trous=tr, shoe=(.022, .018, .016), foot=1.12, extra=(dress,), seed=12, hc=.65 + .40)
+    if sit:  # the coat falls open over both thighs
+        for k, sd in (("L", 1), ("R", -1)): o = lathe([(.082, -.27), (.093, -.272), (.096, -.255), (.092, -.10), (.090, .02), (.070, .06)], co, 36, cap=False, fn=lambda p, a: Vector((p.x * (1 + .03 * math.sin(a * 5)), p.y * (1 + .03 * math.sin(a * 5)), p.z))); o.parent = s.legs[k][0]
     return s
 
 def bartender():

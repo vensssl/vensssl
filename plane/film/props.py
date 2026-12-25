@@ -73,7 +73,7 @@ def shade(key, col, es, fall=1.):
 @cached
 def glassm(key, tint=(.75, .85, .92), refl=.10, rough=.02, drops=0):
     """Thin pane: see-through with a fresnel reflection (no refraction noise)."""
-    m = bpy.data.materials.new(key); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; o = N("ShaderNodeOutputMaterial"); t = N("ShaderNodeBsdfTransparent"); t.inputs[0].default_value = (*tint, 1); gl = N("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = rough; f = N("ShaderNodeFresnel"); f.inputs[0].default_value = 1.45; a = N("ShaderNodeMath"); a.operation = "ADD"; a.inputs[1].default_value = refl; a.use_clamp = True; x = N("ShaderNodeMixShader"); L = nt.links.new; L(f.outputs[0], a.inputs[0]); L(a.outputs[0], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(gl.outputs[0], x.inputs[2]); L(x.outputs[0], o.inputs[0]); return m
+    m = bpy.data.materials.new(key); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; o = N("ShaderNodeOutputMaterial"); t = N("ShaderNodeBsdfTransparent"); t.inputs[0].default_value = (*tint, 1); gl = N("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = rough; f0 = N("ShaderNodeLayerWeight"); f0.inputs[0].default_value = .5; f = N("ShaderNodeMath"); f.operation = "POWER"; f.inputs[1].default_value = 3.5; a = N("ShaderNodeMath"); a.operation = "MULTIPLY_ADD"; a.inputs[1].default_value = .7; a.inputs[2].default_value = refl * .55; a.use_clamp = True; x = N("ShaderNodeMixShader"); L = nt.links.new; L(f0.outputs["Facing"], f.inputs[0]); L(f.outputs[0], a.inputs[0]); L(a.outputs[0], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(gl.outputs[0], x.inputs[2]); L(x.outputs[0], o.inputs[0]); return m
 @cached
 def beam(key, col, es, power=2.):
     """Light shaft: glows strongest near the source (local z=0) and fades to nothing at z=-1 and at its silhouette."""
@@ -114,7 +114,7 @@ def dots(m, pts, r, parent=None, n=6):
 class Plane:
     SILL, WZ = 1.32, 2.42
     def __init__(s, stripe=(.52, .015, .018), seat=True, rivets=True, simple=False):
-        M_ = S(); s.root = anim(empty()); s.root["who"] = "plane"; s.att = P = anim(empty(s.root)); W_ = paint((.74, .71, .64)); B_ = paint((.74, .71, .64), stripe=stripe); R_ = paint(stripe, .5, .6); al = metal((.50, .50, .49), .38); dk = M_["black"]; L = []; YS = lambda *a: PchipInterpolator(*zip(*a)); s.M = M_
+        M_ = S(); s.root = anim(empty()); s.root["who"] = "plane"; s.att = P = anim(empty(s.root, (0, 0, .0095))); W_ = paint((.74, .71, .64)); B_ = paint((.74, .71, .64), stripe=stripe); R_ = paint(stripe, .5, .6); al = metal((.50, .50, .49), .38); dk = M_["black"]; L = []; YS = lambda *a: PchipInterpolator(*zip(*a)); s.M = M_
         hw = YS((-1.62, .30), (-1.50, .42), (-1.1, .50), (-.62, .58), (.2, .63), (1.1, .60), (1.9, .42), (3.0, .20), (3.75, .06)); zb = YS((-1.62, .92), (-1.5, .80), (-1.1, .70), (-.62, .64), (.4, .60), (1.1, .66), (2.4, .98), (3.75, 1.28)); zt = YS((-1.62, 1.48), (-1.5, 1.60), (-1.1, 1.66), (-.62, 1.68), (.4, 1.9), (1.10, 2.36), (1.6, 2.18), (2.4, 1.86), (3.75, 1.58)); s.hw, s.zb, s.zt = hw, zb, zt
         def fm(c): t = lerp(1.02, 1.36, clamp((c.y + 1.6) / 5.2)); w = .085 + .045 * clamp((c.y + 1.6) / 5); return 1 if abs(c.z - t) < w or (abs(c.z - t + w + .055) < .017) else 0
         cowl = loft([ring_(y, float(hw(y)), float(zb(y)), float(zt(y)), 56) for y in [-1.62, -1.60, -1.56] + list(np.linspace(-1.5, -.70, 10))], B_, parent=P); tail = loft([ring_(y, float(hw(y)), float(zb(y)), float(zt(y)), 56, lerp(2.9, 2.1, clamp((y - 1.1) / 2))) for y in np.linspace(1.12, 3.75, 24)], B_, parent=P)
@@ -178,12 +178,18 @@ class Plane:
             L += [box(mk, .004, .004, r * (.20 if i % 3 else .32), P, (x + r * .70 * math.sin(a), -.640, z + r * .70 * math.cos(a)), (0, a, 0), 0) for i, a in enumerate(np.linspace(-2.3, 2.3, 13))]; nd = anim(empty(P, (x, -.637, z))); box(ndl, .007, .004, r * .72, nd, (0, 0, r * .26), None, 0); ball(mk, .010, nd, n=8); s.needles.append(nd)
         for i in range(6): L += [cyl(s.M["chrome"], .010, .035, P, (-.42 + i * .168, -.652, 1.215), (-pi / 2, 0, 0), n=10), ball(mat("knob%d" % (i % 3), ((.4, .02, .02), (.03, .03, .03), (.6, .5, .3))[i % 3], .3, coat=.6), .016, P, (-.42 + i * .168, -.612, 1.215), n=10)]
         le = cloth("seatle", (.20, .070, .030), "leather"); L += [box(le, .60, .52, .13, P, (0, .22, .80), None, .05, 4), box(le, .60, .13, .66, P, (0, .56, 1.12), (-.14, 0, 0), .05, 4), box(dk, .54, .46, .10, P, (0, .22, .69))]; L += [tube(le, [(x, -.03, .872), (x, .22, .878), (x, .46, .870)], .014, P, n=6) for x in (-.18, 0, .18)]; join(L)
-        s.stick = anim(empty(P, (0, -.24, .70))); sk = [tube(metal((.30, .28, .26), .4), [(0, 0, 0), (0, .02, .18), (0, .04, .36)], .014, s.stick, n=10), tube(cloth("gripl", (.10, .042, .020), "leather"), [(0, .04, .32), (0, .045, .38), (0, .052, .46)], .024, s.stick, n=12), ball(s.M["chrome"], .025, s.stick, (0, .053, .468), n=12)]; join(sk)
+        s.stick = anim(empty(P, (0, -.24, .70))); sk = [tube(metal((.30, .28, .26), .4), [(0, 0, 0), (0, .02, .18), (0, .04, .36)], .014, s.stick, n=10), tube(cloth("gripl", (.10, .042, .020), "leather"), [(0, .04, .32), (0, .045, .38), (0, .052, .46)], .0165, s.stick, n=12), ball(s.M["chrome"], .019, s.stick, (0, .053, .474), n=12)]; join(sk)
     def pose(s, loc, rz=0, pitch=0., roll=0., spin=0., rpm=1., lamp=0., stick=(0, 0), t=0.):
         """pitch>0 lifts the nose; ground attitude is s.tp.  rpm 0..1 fades between real blades and the blurred disc."""
-        s.root.location = loc; s.root.rotation_euler = (0, 0, rz); s.att.rotation_euler = (-pitch, roll, 0); s.prop.rotation_euler = (0, spin, 0); f = ss(.25, .5, rpm); s.disc.scale = (1, 1, 1) if f > .5 else (0, 0, 0); s.blades.scale = (1, 1, 1) if f <= .5 else (0, 0, 0); s.stick.rotation_euler = (stick[0], stick[1], 0)
-        for i, n in enumerate(s.needles): n.rotation_euler = (0, 1.2 * math.sin(i * 2.1) + .25 * nz(t * 2.5, i) * (rpm > .2), 0)
+        s.root.location = loc; s.root.rotation_euler = (0, 0, rz); s.att.rotation_euler = (-pitch, roll, 0); s.prop.rotation_euler = (0, spin, 0); f = ss(.25, .5, rpm); s.disc.scale = (1, 1, 1) if f > .5 else (0, 0, 0); s.blades.scale = (1, 1, 1) if f <= .5 else (0, 0, 0)
+        if hasattr(s, "stick"): s.stick.rotation_euler = (stick[0], stick[1], 0)
+        for i, n in enumerate(getattr(s, "needles", ())): n.rotation_euler = (0, 1.2 * math.sin(i * 2.1) + .25 * nz(t * 2.5, i) * (rpm > .2), 0)
         for w in s.wheels: w.rotation_euler = (getattr(s, "roll_", 0) * (1 if w.get("fixed") else 2.7), 0, 0)
+    def grab(s, c):
+        """Swing the stick so that its handle runs through the closed right hand."""
+        h = c.arms["R"][2]; m = Matrix.Identity(4); q = h
+        while q and q is not s.att: m = Matrix.LocRotScale(q.location, q.rotation_quaternion if q.rotation_mode == "QUATERNION" else q.rotation_euler, q.scale) @ m; q = q.parent
+        p = m @ (Vector((.046, 0, -.064)) * 1.15 * c.hs); d = p - Vector((0, -.24, .70)); L = math.hypot(.40, .046); a0 = math.atan2(.046, .40); s.stick.rotation_euler = (-(math.atan2(d.y, d.z) - a0) , math.atan2(d.x, math.hypot(d.y, d.z)), 0); k = d.length / L; s.stick.scale = (1, 1, k)
     def sit(s, c, **k):
         """Pilot in the seat, right hand on the stick."""
         c.root.parent = s.att; d = dict(loc=(0, .24, .885 - c.hipz + .20), fL=(.17, -.62, c.hipz - .38, -.25), fR=(-.17, -.62, c.hipz - .38, -.25)); return {**d, **k}

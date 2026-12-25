@@ -102,7 +102,7 @@ class Toon:
         z = [b[0] for b in body]; fx, fy = PchipInterpolator(z, [b[1] for b in body]), PchipInterpolator(z, [b[2] for b in body]); s.z0, s.z1 = z[0], z[-1]; s.fx, s.fy = fx, fy; ztop = z[-1]
         def surf(a, zz, off=0.):
             zz = clamp(zz, z[0], z[-1]); q = belly * math.exp(-((zz - .10) / .16) ** 2) * max(0, -math.sin(a)); return Vector(((float(fx(zz)) + off) * math.cos(a), (float(fy(zz)) + off + q) * math.sin(a), zz))
-        s.surf = surf; s.topm = top; NU, NZ = 72, 56; v = []
+        s.surf = surf; s.topm = top; s.belly = belly; NU, NZ = 72, 56; v = []
         for zz in np.linspace(z[0], z[-1], NZ):
             for i in range(NU):
                 a = 2 * pi * i / NU; p = surf(a, zz); k = clamp((zz - z[0]) / .05) * clamp((z[-1] - zz) / .12); w = wrinkle(p + Vector((seed, 0, 0)), .006) * k; v.append(p * (1 + w / .2) if True else p); v[-1].z = p.z
@@ -116,7 +116,7 @@ class Toon:
             for o in (a_, b_): o.parent = s.root; o.rotation_mode = "QUATERNION"; anim(o)
             ft = anim(empty(s.root)); s._shoe(ft, sd, shoe, foot, skirt, th[1]); s.legs[k] = (a_, b_, ft, Vector((sd * hx, 0, 0)))
         # ---- arms
-        s.arms, s.hands = {}, {}; s.al = arm; sm = sleeve or top; s.shx, s.shz = sh; s.ar = ar
+        s.arms, s.hands = {}, {}; s.trad = th[0]; s.al = arm; sm = sleeve or top; s.shx, s.shz = sh; s.ar = ar; s.wide = max(max(float(fx(clamp(z_, s.z0, s.z1))) for z_ in np.linspace(sh[1] - sum(arm) * .93, sh[1] - .06, 6)) + ar[0] * 1.35 + .015, sh[0] + ar[0] * 1.35 + .02)
         for k, sd in (("L", 1), ("R", -1)):
             u = limb(sm, ar[0], (ar[0] + ar[1]) / 2, arm[0], amp=.007, seed=seed + 5 * sd); rf = (ar[0] + ar[1]) / 2
             if fore: # rolled sleeve: a thick roll over a bare forearm
@@ -131,7 +131,7 @@ class Toon:
         if style: F.append(s._hair(style, hairn))
         F = [q for q in F if q is not None]; s.face = join(F)
         for e in extra: e(s)
-        if s.parts: join([s.body] + s.parts)
+        if s.parts: s.body = join([s.body] + s.parts)
         s.pose()
 
     def hf(s, u):
@@ -173,7 +173,7 @@ class Toon:
                 Q = [Vector(q) for q in smoothprof([tuple(q) for q in P], 4)]; L += [tube(s.skin, Q, r, hd, n=10, taper=lambda t: 1 - .14 * t), ball(s.skin, r * .87, hd, Q[-1], n=10), ball(s.skin, r, hd, Q[0], n=10)]
             a, b = th; P = [Vector((-sd * .004, -.026, -.022)), Vector((-sd * (.010 + .022 * a), -.056 + .008 * a, -.040)), Vector((-sd * (.014 + .042 * a), -.074 + .030 * a, -.062 - .004 * b)), Vector((-sd * (.016 + .056 * a), -.080 + .052 * a, -.085 + .012 * a))]; Q = [Vector(q) for q in smoothprof([tuple(q) for q in P], 4)]
             L += [tube(s.skin, Q, .0155, hd, n=10, taper=lambda t: 1 - .12 * t), ball(s.skin, .0137, hd, Q[-1], n=10), ball(s.skin, .0155, hd, Q[0], n=10)]; return anim(join(L))
-        g["open"] = fingers(.12, .18, .15); g["flat"] = fingers(-.02, .02, .02, .25); g["fist"] = fingers(1.35, 1.45, 1.1, 0, (1, 0)); g["grip"] = fingers(.62, 1.05, .95, .1, (.8, 0)); g["wide"] = fingers(.02, .08, .08, 2.2)
+        g["open"] = fingers(.12, .18, .15); g["flat"] = fingers(-.02, .02, .02, .25); g["fist"] = fingers(1.35, 1.45, 1.1, 0, (1, 0)); g["grip"] = fingers(.62, 1.05, .95, .1, (.1, 0)); g["hold"] = fingers(.35, .75, .75, .1, (-.1, 0)); g["wide"] = fingers(.02, .08, .08, 2.2)
         g["point"] = fingers(1.35, 1.45, 1.1, 0, (1, 0), {0: (0, .03, .03)}); g["pinch"] = fingers(.55, .75, .45, .3, (.55, 0)); s.hands[k] = g; s.hs = hs
 
     def _face(s, F, eyes, eye, nose, mouth, ears, brow, lash, lipc):
@@ -236,7 +236,7 @@ class Toon:
             hi = dict(messy=.62, side=.60, buzz=.62, curly=.50, bun=.60, slick=.60, bob=.52).get(style, .6)
             if style == "under": h = s.hatz / s.H; return u.z < h + .015 and u.z > (h - .02 if f < .30 else lerp(h, -.45, ss(.30, .46, f)))
             if style == "bald": h = lerp(1.2, .05, ss(.24, .40, f)); return h < u.z < .42 + .1 * f if f < .40 else -.55 * ss(.4, .7, f) < u.z < .42
-            lo = -.62 if style in ("curly", "bob") else -.35; return u.z > (lerp(hi, .24, ss(.12, .30, f)) if f < .30 else lerp(.24, lo, ss(.30, .52, f)))
+            lo = -.62 if style in ("curly", "bob") else -.66 if style in ("messy", "buzz", "side") else -.45; return u.z > (lerp(hi, .24, ss(.12, .30, f)) if f < .30 else lerp(.24, lo, ss(.30, .52, f)))
         v, f = sph(1, 80, 52); capm = hm if style != "buzz" else mat("buzz%s" % (s.hairc,), s.hairc, .9, bump=(160, .6)); cap = mesh("cap", [s.hf(q * (1.012 + .012 * max(0, q.z))) for q in v], [g for g in f if all(line(v[i]) for i in g)], capm, True, s.head); C = [Vector(rs.normal(0, 1, 3)).normalized() for _ in range(130)]; CR = [random.Random(i * 13 + s.seed) for i in range(130)]; CV = [(r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-.2, .8), r.uniform(.8, 1.2), r.uniform(0, 6.28)) for r in CR]; CA = np.array([tuple(q) for q in C]); K = 9; P = []; mx = s.hatz + .012 if s.hatz < 5 else 9
         while len(P) < n:
             u = Vector(rs.normal(0, 1, 3)).normalized()
@@ -269,18 +269,67 @@ class Toon:
         strands(np.array(P), .0037 if style != "buzz" else .0024, hm, s.head); return cap
 
     # ---------------- pose
-    def pose(s, loc=(0, 0, 0), rz=0., lean=(0, 0, 0), hz=0., hy=0., hx=0., head=(0, 0, 0), nod=(0, 0, 0), look=(0, 0), lid=0., lidl=None, brow=0., brang=0., brow2=None, mouth="flat", mo=1., L=None, R=None, fL=None, fR=None, hl=(0, 0, 0), hr=(0, 0, 0), gl="open", gr="open", squash=1., pL=None, pR=None, twist=0., br=0., kn=None):
+    def pose(s, loc=(0, 0, 0), rz=0., lean=(0, 0, 0), hz=0., hy=0., hx=0., head=(0, 0, 0), nod=(0, 0, 0), look=(0, 0), lid=0., lidl=None, brow=0., brang=0., brow2=None, mouth="flat", mo=1., L=None, R=None, fL=None, fR=None, hl=(0, 0, 0), hr=(0, 0, 0), gl="open", gr="open", squash=1., pL=None, pR=None, twist=0., br=0., kn=None, aL=None, aR=None, obst=()):
         s.root.location = loc; s.root.rotation_euler = (0, 0, rz); s.hips.location = (hx, hy, s.hipz + hz); s.hips.rotation_euler = lean; q = 1 + .008 * math.sin(br); s.tor.scale = (q / math.sqrt(squash), q * (1 + .006 * math.sin(br)) / math.sqrt(squash), squash); s.tor.rotation_euler = (0, 0, twist); s.head.rotation_euler = head; s.head.location = (nod[0], -.01 + nod[1], s.hc + nod[2])
         for k, sd in (("L", 1), ("R", -1)):
             s.eyes[k].rotation_euler = (-look[1], 0, look[0]); ld = clamp(lid if lidl is None or k == "R" else lidl); ld = max(ld, s.lidbase + (1 - s.lidbase) * ld if ld else s.lidbase); u, l = s.lid[k]
             u.rotation_euler = (math.radians(lerp(-48, 24, ld)) - look[1] * .4 * (1 - ld), sd * (.05 - brang * .38 * (1 - ld)), 0); l.rotation_euler = (math.radians(lerp(52, 30, ld)), 0, 0); b, bc, _ = s.brow[k]; bb = brow if brow2 is None or k == "R" else brow2; dz = min(bb * (.030 if bb > 0 else .010), max(0, s.hatz - .035 - bc.z) if s.hatz < 5 else 9); b.location = bc + s.on(bc.x, bc.z + dz) - s.on(bc.x, bc.z); b.rotation_euler = (0, -sd * brang, 0)
-            up, fo, hd, S = s.arms[k]; T = L if k == "L" else R; T = Vector(T) if T is not None else Vector((sd * (s.shx + s.ar[0] * 1.35 + .02), -.04, s.shz - sum(s.al) * .96)); E, Hn = ik(S, T, s.al[0], s.al[1], Vector((pL if k == "L" else pR) or (sd * .8, .5, -.5)))
-            up.location = S; up.rotation_quaternion = aim(E - S, sd); fo.location = E; fo.rotation_quaternion = aim(Hn - E, sd); hd.rotation_euler = hl if k == "L" else hr; g = gl if k == "L" else gr
+            up, fo, hd, S = s.arms[k]; T = L if k == "L" else R; T = Vector(T) if T is not None else Vector((sd * (s.shx + s.ar[0] * 1.35 + .02), -.04, s.shz - sum(s.al) * .96))
+            if (L if k == "L" else R) is None: T.x = sd * max(abs(T.x), max(float(s.fx(clamp(z_, s.z0, s.z1))) for z_ in np.linspace(T.z, s.shz - .06, 6)) + s.ar[0] * 1.30 + .012)
+            pole = Vector((pL if k == "L" else pR) or (sd * .8, .5, -.5)); g = gl if k == "L" else gr; ah = aL if k == "L" else aR; M_ = s._tm(); M3 = M_.to_3x3().normalized()
+            hp_ = s._hpts(k, g); hr_ = Euler(hl if k == "L" else hr).to_matrix()
+            for _ in range(4 if obst else 1):
+                E, Hn = s._arm(S, T, pole, sd, M_, obst); F_ = aim(Hn - E, sd).to_matrix()
+                if ah:  # fingers along ah[0], palm towards ah[1] (world directions)
+                    z = -Vector(ah[0]).normalized(); x = Vector(ah[1]) * -sd; x = (x - z * x.dot(z)).normalized(); hr_ = (M3 @ F_).inverted() @ Matrix((x, z.cross(x), z)).transposed()
+                if not obst: break
+                W_ = M_.to_3x3() @ F_ @ hr_; o_ = M_ @ Hn; low = 0.
+                P_ = np.array(W_) @ hp_.T + np.array(o_)[:, None]
+                for x0, x1, y0, y1, zt in obst:
+                    q = (P_[0] > x0) & (P_[0] < x1) & (P_[1] > y0) & (P_[1] < y1) & (P_[2] > zt - .35)
+                    if q.any(): low = max(low, zt + .0015 - P_[2][q].min())
+                if low <= .0005: break
+                T = Vector(Hn) + M_.to_3x3().inverted() @ Vector((0, 0, low))
+            up.location = S; up.rotation_quaternion = aim(E - S, sd); fo.location = E; fo.rotation_quaternion = aim(Hn - E, sd); hd.rotation_euler = hr_.to_euler()
             for n, o in s.hands[k].items(): o.scale = (1.15 * s.hs,) * 3 if n == g else (0, 0, 0)
             th, sh, ft, Hp = s.legs[k]; F = (fL if k == "L" else fR) or (sd * (abs(Hp.x) + .015), 0, 0); hp = Vector(s.hips.location) + Euler(s.hips.rotation_euler).to_matrix() @ Hp; A = Vector((F[0], F[1], F[2] + .10)); E, An = ik(hp, A, s.la, s.la, Vector(kn[0 if k == "L" else 1] if kn else (sd * .15, -1, 0)))
             th.location = hp; th.rotation_quaternion = aim(E - hp, sd); sh.location = E; sh.rotation_quaternion = aim(An - E, sd); ft.location = An - Vector((0, 0, .10)); ft.rotation_euler = (F[3] if len(F) > 3 else 0, 0, sd * .16 + (F[4] if len(F) > 4 else 0))
         for n, g in s.mouth.items(): g.scale = ((1, 1, mo) if n in ("open", "o", "grin") else (1, 1, 1)) if n == mouth else (0, 0, 0)
 
+def _tm(s):
+    """Torso space -> world, computed directly so a pose never depends on the previous frame."""
+    m = Matrix.Identity(4); q = s.tor
+    while q: m = q.matrix_parent_inverse @ Matrix.LocRotScale(q.location, q.rotation_euler, q.scale) @ m; q = q.parent
+    return m
+def _hpts(s, k, g):
+    key = (k, g); c = s.__dict__.setdefault("_hc", {})
+    if key not in c: o = s.hands[k][g]; v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", v); c[key] = v.reshape(-1, 3)[::3] * 1.15 * s.hs
+    return c[key]
+def _pen(s, p, r):
+    """How deep a ball of radius r sits inside the body at p (torso space)."""
+    if not s.z0 - r < p.z < s.z1: return 0.
+    z = clamp(p.z, s.z0, s.z1); q = s.belly * math.exp(-((z - .10) / .16) ** 2) if p.y < 0 else 0; rx, ry = float(s.fx(z)) + r, float(s.fy(z)) + r + q; k = math.hypot(p.x / rx, p.y / ry); return max(0., 1 - k) * min(rx, ry)
+def _arm(s, S, T, pole, sd, M, obst):
+    """Two-bone arm that swings its elbow away from the body and from table edges, smoothly."""
+    a, b = s.al; r = s.ar[1] * 1.08 + .010; T = Vector(T)
+    if s.z0 < T.z < s.z1:
+        q = s.belly * math.exp(-((T.z - .10) / .16) ** 2) if T.y < 0 else 0; rx, ry = float(s.fx(T.z)) + r, float(s.fy(T.z)) + r + q; k = math.hypot(T.x / rx, T.y / ry)
+        if k < 1: T = Vector((T.x / max(k, .2), T.y / max(k, .2), T.z))
+    d = T - S; L = d.length; mx = (a + b) * .999
+    if L > mx: T = S + d * (mx / L); d = T - S; L = mx
+    L = max(L, abs(a - b) + .02); n = d.normalized(); x = (a * a - b * b + L * L) / (2 * L); h = math.sqrt(max(0, a * a - x * x)); p0 = pole - n * pole.dot(n); p0.normalize(); p1 = n.cross(p0); best = []
+    for th in np.linspace(-1.75, 1.75, 21):
+        E = S + n * x + (p0 * math.cos(th) + p1 * math.sin(th)) * h; c = 0.
+        for k in (.55, .8): c += s._pen(S.lerp(E, k), s.ar[0] * .82)
+        for k in (0, .2, .4, .6, .8, .97):
+            q = E.lerp(T, k); rr = lerp((s.ar[0] + s.ar[1]) / 2, s.ar[1], k) * 1.06; c += s._pen(q, rr + .006)
+            if obst:
+                w = M @ q
+                for x0, x1, y0, y1, zt in obst:
+                    if x0 - rr < w.x < x1 + rr and y0 - rr < w.y < y1 + rr and w.z > zt - .35: c += max(0., zt + rr - w.z) * min(1, (min(w.x - x0, x1 - w.x, w.y - y0, y1 - w.y) + rr) / rr)
+        best.append((c * 45 + .10 * th * th, th))
+    m = min(c for c, _ in best); w = [math.exp(-(c - m) / .05) for c, _ in best]; th = sum(q * a_ for q, (_, a_) in zip(w, best)) / sum(w); return S + n * x + (p0 * math.cos(th) + p1 * math.sin(th)) * h, T
+for f_ in (_tm, _hpts, _pen, _arm): setattr(Toon, f_.__name__, f_)
 from kit import _patch
 def eye_mat2(col):
     key = f"eyeb{col}"
