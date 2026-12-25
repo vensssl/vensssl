@@ -5,7 +5,7 @@ Absurd Archive short, 9:16, 50.0 s, 24 fps, 1200 frames. Everything is Blender (
 ## State
 - Draft of the whole film approved ("the rest is fine"): `output/plane_bar_draft.mp4`. Quality frames: `output/12_frames.jpg`.
 - Asked for after the draft and done: the tall man's (green coat) nose is part of his face (`output/new_nose.png`); jazz from ElevenLabs is `plane/audio/raw/jazz11.mp3` (450 credits, paid; the user likes it, keep it).
-- Decided by the user: **final at W=720**, jazz11 stays, new nose. Preview of the restaged bar entrance and the nose sent: `output/preview_door_nose.mp4`; waiting for their word on it.
+- Decided by the user: **final at W=720**, jazz11 stays, new nose. Preview of the restaged bar entrance and the nose sent: `output/preview_door_nose.mp4`; approved by the user ("всё подходит").
 - Do not spend more ElevenLabs credits without asking.
 
 ## Left to do
