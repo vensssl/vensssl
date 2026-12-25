@@ -1,0 +1,3 @@
+#!/bin/bash
+# re-do single draft shots:  PY=<python> ./hook_draft.sh shot...
+cd "$(dirname "$0")"; for s in "$@"; do $PY render.py $s --w 360 --spp 3 --thr .12 --fast --threads 2 --out ../out/draft/$s >> ../out/draft/log/$s.log 2>&1; done

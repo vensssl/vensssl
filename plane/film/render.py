@@ -2,10 +2,17 @@
 import sys, os, time, argparse; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 A = argparse.ArgumentParser(); A.add_argument("shot"); A.add_argument("--still"); A.add_argument("--part", default="0/1"); A.add_argument("--w", type=int, default=1080); A.add_argument("--spp", type=int, default=12); A.add_argument("--thr", type=float, default=.05); A.add_argument("--out"); A.add_argument("--threads", type=int, default=0); A.add_argument("--step", type=int, default=1); A.add_argument("--fast", action="store_true"); a = A.parse_args()
 from shots import *
+FAR = ("hook", "landing", "flight", "second", "theft")
 EXPO = dict(hook=.75, landing=.85, top=.9, flight=.35, second=.75, theft=.6, jail=.45, loop=.45, fine=.35, bet=.25, no=.25, again=.25, mistake=.25)
-t0 = time.time(); s = reset(); (start, end), build = SHOTS[a.shot]; fn = build(); n = round((end - start) * FPS); out = a.out or os.path.join(HERE, "../out/frames", a.shot); os.makedirs(out, exist_ok=True); print("BUILD", round(time.time() - t0, 1), flush=True)
+t0 = time.time(); s = reset(); (start, end), build = SHOTS[a.shot]; fn = build(); n = round((end - start) * FPS); out = a.out or os.path.join(HERE, "../out/frames", a.shot); os.makedirs(out, exist_ok=True)
+s.render.use_compositing = s.render.use_sequencer = False
+for m_ in bpy.data.materials:
+    m_.cycles.emission_sampling = "NONE"  # glowing things are seen and reflected; real lamps next to them do the lighting
+    for q_ in (m_.node_tree.nodes if m_.use_nodes else ()):
+        if q_.type == "TEX_NOISE": q_.inputs["Detail"].default_value = min(4, q_.inputs["Detail"].default_value)
+print("BUILD", round(time.time() - t0, 1), flush=True)
 s.render.engine = "CYCLES"; c = s.cycles; s.render.resolution_x = a.w; s.render.resolution_y = a.w * 16 // 9; s.render.fps = FPS; c.samples = a.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = a.thr; c.adaptive_min_samples = max(3, a.spp // 3); c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"; c.denoising_prefilter = "ACCURATE" if not a.fast else "FAST"
-c.max_bounces = 4; c.diffuse_bounces = 1 if a.fast else 2; c.glossy_bounces = 2; c.transmission_bounces = 2; c.transparent_max_bounces = 14; c.use_light_tree = True; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 14; c.blur_glossy = 1; c.seed = 1; s.render.use_persistent_data = True
+c.max_bounces = 4; c.diffuse_bounces = 1 if a.fast else 2; c.glossy_bounces = 2; c.transmission_bounces = 2; c.transparent_max_bounces = 14; c.use_light_tree = a.shot in ("hook", "landing", "top"); c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 14; c.blur_glossy = 1; c.seed = 1; s.render.use_persistent_data = True
 s.view_settings.view_transform = "AgX"; s.view_settings.look = "AgX - Medium High Contrast"; s.view_settings.exposure = EXPO.get(a.shot, 0); bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"; vl = s.view_layers[0]; vl.use_pass_z = True; vl.use_pass_mist = True
 mb = MB.get(a.shot, 0); s.render.use_motion_blur = bool(mb); s.render.motion_blur_shutter = mb or .5
 stills = [int(x) if int(x) >= 0 else n + int(x) for x in a.still.split(",")] if a.still else None; want = sorted({g for f in stills for g in (f - 1, f, f + 1)}) if stills else range(-1, n + 1); last = {}
@@ -55,4 +62,4 @@ for f in (stills or [x for i, x in enumerate(range(0, n, a.step)) if i % m == k]
     t1 = time.time(); s.frame_set(f); bpy.ops.render.render(write_still=False); R_ = bpy.data.images["Render Result"]
     try: I.media_type = "IMAGE"
     except Exception: pass
-    I.file_format = "PNG"; I.color_mode = "RGB"; I.color_depth = "16"; I.compression = 20; R_.save_render(p + ".tmp.png"); mist(R_, p); os.replace(p + ".tmp.png", p + ".png"); print("FRAME", a.shot, f, round(time.time() - t1, 1), flush=True)
+    I.file_format = "PNG"; I.color_mode = "RGB"; I.color_depth = "16"; I.compression = 20; R_.save_render(p + ".tmp.png"); (a.shot in FAR) and mist(R_, p); os.replace(p + ".tmp.png", p + ".png"); print("FRAME", a.shot, f, round(time.time() - t1, 1), flush=True)
