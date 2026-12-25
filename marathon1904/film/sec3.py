@@ -104,7 +104,7 @@ def s303():
         s = idle(t, 1.2, .8); L = (.33, -.10, .03); R = (-.33, -.08, .03); hl = ss(4.2, 4.6, t); s.update(rz=-.42 + .30 * hl, fL=(.13, -.05, 0), fR=(-.13, .05, 0), lean=(-.05 - .03 * hl, .05 * math.sin(1.3 * t), 0), head=(-.08, .09 * math.sin(1.2 * t), -.30 * (1 - hl) + .02), look=(-.25 * (1 - hl), .02), lid=max(.24 + .14 * dbt, blink(t, 3.1, .2)), brow=.25, brow2=.4 + .6 * hl, brang=.05, mouth="grin", mo=1 + .12 * dbt)
         s.update(L=(.35, -.05, .02), R=(-.35, -.05, .02)); c.pose(loc=tuple(L0), **s)
         f_ = wmat(c.head) @ Vector((-.045, -.36, -.150)); tw = max(0, 1 - abs(t - 6.75) / .42); st.location = f_ + (cam.o.location - f_).normalized() * .05; st.rotation_euler = (0, .9 * (t - 6.75), math.atan2(-(cam.o.location - f_).x, (cam.o.location - f_).y) + pi); st.scale = (.15 * tw,) * 3
-        hd = wmat(c.head) @ Vector((0, -.2, -.02)); q = ss(2.4, 7.2, t); p0 = Vector((-.02, -3.15, 1.45)); p1 = hd + Vector((-.16, -1.30, -.02)); cam.at(p0.lerp(p1, q), Vector((-.08, 0, 1.40)).lerp(hd + Vector((-.10 * (1 - q) - .05, 0, -.02)), q), hd, t=t)
+        hd = wmat(c.head) @ Vector((0, -.2, -.02)); q = ss(2.4, 7.2, t); p0 = Vector((.34 - .15 * min(t, 4), -3.42 + .11 * min(t, 4), 1.45)); p1 = hd + Vector((-.16, -1.30, -.02)); cam.at(p0.lerp(p1, q), Vector((-.08, 0, 1.40)).lerp(hd + Vector((-.10 * (1 - q) - .05, 0, -.02)), q), hd, t=t)
         st.location = f_ + (cam.o.location - f_).normalized() * .06
     return f
 # ---------- 304 ----------
@@ -192,7 +192,7 @@ def s307():
         else: sw.scale = (0, 0, 0)
         # Alice stands on the step behind him, wreath over his head; stops, then takes it back
         bk = ss(4.6, 5.6, t); s = astand(a, t, .7); s.update(lean=(.05 - .08 * bk, 0, 0), head=(-.28, -.05, -.02 - .10 * bk), look=(-.10, -.30 * (1 - stop) - .15), brow=.6, brow2=.6 + .4 * bk, brang=-.1 * stop, lid=max(.05 + .28 * bk, blink(t, 2.2)), mouth="smile" if t < 2.0 else ("o" if t < 4.4 else "flat"), mo=.8); a.pose(loc=(.50, .70, .970), rz=-.52, **s)
-        d = Vector((-.497, -.868, 0)); C = Vector((.50, .70, 2.38 - .04 * ss(0, 1.7, min(t, 1.75)))) + d * (.44 - .04 * bk) + Vector((0, 0, -.10)) * bk; holdwreath(a, w, C, d)
+        d = Vector((-.497, -.868, 0)); C = Vector((.50, .70, 2.27 - .04 * ss(0, 1.7, min(t, 1.75)))) + d * (.44 - .04 * bk) + Vector((0, 0, -.10)) * bk; holdwreath(a, w, C, d)
         Q = kf(t, (0, (-1.02, -3.55, 1.52)), (1.65, (-1.05, -3.40, 1.55)), (2.15, (-.42, -3.35, 1.62)), (4.0, (-.20, -2.95, 1.66)), (6.2, (-.05, -2.35, 1.72))); T = kf(t, (0, (-1.88, -1.3, 1.45)), (1.65, (-1.78, -1.2, 1.46)), (2.15, (.10, 0, 1.62)), (4.0, (.16, 0, 1.68)), (6.2, (.14, 0, 1.76))); cam.at(Q, T, kf(t, (1.65, 2.3), (2.15, 3.25), (6.2, 2.25)), t=t)
     return f
 # ---------- 308 ----------

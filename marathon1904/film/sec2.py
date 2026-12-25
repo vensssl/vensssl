@@ -249,11 +249,11 @@ def s207():
     def f(t):
         sb([(0, "32"), (.25, "29"), (.5, "25"), (.75, "21"), (1.0, "18"), (1.25, "15"), (1.5, "14")], t); tired = dict(brow=.7, brang=-.45, mouth="open")
         k = run(h, t, -.10, 0, 0, 99); h.pose(**{**k, "head": (.02, .04 * math.sin(4 * t), .04 - .30 * ss(1.2, 1.6, t) * (1 - ss(2.4, 2.8, t)) + .35 * ss(3.0, 3.3, t) * (1 - ss(4.2, 4.6, t))), "look": (-.3 * ss(1.2, 1.5, t) * (1 - ss(2.4, 2.7, t)) + .3 * ss(3.0, 3.2, t) * (1 - ss(4.2, 4.5, t)), 0), "lid": max(.22, blink(t)), "brow": -.3, "brang": .2, "mouth": "flat"})
-        for c, x, dy, ph, t1, rz, lk in ((a, -2.05, .6, .3, .55, .30, .3), (d, 1.75, -1.4, .7, 1.75, -.25, -.2)):
+        for c, x, dy, ph, t1, rz, lk in ((a, -2.25, .6, .3, .55, .30, .3), (d, 1.75, -1.4, .7, 1.75, -.25, -.2)):
             k = run(c, t, x, dy, ph, t1); q = ss(t1 + .05, t1 + .75, t); u = ss(t1, t1 + .15, t); s = sitdown(c, t, q, k["loc"], rz * q, lk * q, ph); c.pose(**{**mix(k, s, u), **tired, "mo": .5 + .4 * abs(math.sin(5 * t)), "lid": max(.35, blink(t, 2, ph))})
-        for c, x, dy, ph, t1, sd in ((b, 1.05, .5, .5, 1.15, -1), (g, -1.05, 1.35, .15, 2.7, 1)):   # these two lie down
+        for c, x, dy, ph, t1, sd in ((b, 1.05, .5, .5, 1.15, -1), (g, -1.25, 1.35, .15, 2.45, 1)):   # these two lie down
             k = run(c, t, x, dy, ph, t1); q = ss(t1 + .05, t1 + .80, t); u = ss(t1, t1 + .15, t); B = .03 * math.sin(4 * t + ph) * q; s = dict(loc=k["loc"], hz=-.03, lean=(0, 0, 0), fL=(.16, .0, 0), fR=(-.16, .0, 0), L=(.44, .02, .26 + .3 * q), R=(-.44, .02, .22 + .2 * q), pL=(.6, .5, -.4), pR=(-.6, .5, -.4), head=(-.05 + B, 0, .35 * sd * q))
-            c.pose(**{**mix(k, s, u), **tired, "mo": .7 + .3 * math.sin(5 * t), "lid": max(.3 + .55 * ss(t1 + .8, t1 + 1.2, t), blink(t))}); an = -(pi / 2) * q * q; c.root.rotation_euler = (an, 0, 0); c.root.location.z += .235 * c.root.scale.x * math.sin(-an); c.root.location.y += 0
+            c.pose(**{**mix(k, s, u), **tired, "mo": .7 + .3 * math.sin(5 * t), "lid": max(.3 + .55 * ss(t1 + .8, t1 + 1.2, t), blink(t))}); an = -(pi / 2) * q * q; c.root.rotation_euler = (an, 0, sd * 1.15 * ss(t1, t1 + .55, t)); c.root.location.z += .235 * c.root.scale.x * math.sin(-an); c.root.location.y += 0
         y = Y0 - V * t; cam.at((kf(t, (0, .75), (5.65, .35)), y - 5.0 + .9 * t / 5.65, 1.55 + .25 * ss(1, 5, t)), (kf(t, (0, 1.05), (2.0, .75), (5.65, .25)), y + 1, kf(t, (0, 1.55), (5.65, 1.22))), 5.2, t=t)
         for l, p in zip(K, ((-2.8, -5.5, 3.3), (3.4, -4.5, 2.2))): l.location = Vector((p[0], y + p[1], p[2])); l.rotation_euler = (Vector((0, y + .6, 1.1)) - l.location).to_track_quat("-Z", "Y").to_euler()
         D.at(t, cam, lambda te, i: ((-1.4, -.1, 1.3, .5)[i % 4], Y0 - V * te + .6 + (i % 3) * 1.0, .1), (.25, .5, .25), (.25, .95), .25)
