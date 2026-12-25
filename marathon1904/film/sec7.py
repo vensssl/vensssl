@@ -24,8 +24,9 @@ def champion(m, cop=False):
     return f, h, a, b
 # ---------- 701 ----------
 def s701():
-    m = M(); set_stadium(m, sign="WINNER"); light_warm((0, 0, 1.5)); light("AREA", (-1.5, -4.2, 3.2), 90, (1, .88, .74), 2, target=(0, 0, 1.8)); cam = Cam(46, 3.2); f7, h, a, b = champion(m); P = people(); cf = confetti(m, 110, ((-3.4, 3.4), (.9, 3), (0, 4)), 5); p = Char(**COP); tophat(p, col=(.016, .026, .066), band=(.02, .02, .03), kind="cop"); own("policeman", p.root)
-    [ball(MATS["brass"], .017, p.tor, p.front(sd * .085, z, .010), n=12) for sd in (-1, 1) for z in (.40, .28, .16, .04, -.08)]; bl = lathe([(.262 * 1.24, -.012), (.27 * 1.24, 0), (.27 * 1.24, .05), (.262 * 1.24, .062)], mat("copbelt", (.015, .012, .011), .35, coat=.4), 48, sy=.90, parent=p.tor, loc=(0, -.012, -.02), cap=False)
+    m = M(); set_stadium(m, sign="WINNER"); light_warm((0, 0, 1.5)); light("AREA", (-1.5, -4.2, 3.2), 90, (1, .88, .74), 2, target=(0, 0, 1.8)); cam = Cam(46, 3.2); f7, h, a, b = champion(m); P = people(); cf = confetti(m, 110, ((-3.4, 3.4), (1.0, 3), (0, 4)), 5); p = Char(**COP); tophat(p, col=(.016, .026, .066), band=(.02, .02, .03), kind="cop"); own("policeman", p.root)
+    [ball(MATS["brass"], .017, p.tor, p.front(sd * .085, z, .010), n=12) for sd in (-1, 1) for z in (.40, .28, .16, .04, -.08)]; bt_ = sec6._bt(p); ring = lambda z, off: [(lambda h: h[0] + Vector((math.cos(q), math.sin(q), 0)) * off)(bt_.ray_cast(Vector((2 * math.cos(q), 2 * math.sin(q), z)), Vector((-math.cos(q), -math.sin(q), 0)))) for q in np.linspace(0, 2 * pi, 65)[:-1]]
+    RR = [ring(z, o_) for z, o_ in ((.150, .002), (.150, .010), (.200, .010), (.200, .002))]; mesh("belt", sum(RR, []), grid_faces(64, 4), mat("copbelt", (.015, .012, .011), .35, coat=.4), True, p.tor); box(MATS["brass"], .055, .010, .050, p.tor, p.front(0, .175, .014), None, .004)
     def f(t):
         f7(t); cheer(t, P, .13); cf(t); k, v = gait(p, t, f=1.05, st=.215, lift=.07, run=False, arms=False, lean=.03); x = -4.35 + v * t; sal = ss(2.35, 2.65, t) * (1 - ss(4.1, 4.5, t)); act(p, loc=(x, -1.55, 0), rz=pi / 2, head=(-.03, 0, -1.0 * ss(1.6, 2.2, t) * (1 - ss(4.6, 5.2, t)) * (1 if x < 9 else 0)), look=(-.25 * sal, .08), brow=.5, mouth="flat", lid=blink(t, 2.7), **k); c_ = math.sin(2 * pi * 1.05 * t)
         R = Rz(pi / 2); D = T(p, (-.47, -.05 - .07 * c_, .05)); U = wmat(p.head) @ Vector((-.50, -.19, .02)); openhand(p, "R", D.lerp(U, sal), vl((-.05, -.25, -1), (.62, -.05, .75), sal), vl((1, 0, 0), (.3, -.7, -.5), sal), pole=vl((-.8, .5, -.7), (-1, .3, -.4), sal)); openhand(p, "L", T(p, (.50, -.10 + .05 * c_, .07)), (.05, -.25, -1), (-1, 0, 0))
@@ -33,7 +34,7 @@ def s701():
     return f
 # ---------- 702: Boston, on his own legs ----------
 def s702():
-    m = M(); set_stadium(m, sign="BOSTON 1905"); light_warm((0, 0, 1.2)); cam = Cam(46, 3.2); c = Char(**LORZ); own("lorz", c.root); P = people(); cf = confetti(m, 120, ((-3.4, 3.4), (.9, 3.2), (0, 4)), 8); tm = mat("tape", (.74, .06, .05), .6, sheen=.3); N_ = 40; TP = []
+    m = M(); set_stadium(m, sign="BOSTON 1905"); light_warm((0, 0, 1.2)); cam = Cam(46, 3.2); c = Char(**LORZ); own("lorz", c.root); P = people(); cf = confetti(m, 120, ((-3.4, 3.4), (1.7, 3.6), (0, 4)), 8); tm = mat("tape", (.74, .06, .05), .6, sheen=.3); N_ = 40; TP = []
     for sd in (-1, 1): o = own("tape", anim(patch(tm, lambda u, v: Vector((u, 0, v)), N_, 2, None, .003))); TP.append((sd, o))
     F, ST, TS = 1.6, .25, 2.75
     def f(t):
@@ -103,7 +104,7 @@ def s703():
             sn.location = (-.10 - .012 * q, -1.22, ground_z(-.1, -1.22) - .002); sh.rotation_euler = (0, -.25 * ss(.7, .95, q), .5 * ss(.1, .5, q) - .7 * ss(.6, .9, q)); cam.at((-.42 - .10 * q, -2.35, .30), (-.10 - .12 * q, -.7, .62), (-.12, -1.0, .1) if 0 else (-.1, -1.05, .5), t=t, lens=34)
     return f
 def s703b():
-    m = M(); set_stadium(m); light_warm((0, 0, 1.2)); cam = Cam(48, 3.2); fx = Char(**FELIX); j = Char(**JUDGE[2]); tophat(j, h=.36); own("felix", fx.root); own("judge", j.root); P = people(); cf = confetti(m, 70, ((-3, 3), (.6, 3), (0, 4)), 3); pd = own("card", anim(empty())); join([rod(m["wood"], (0, 0, 0), (0, 0, .44), .0125, 12), box(m["cream"], .40, .016, .28, loc=(0, 0, .52), bev=.004), box(m["red"], .43, .012, .31, loc=(0, .004, .52), bev=.004)]).parent = pd; text("4th", mat("bred", (.36, .02, .02), .8), .22, pd, (0, -.011, .515), (pi / 2, 0, 0), "rye.ttf", .001)
+    m = M(); set_stadium(m); light_warm((0, 0, 1.2)); cam = Cam(48, 3.2); fx = Char(**FELIX); j = Char(**JUDGE[2]); tophat(j, h=.36); own("felix", fx.root); own("judge", j.root); P = people(); cf = confetti(m, 70, ((-3, 3), (.8, 3), (0, 4)), 3); pd = own("card", anim(empty())); join([rod(m["wood"], (0, 0, 0), (0, 0, .44), .0125, 12), box(m["cream"], .40, .016, .28, loc=(0, 0, .52), bev=.004), box(m["red"], .43, .012, .31, loc=(0, .004, .52), bev=.004)]).parent = pd; text("4th", mat("bred", (.36, .02, .02), .8), .22, pd, (0, -.011, .515), (pi / 2, 0, 0), "rye.ttf", .001)
     def f(t):
         tk = ss(.55, .62, t); up = ss(.68, 1.05, t); hp = .05 * abs(math.sin(t * 9)) * up
         act(fx, loc=(-.42, 0, hp), flat=hp > 0, rz=.30 - .25 * up, lean=(.04, .04 * math.sin(t * 6), 0), hz=-.05 + .012 * math.sin(t * 9), head=(-.12 + .05 * up, .06 * math.sin(t * 7), .30 - .25 * up), look=(.20 * (1 - up), .10), lid=blink(t, 2.2), brow=.8, mouth="grin", mo=1.1, fL=(.13, -.05, 0), fR=(-.13, .05, 0)); fz = ground_z(-.42, 0)

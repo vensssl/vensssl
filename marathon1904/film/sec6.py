@@ -83,11 +83,13 @@ def world_shift(skip):
     return [(anim(o), o.location.y) for o in bpy.data.objects if o.parent is None and o.type == "MESH" and o not in skip and abs(o.location.y) < 500]
 def flymotes(n, area, seed=3, col=(1, .86, .6), r=.004):
     rs = random.Random(seed); q = mat("mote", col, .6, emit=1.2); L = [ball(q, r * rs.uniform(.5, 1.3), None, tuple(rs.uniform(*a) for a in area), n=5) for _ in range(n)]; return join(L)
-def confetti(m, n, area, seed=1):
+def confetti(m, n, area, seed=1, gap=None):
+    """gap=(y0, y1): no pieces between these depths, where people stand (a piece must not cut into a coat)."""
+    yy = lambda y: y if not gap or not gap[0] < y < gap[1] else (gap[0] - .5 * (y - gap[0]) / (gap[1] - gap[0]) if y < (gap[0] + gap[1]) / 2 else gap[1] + (gap[1] - y))
     rs = random.Random(seed); C = [m["red"], m["cream"], m["blue"], m["gold"]]; r = []
     for i in range(n): o = anim(mesh("puffc", [(-.022, -.014, 0), (.022, -.014, .004), (.022, .014, 0), (-.022, .014, .004)], [(0, 1, 2, 3)], C[i % 4], False)); r.append((o, tuple(rs.uniform(*a) for a in area), rs.uniform(0, 6.3), rs.uniform(.5, 1.1)))
     def f(t):
-        for o, (x, y, z), p, v in r: h = area[2][1] - .02; zz = (z - v * t) % h + .02; o.location = (x + .12 * math.sin(t * 1.7 + p), y + .08 * math.cos(t * 1.3 + p), zz); o.rotation_euler = (t * 3 * v + p, t * 2.2 + p * 2, p)
+        for o, (x, y, z), p, v in r: y = yy(y); h = area[2][1] - .02; zz = (z - v * t) % h + .02; o.location = (x + .12 * math.sin(t * 1.7 + p), y + .08 * math.cos(t * 1.3 + p), zz); o.rotation_euler = (t * 3 * v + p, t * 2.2 + p * 2, p)
     return f
 # ---------- 601: three files, no poisoner ----------
 def s601():
@@ -344,14 +346,14 @@ def s608():
     return f
 # ---------- 609: over the line ----------
 def s609():
-    m = M(); set_stadium(m); light_warm((0, .5, 1.2)); cam = Cam(48, 3.); f3, h, a, b = trio(m); P = people(); cf = confetti(m, 90, ((-3.4, 3.4), (-2.4, 3), (0, 4)), 7); key = light("AREA", (-3, -4, 2.4), 90, (1, .86, .7), 2.5, target=(0, 0, 1.3))
+    m = M(); set_stadium(m); light_warm((0, .5, 1.2)); cam = Cam(48, 3.); f3, h, a, b = trio(m); P = people(); cf = confetti(m, 90, ((-3.4, 3.4), (-2.4, 4.4), (0, 4)), 7, gap=(-1.35, 3.6)); key = light("AREA", (-3, -4, 2.4), 90, (1, .86, .7), 2.5, target=(0, 0, 1.3))
     def f(t):
         y = 2.95 - .82 * t; f3(t, 0, y, walk=.82, lift=.02 + .17 * ss(.15, .75, t)); cheer(t, P, .14); cf(t); key.location.y = y - 4
         cam.at(kf(t, (0, (-.30, y - 2.0, .42)), (1.25, (-.22, y - 2.15, .50)), (2.6, (-.25, y - 3.75, 1.05)), (4, (-.10, y - 3.55, 1.12))), kf(t, (0, (0, y, .52)), (1.25, (0, y, .60)), (2.6, (.03, y, 1.28)), (4, (.03, y, 1.34))), kf(t, (0, (0, y, .4)), (1.25, (0, y - .1, .6)), (2.6, (0, y - .3, 1.6)), (4, (0, y - .3, 1.6))), t=t)
     return f
 # ---------- 610: "Yes. That's our winner." ----------
 def s610():
-    m = M(); set_stadium(m); light_warm((0, 0, 1.3)); cam = Cam(48, 3.); f3, h, a, b = trio(m); J = [Char(**q) for q in JUDGE]; [tophat(j, h=(.40, .30, .36)[i]) for i, j in enumerate(J)]; [own("judge%d" % i, j.root) for i, j in enumerate(J)]; P = people(); cf = confetti(m, 110, ((-3.6, 3.6), (-2, 3), (0, 4)), 9)
+    m = M(); set_stadium(m); light_warm((0, 0, 1.3)); cam = Cam(48, 3.); f3, h, a, b = trio(m); J = [Char(**q) for q in JUDGE]; [tophat(j, h=(.40, .30, .36)[i]) for i, j in enumerate(J)]; [own("judge%d" % i, j.root) for i, j in enumerate(J)]; P = people(); cf = confetti(m, 110, ((-3.6, 3.6), (-2, 3.4), (0, 4)), 9, gap=(-1.0, 2.2))
     fl = own("flag", anim(empty())); fg = patch(mat("winflag", (.86, .56, .10), .7, sheen=.5, bump=(60, .2)), lambda u, v: Vector((-.012 - u * .78, 0, 1.02 + .46 * v)), 26, 8, fl, .004); anim(fg); base = [v.co.copy() for v in fg.data.vertices]; join([rod(m["dark"], (0, 0, 0), (0, 0, 1.55), .013), ball(m["gold"], .035, None, (0, 0, 1.57), n=14)]).parent = fl; t1 = text("No. 1", mat("bred", (.36, .02, .02), .8), .24, fl, (-.42, -.034, 1.25), (pi / 2, 0, 0), "rye.ttf", .002)
     mono = own("monocle", anim(empty(J[1].head, (-.118, -.375, .05)))); join([tube(m["gold"], [(.076 * math.cos(q), 0, .076 * math.sin(q)) for q in np.linspace(0, 2 * pi, 33)[:-1]], .0075, closed=True, n=8), tube(m["gold"], [(-.076, 0, 0), (-.10, .03, -.16), (-.06, .05, -.30)], .0035, n=5)]).parent = mono; OWN.pop("monocle"); nb = own("notebook", anim(empty())); join([box(m["leather"], .17, .02, .23, bev=.004), box(m["cream"], .155, .012, .215, loc=(0, .013, 0), bev=.002)]).parent = nb
     def f(t):
