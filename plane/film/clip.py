@@ -29,7 +29,7 @@ def tree(e):
     return e[4]
 OK = {("upperarm", "torso"), ("forearm", "upperarm"), ("hand", "forearm"), ("shin", "thigh"), ("thigh", "torso")}
 for f in range(k0 * step, n, step * n0):
-    fn(f / FPS); bpy.context.view_layer.update(); C = {}; hid = {o for o, on in VIS.items() if not on}
+    print("AT", f, n, flush=True); fn(f / FPS); bpy.context.view_layer.update(); C = {}; hid = {o for o, on in VIS.items() if not on}
     def shown(o):
         q = o
         while q:

@@ -6,4 +6,4 @@ go() { for s in "$@"; do for try in 1 2 3; do $PY render.py $s --w $W --spp $SPP
 go hook bet no fine mistake loop flight & go landing top again jail theft second & wait
 (cd ../audio && $PY mix.py --music raw/jazz11.mp3 > ../out/mix.log 2>&1); DST=$F $PY finish.py --crf 20 --out ../../output/plane_bar.mp4 && echo FILM DONE
 # keep the result even if nobody is there to collect it
-cd ../.. && git add -f output/plane_bar.mp4 && git commit -qm "Plane outside a bar: final film" -- output/plane_bar.mp4 && for i in 1 2 3 4; do git push -q && break; sleep 15; done
+cd ../.. && git add -f output/plane_bar.mp4 && git commit -qm "Plane outside a bar: final film" -- output/plane_bar.mp4 && for i in 1 2 3 4; do git push -q -u origin HEAD:claude/confident-cray-mohsy9 && break; sleep 15; done
