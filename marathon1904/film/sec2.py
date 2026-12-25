@@ -17,6 +17,9 @@ GENT = dict(tone=(.74, .48, .37), hair=(.05, .04, .035), eye=(.10, .09, .07), st
 OFFI = dict(tone=(.72, .42, .32), hair=(.52, .50, .46), eye=(.14, .20, .26), style="short", hat="boater", stache="walrus", coat="suit", cols=((.10, .11, .13), (.09, .09, .10)), tie=(.05, .08, .25), pat="pin", seed=47, sit=True, fat=1.22, drunk=.5,
             face=dict(w=1.10, l=.04, jaw=.26, chin=.05, ridge=.09, jowl=.15), nshape="bulb", nose=1.15, stub=.1, hs=.86, leg=1.18, sh=1.20, es=.78, browt=1.5)
 # ---------- helpers ----------
+_sweat = sweat
+def drops(): return mat("sweat", (.80, .92, .98), .06, coat=1, spec=1, emit=.10, alpha=.75)
+def sweat(ch, pts): drops(); _sweat(ch, pts)          # clear drops; the glassy ones turn into black dots at draft quality
 def heading(rz): return Vector((math.sin(rz), -math.cos(rz), 0))
 def go(c, t, p0, rz=0., arms=None, **g):
     """Walk or run in a straight line from p0 in the direction the figure faces. Returns pose arguments."""
@@ -125,7 +128,7 @@ def s201():
     def f(t):
         u = U(t); w = u + 6.5; life(u, t); A.at(u); B.at(u)
         k = go(s, w, (3.55, -1.15, 0), -pi / 2 + .28, f=.95, st=.17, lift=.06, run=False, lean=.02); no = ss(4.7, 5.0, t) * (1 - ss(6.2, 6.6, t)) * math.sin((t - 4.7) * 8.5)
-        s.pose(**{**k, "head": (-.04, .03 * math.sin(3 * t), .42 + .30 * no), "look": (.30, .05), "lid": blink(t), "brow": .5, "mouth": "smile" if t < 4.7 else "flat"})
+        k["R"] = (-.49, k["R"][1], k["R"][2]); s.pose(**{**k, "head": (-.04, .03 * math.sin(3 * t), .42 + .30 * no), "look": (.30, .05), "lid": blink(t), "brow": .5, "mouth": "smile" if t < 4.7 else "flat"})
         C = Vector(k["loc"]) + Matrix.Rotation(k["rz"], 3, "Z") @ Vector((.40, -.28, 1.22 + .012 * math.sin(6 * w))); ax = Vector((.04 * math.sin(1.7 * t) + .05, .02, 1)); b.location = C; b.rotation_mode = "QUATERNION"; b.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(ax.normalized()); grasp(s, "L", C, ax, Matrix.Rotation(k["rz"], 3, "Z") @ Vector((-.9, -.35, 0)), .010, pole=(.9, .3, -.6))
         k = go(g, w, (-5.3, -.60, 0), pi / 2 - .10, f=.95, st=.19, lift=.06, run=False, lean=.02); g.pose(**{**k, "head": (-.10, .02, -.30), "look": (-.35, .25), "lid": blink(t, 2.2, .9), "brow": .7, "mouth": "smile" if t < 3 else "o"})
         x = kf(t, (0, -3.4), (2.0, -2.7), (6.7, 1.0)); cam.at((x, -5.6 + .2 * math.sin(t * .4), 1.55), (x * .72 + .35, .4, 1.95 - .10 * ss(2, 6, t)), t=t)
@@ -133,13 +136,13 @@ def s201():
 # ---------- 202: the sign and the arrow ----------
 def s202():
     m = M(); set_fair(m); light_warm((-1.4, .4, 1.8), .8); cam = Cam(45, 4); life = fairlife(); A = Stroll(m, 4.0 - 1.05, 1, (4, 1, 9), -6.5, 1.9); e = OWN["sign"][0]; ar = [c for c in e.children if c.type == "EMPTY"][0]; anim(ar)
-    r = Char(**OLD); own("runner40", r.root); sweat(r, [(-.10, .24, .013), (.15, .20, .012)]); bulb = m["bulb"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]; piv = Vector((-.29, 0, .03)) * 1.35
+    r = Char(**OLD); own("runner40", r.root); sweat(r, [(-.10, .24, .013), (.15, .20, .012)]); bulb = m["bulb"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]; piv = Vector((-.29, 0, .03)) * 1.35; light("AREA", (-.2, .6, 1.0), 14, (1, .82, .62), .7, target=(-.8, 2.05, 1.4))
     N0 = Vector(ar.location) + Euler((0, .13, 0)).to_matrix() @ piv
     def f(t):
         life(t, t); A.at(t); bulb.default_value = 7 + 4 * math.sin(t * 9) * (1 if t < 2.2 else .4)
         q = t - 2.95; a = .13 if q < 0 else .13 + 1.16 * (1 - math.exp(-2.4 * q) * math.cos(2 * pi * 1.35 * q)); R = Euler((0, a, 0)).to_matrix(); ar.rotation_euler = (0, a, 0); ar.location = N0 - R @ piv; ar.location.y = N0.y - .012
-        k, v = gait(r, t, f=1.5, st=.0, lift=.26, lean=.0); st = ss(3.0, 3.2, t); r.pose(loc=(-.62, 2.05, 0), rz=-.22, **{**k, "hz": k["hz"] + .02}, head=(-.02 + .10 * st, .22 * st, -.06), look=(-.15, -.05 - .15 * st), brow=.3 + .5 * st, lid=blink(t), mouth="o" if t > 3.05 else "open", mo=.5)
-        p = kf(t, (0, (-1.95, -3.5, 1.95)), (1.75, (-1.62, -2.30, 2.02)), (2.7, (-1.22, -2.35, 1.28)), (4.1, (-1.12, -2.15, 1.22))); g = kf(t, (0, (-1.42, .5, 2.02)), (1.75, (-1.42, .5, 2.06)), (2.7, (-1.02, .55, 1.20)), (4.1, (-.98, .55, 1.12))); fo = kf(t, (2.6, 2.95), (3.3, 2.9), (3.9, 3.3))
+        k, v = gait(r, t, f=1.5, st=.0, lift=.26, lean=.0); st = ss(3.0, 3.2, t); r.pose(loc=(-.80, 2.05, 0), rz=-.16, **{**k, "hz": k["hz"] + .02}, head=(-.02 + .10 * st, .22 * st, -.06), look=(-.15, -.05 - .15 * st), brow=.3 + .5 * st, lid=blink(t), mouth="o" if t > 3.05 else "open", mo=.5)
+        p = kf(t, (0, (-1.95, -3.5, 1.95)), (1.75, (-1.62, -2.30, 2.02)), (2.7, (-1.22, -2.45, 1.08)), (4.1, (-1.16, -2.35, .98))); g = kf(t, (0, (-1.42, .5, 2.02)), (1.75, (-1.42, .5, 2.06)), (2.7, (-1.02, .55, 1.17)), (4.1, (-.98, .55, 1.15))); fo = kf(t, (2.6, 2.95), (3.3, 2.9), (3.9, 3.3))
         cam.at(p, g, None if t < 2.6 else fo, t=t)
     return f
 # ---------- 203: the victim ----------
@@ -159,7 +162,7 @@ def thermometer(m):
     for i in range(26): L.append(box(m["ink"], .13 if i % 5 == 0 else .07, .006, .012, loc=(.155 if i % 5 == 0 else .125, -.038, .98 + i * 1.6 / 25), bev=0))
     join(L).parent = e; red = mat("merc", (.70, .012, .012), .12, coat=1, emit=.25)
     for i, n in enumerate(("50", "60", "70", "80", "90", "100")): text(n, m["ink"] if i < 4 else mat("thred", (.55, .02, .02), .7), .115 if i < 4 else .15, e, (-.19, -.038, .98 + i * .32), (pi / 2, 0, 0), "rye.ttf", .001)
-    lathe(smoothprof([(.05, 0), (.052, .1), (.052, 1.78), (.03, 1.83), (.002, 1.84)], 3), m["glass"], 20, parent=e, loc=(0, -.075, .86)); bl = anim(ball(red, .115, e, (0, -.085, .78), n=24)); col = anim(cyl(red, .034, 1., e, (0, -.075, .80), n=16)); dr = [anim(ball(red, .022, e, (0, 0, 0), n=10)) for _ in range(9)]
+    bl = anim(ball(red, .115, e, (0, -.085, .78), n=24)); col = anim(cyl(red, .046, 1., e, (0, -.075, .80), n=16)); dr = [anim(ball(red, .022, e, (0, 0, 0), n=10)) for _ in range(9)]
     def put_(v, t=0): col.scale = (1, 1, .18 + v * 1.6); bl.scale = (1 + .10 * max(0, v - .75) * math.sin(t * 40),) * 3
     return e, put_
 def s204():
@@ -182,7 +185,7 @@ def s204():
     return f
 # ---------- 205: twenty-five miles of hills and dust ----------
 def s205():
-    m = M(); S = Vector((-.75, .75, .62)); sky(S, hor=(.95, .74, .48), mid=(.36, .56, .80), top=(.07, .22, .55), cloud=(1, .93, .82), amt=.9, strength=.85); sun(S, 9.5, (1, .78, .48)); cam = Cam(50, 6); light("AREA", (12, -14, 16), 5200, (1, .84, .68), 12, target=(0, 6, 0))
+    m = M(); S = Vector((-.75, .75, .62)); sky(S, hor=(.95, .74, .48), mid=(.36, .56, .80), top=(.07, .22, .55), cloud=(1, .93, .82), amt=.9, strength=.85); sun(S, 9.5, (1, .78, .48)); cam = Cam(62, 6); light("AREA", (12, -14, 16), 5200, (1, .84, .68), 12, target=(0, 6, 0))
     px = lambda y: 5.2 * math.sin(y * .075 + .4) * ss(-14, 30, y) + 1.8 * math.sin(y * .16 + 1); pz = lambda y: 2.1 * math.sin(y * .115 - 1.2) + 1.0 * math.sin(y * .05) + .035 * max(0, y)
     def H(x, y): d = abs(x - px(y)); s = ss(2.4, 13, d); return pz(y) - .10 * (d < 2.0) + s * (3.4 * noise.noise(Vector((x * .055, y * .055, 7))) + 1.4 * noise.noise(Vector((x * .13, y * .13, 2))) + .010 * d * d * (1 - ss(40, 70, d))) + .10 * ss(2.0, 2.6, d)
     n = 230; v = [(x, y, H(x, y)) for y in np.linspace(-14, 110, n) for x in np.linspace(-60, 60, n)]; mesh("ground", v, grid_faces(n, n, False), mat("grassf", (.17, .20, .045), .95, vary=.9, vscale=.35, col2=(.42, .33, .10)), True)
@@ -195,11 +198,11 @@ def s205():
     for sd in (-1, 1):
         for i in range(52): y = -10 + i * 1.9; p, q = [Vector((px(b) + sd * 2.9, b, H(px(b) + sd * 2.9, b))) for b in (y, y + 1.9)]; box(m["wood"], .11, .11, 1.0, loc=p + Vector((0, 0, .45))); [rod(m["wood"], p + Vector((0, 0, z)), q + Vector((0, 0, z)), .035, 5) for z in (.45, .8)]
     cy = [flip(s, 8, 1.6, st=.27) for s in (HICKS0, LORZ, TAU, GREEK, SLIM, FELIX)]; F = []
-    for i in range(24): q = i // 3; F.append((Far(cy[(i * 5 + q) % 6], rs.random()), q * 1.55 + rs.uniform(-.15, .15), (i % 3 - 1) * 1.12 + rs.uniform(-.12, .12))); own("r%d" % i, F[-1][0].o)
+    for i in range(24): q = i // 3; F.append((Far(cy[(i * 5 + q) % 6], rs.random()), q * 1.55 + rs.uniform(-.15, .15), (i % 3 - 1) * 1.22 + rs.uniform(-.06, .06))); own("r%d" % i, F[-1][0].o)
     D = Smoke(46, (.93, .72, .47), .55, 3.4, 4); Y0 = 27.; V = 1.95
     def f(t):
         for r, dy, dx in F: y = Y0 + dy - V * t; s = (px(y + .1) - px(y - .1)) / .2; a = math.atan2(-s, 1); c = math.cos(a); z = (pz(y + .1) - pz(y - .1)) / .2; r.at(t, (px(y) + dx, y, pz(y) + .02), a, math.atan(z * c) * 1.)
-        y = Y0 + 6; cam.at((kf(t, (0, 7.5), (3.5, 4.2)), kf(t, (0, -7), (3.5, -3.5)), kf(t, (0, 13.5), (3.5, 10.5))), (px(26) * .6, kf(t, (0, 31), (3.5, 25)), 1.5), 32, t=t)
+        y = Y0 + 6; cam.at((kf(t, (0, 7.5), (3.5, 4.2)), kf(t, (0, -7), (3.5, -3.5)), kf(t, (0, 13.5), (3.5, 10.5))), (px(26) * .6, kf(t, (0, 31), (3.5, 25)), 1.5), 32, t=t, lens=kf(t, (0, 62), (3.5, 84)))
         D.at(t, cam, lambda te, i: (px(Y0 + (i % 9) * 1.6 - V * te) + math.sin(i * 3.3) * 1.6, Y0 + 1.2 + (i % 9) * 1.6 - V * te, pz(Y0 + (i % 9) * 1.6 - V * te) + .25), (.55, .5, .55), (.5, 2.1), .5)
     return f
 # ---------- 206: officials share the road ----------
@@ -207,13 +210,13 @@ def cough(t, f=1.25, ph=0.): q = (t * f + ph) % 1; return math.exp(-((q - .25) /
 def s206():
     m = M(); set_road(m); cam = Cam(42, 3.6); mo = Motor(m); o = Char(**OFFI); own("official", o.root); R = [("no7", RUN5, .92, -.55, 0.), ("no12", SLIM, 1.95, .75, .35), ("no13", GREEK, .95, 2.1, .6), ("no35", TAU, 2.05, 3.2, .15)]; C = []
     for n, s, x, y, ph in R: c = Char(**s); own(n, c.root); C.append(c); sweat(c, [(-.13, .22, .014), (.14, .20, .013)])
-    key = [light("AREA", (2.6, -6.5, 3.2), 260, (1, .84, .68), 3), light("AREA", (-3.4, -5, 2.2), 70, (.66, .78, 1), 2.6)]; Y0 = 13.; D = Smoke(34, (.93, .70, .44), .62, 2.6, 5); D2 = Smoke(16, (.93, .72, .47), .60, 2.2, 8)
+    key = [light("AREA", (2.6, -6.5, 3.2), 260, (1, .84, .68), 3), light("AREA", (-3.4, -5, 2.2), 70, (.66, .78, 1), 2.6)]; Y0 = 13.; D = Smoke(34, (.93, .70, .44), .62, 2.6, 5); D2 = Smoke(12, (.93, .72, .47), .42, 2.2, 8)
     def f(t):
-        _, V = gait(C[0], 0, f=1.6, st=.27); V = 1.75; y = Y0 - V * t; nb = .014 * nz(t * 6, 2) + .006 * math.sin(t * 40); O = Vector((-1.22, y, .012 * nz(t * 5, 4) + .012)); mo.at(O, nb, V * t, head=(-.02, 0, .10 + .25 * ss(2.4, 2.8, t) * (1 - ss(3.8, 4.1, t))), look=(.05, 0), lid=max(.15, blink(t)))
-        pu = .5 + .5 * math.sin(2 * pi * 1.3 * t); o.pose(loc=tuple(O + Vector((.12, 1.12, .585 + nb))), rz=.18, lean=(-.06 + .05 * pu, .04 * math.sin(2 * t), 0), head=(.05, .05 * math.sin(3 * t), .55 - .25 * ss(3.4, 3.9, t)), look=(.30, -.10), lid=max(.05, blink(t, 2.4, 1.2)), brow=.8, mouth="open", mo=.5 + .5 * pu, fL=(.13, -.46, .20), fR=(-.13, -.46, .20), R=(-.40, -.02, .10), pR=(-1, .3, .2))
-        w = wmat(o.tor) @ Vector((.36, -.20, .72 + .07 * pu)); palm(o, "L", w, (.15, -.25, 1), (.2, -1, .1), pole=(1, .2, -.5))
+        _, V = gait(C[0], 0, f=1.6, st=.27); V = 1.75; y = Y0 - V * t; nb = .005 * nz(t * 6, 2) + .002 * math.sin(t * 40); O = Vector((-1.22, y, .012 * nz(t * 5, 4) + .012)); mo.at(O, nb, V * t, head=(-.02, 0, .10 + .25 * ss(2.4, 2.8, t) * (1 - ss(3.8, 4.1, t))), look=(.05, 0), lid=max(.15, blink(t)))
+        pu = .5 + .5 * math.sin(2 * pi * 1.3 * t); o.pose(loc=tuple(O + Vector((.12, 1.12, .695 + nb))), rz=.06, lean=(-.06 + .05 * pu, .04 * math.sin(2 * t), 0), head=(.05, .05 * math.sin(3 * t), .55 - .25 * ss(3.4, 3.9, t)), look=(.30, -.10), lid=max(.05, blink(t, 2.4, 1.2)), brow=.8, mouth="open", mo=.5 + .5 * pu, fL=(.13, -.46, .36), fR=(-.13, -.46, .36), R=(-.40, -.02, .10), pR=(-1, .3, .2))
+        w = wmat(o.tor) @ Vector((.52, -.16, .66 + .06 * pu)); palm(o, "L", w, (.35, -.25, 1), (.2, -1, .1), pole=(1, .2, -.5))
         for (n, s, x, dy, ph), c in zip(R, C):
-            q = cough(t, 1.15, ph) * ss(.5, 1.4, t); f_ = V / (4 * .25 * c.root.scale.x); k = go(c, t, (x, Y0 + dy, .02), 0, f=f_, st=.25, ph=ph, lean=.14 + .20 * q); hd = .05 + .30 * q; X = k["loc"][0]
+            q = cough(t, 1.15, ph) * ss(.5, 1.4, t); f_ = V / (4 * .25 * c.root.scale.x); k = go(c, t, (x, Y0 + dy, .028), 0, f=f_, st=.25, ph=ph, lean=.14 + .20 * q); hd = .05 + .30 * q; X = k["loc"][0]
             c.pose(**{**k, "head": (hd, .05 * math.sin(4 * t + ph), -.16 + .10 * math.sin(t + 5 * ph)), "look": (-.30, .10), "lid": max(.25 + .7 * min(1, q), blink(t)), "brow": .7, "brang": -.45, "mouth": "o" if q > .35 else ("open" if s is not SLIM else "wavy"), "mo": 1.2 if q > .35 else .8})
         cam.at((1.55 - .25 * t / 5, y - 4.7 + .35 * t / 5, 1.55), (-.02, y + .3, 1.38), 4.9, t=t); [setattr(l, "location", Vector((a, y + b, c_))) for l, (a, b, c_) in zip(key, ((2.6, -6.5, 3.2), (-3.4, -5, 2.2)))]
         for l in key: l.rotation_euler = (Vector((0, y, 1.3)) - l.location).to_track_quat("-Z", "Y").to_euler()
@@ -235,23 +238,23 @@ def scoreboard(m):
     return e, put_
 def sitdown(c, t, q, p, rz, look=0., ph=0.):
     """Pose arguments: from standing (q=0) to sitting on the ground with legs out (q=1)."""
-    z = c.hipz - .185; return dict(loc=p, rz=rz, hz=-z * q - .03, hy=.05 * q, lean=(-.22 * q + .35 * math.sin(pi * q) + .02 * math.sin(3 * t + ph), .03 * math.sin(1.5 * t), 0), fL=(.17, -(.62 * c.leg / 1.2) * q - .05, .0, -.35 * q), fR=(-.17, -(.60 * c.leg / 1.2) * q + .05, .0, -.35 * q), head=(-.25 * q + .10 * math.sin(2.6 * t + ph), .12 * math.sin(1.2 * t), look), L=(.40, .16 * q - .05, .02 - .10 * q), R=(-.40, .16 * q - .05, .02 - .10 * q), pL=(.8, .6, .2), pR=(-.8, .6, .2))
+    z = c.hipz - .185; W = .40 + .45 * max(0, c.fat - 1.05); return dict(loc=p, rz=rz, hz=-z * q - .03, hy=.05 * q, lean=(-.22 * q + .35 * math.sin(pi * q) + .02 * math.sin(3 * t + ph), .03 * math.sin(1.5 * t), 0), fL=(.17, -(.62 * c.leg / 1.2) * q - .05, .0, -.35 * q), fR=(-.17, -(.60 * c.leg / 1.2) * q + .05, .0, -.35 * q), head=(-.25 * q + .10 * math.sin(2.6 * t + ph), .12 * math.sin(1.2 * t), look), L=(W, .16 * q - .05, .02 - .10 * q), R=(-W, .16 * q - .05, .02 - .10 * q), pL=(.8, .6, .2), pR=(-.8, .6, .2))
 def s207():
     m = M(); set_road(m); cam = Cam(40, 5); V = 1.7; Y0 = 12.; h = Char(**HICKS0); own("hicks", h.root); a = Char(**OLD); own("no40", a.root); b = Char(**RUN5); own("no7", b.root); g = Char(**SLIM); own("no12", g.root); d = Char(**GREEK); own("no13", d.root)
     for c in (h, a, b, g, d): sweat(c, [(-.13, .22, .014), (.14, .20, .013), (.02, .25, .012)])
-    e, sb = scoreboard(m); own("board", e); e.location = (3.55, 5.2, .10); e.rotation_euler = (0, 0, -.22); D = Smoke(26, (.93, .70, .44), .5, 2.4, 5); K = [light("AREA", (0, 0, 3), 260, (1, .84, .68), 3), light("AREA", (0, 0, 2.2), 60, (.66, .78, 1), 2.6)]
-    light("AREA", (1.6, -1.0, 3.6), 120, (1, .84, .68), 2, target=(3.5, 5.2, 2.0))
+    e, sb = scoreboard(m); own("board", e); e.location = (3.35, 12.3, .10); e.rotation_euler = (0, 0, -.22); D = Smoke(26, (.93, .70, .44), .5, 2.4, 5); K = [light("AREA", (0, 0, 3), 260, (1, .84, .68), 3), light("AREA", (0, 0, 2.2), 60, (.66, .78, 1), 2.6)]
+    light("AREA", (1.6, 6.5, 3.6), 120, (1, .84, .68), 2, target=(3.35, 12.3, 2.0))
     def run(c, t, x, dy, ph, t1):  # runs until t1, then keeps the place
-        f_ = V / (4 * .25 * c.root.scale.x); return go(c, min(t, t1), (x, Y0 + dy, .02), 0, f=f_, st=.25, ph=ph, lean=.16)
+        f_ = V / (4 * .25 * c.root.scale.x); return go(c, min(t, t1), (x, Y0 + dy, .028), 0, f=f_, st=.25, ph=ph, lean=.16)
     def f(t):
         sb([(0, "32"), (.25, "29"), (.5, "25"), (.75, "21"), (1.0, "18"), (1.25, "15"), (1.5, "14")], t); tired = dict(brow=.7, brang=-.45, mouth="open")
         k = run(h, t, -.10, 0, 0, 99); h.pose(**{**k, "head": (.02, .04 * math.sin(4 * t), .04 - .30 * ss(1.2, 1.6, t) * (1 - ss(2.4, 2.8, t)) + .35 * ss(3.0, 3.3, t) * (1 - ss(4.2, 4.6, t))), "look": (-.3 * ss(1.2, 1.5, t) * (1 - ss(2.4, 2.7, t)) + .3 * ss(3.0, 3.2, t) * (1 - ss(4.2, 4.5, t)), 0), "lid": max(.22, blink(t)), "brow": -.3, "brang": .2, "mouth": "flat"})
-        for c, x, dy, ph, t1, rz, lk in ((a, -1.62, -.3, .3, .55, -.35, .3), (d, 1.55, .9, .7, 1.75, .30, -.2)):
+        for c, x, dy, ph, t1, rz, lk in ((a, -2.05, .6, .3, .55, .30, .3), (d, 1.75, -1.4, .7, 1.75, -.25, -.2)):
             k = run(c, t, x, dy, ph, t1); q = ss(t1 + .05, t1 + .75, t); u = ss(t1, t1 + .15, t); s = sitdown(c, t, q, k["loc"], rz * q, lk * q, ph); c.pose(**{**mix(k, s, u), **tired, "mo": .5 + .4 * abs(math.sin(5 * t)), "lid": max(.35, blink(t, 2, ph))})
-        for c, x, dy, ph, t1, sd in ((b, 1.28, -1.1, .5, 1.15, 1), (g, -1.35, 1.35, .15, 2.7, -1)):   # these two lie down
+        for c, x, dy, ph, t1, sd in ((b, 1.05, .5, .5, 1.15, -1), (g, -1.05, 1.35, .15, 2.7, 1)):   # these two lie down
             k = run(c, t, x, dy, ph, t1); q = ss(t1 + .05, t1 + .80, t); u = ss(t1, t1 + .15, t); B = .03 * math.sin(4 * t + ph) * q; s = dict(loc=k["loc"], hz=-.03, lean=(0, 0, 0), fL=(.16, .0, 0), fR=(-.16, .0, 0), L=(.44, .02, .26 + .3 * q), R=(-.44, .02, .22 + .2 * q), pL=(.6, .5, -.4), pR=(-.6, .5, -.4), head=(-.05 + B, 0, .35 * sd * q))
             c.pose(**{**mix(k, s, u), **tired, "mo": .7 + .3 * math.sin(5 * t), "lid": max(.3 + .55 * ss(t1 + .8, t1 + 1.2, t), blink(t))}); an = -(pi / 2) * q * q; c.root.rotation_euler = (an, 0, 0); c.root.location.z += .235 * c.root.scale.x * math.sin(-an); c.root.location.y += 0
-        y = Y0 - V * t; cam.at((kf(t, (0, .75), (5.65, .35)), y - 5.0 + .9 * t / 5.65, 1.55 + .25 * ss(1, 5, t)), (kf(t, (0, .95), (2.0, .55), (5.65, .0)), y + 1, kf(t, (0, 1.55), (5.65, 1.22))), 5.2, t=t)
+        y = Y0 - V * t; cam.at((kf(t, (0, .75), (5.65, .35)), y - 5.0 + .9 * t / 5.65, 1.55 + .25 * ss(1, 5, t)), (kf(t, (0, 1.05), (2.0, .75), (5.65, .25)), y + 1, kf(t, (0, 1.55), (5.65, 1.22))), 5.2, t=t)
         for l, p in zip(K, ((-2.8, -5.5, 3.3), (3.4, -4.5, 2.2))): l.location = Vector((p[0], y + p[1], p[2])); l.rotation_euler = (Vector((0, y + .6, 1.1)) - l.location).to_track_quat("-Z", "Y").to_euler()
         D.at(t, cam, lambda te, i: ((-1.4, -.1, 1.3, .5)[i % 4], Y0 - V * te + .6 + (i % 3) * 1.0, .1), (.25, .5, .25), (.25, .95), .25)
     return f
