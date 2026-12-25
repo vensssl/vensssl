@@ -130,7 +130,7 @@ def s201():
         k = go(s, w, (3.55, -1.15, 0), -pi / 2 + .28, f=.95, st=.17, lift=.06, run=False, lean=.02); no = ss(4.7, 5.0, t) * (1 - ss(6.2, 6.6, t)) * math.sin((t - 4.7) * 8.5)
         k["R"] = (-.49, k["R"][1], k["R"][2]); s.pose(**{**k, "head": (-.04, .03 * math.sin(3 * t), .42 + .30 * no), "look": (.30, .05), "lid": blink(t), "brow": .5, "mouth": "smile" if t < 4.7 else "flat"})
         C = Vector(k["loc"]) + Matrix.Rotation(k["rz"], 3, "Z") @ Vector((.40, -.28, 1.22 + .012 * math.sin(6 * w))); ax = Vector((.04 * math.sin(1.7 * t) + .05, .02, 1)); b.location = C; b.rotation_mode = "QUATERNION"; b.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(ax.normalized()); grasp(s, "L", C, ax, Matrix.Rotation(k["rz"], 3, "Z") @ Vector((-.9, -.35, 0)), .010, pole=(.9, .3, -.6))
-        k = go(g, w, (-5.3, -.60, 0), pi / 2 - .10, f=.95, st=.19, lift=.06, run=False, lean=.02); g.pose(**{**k, "head": (-.10, .02, -.30), "look": (-.35, .25), "lid": blink(t, 2.2, .9), "brow": .7, "mouth": "smile" if t < 3 else "o"})
+        k = go(g, w, (-4.55, -.60, 0), pi / 2 - .10, f=.95, st=.19, lift=.06, run=False, lean=.02); g.pose(**{**k, "head": (-.10, .02, -.30), "look": (-.35, .25), "lid": blink(t, 2.2, .9), "brow": .7, "mouth": "smile" if t < 3 else "o"})
         x = kf(t, (0, -3.4), (2.0, -2.7), (6.7, 1.0)); cam.at((x, -5.6 + .2 * math.sin(t * .4), 1.55), (x * .72 + .35, .4, 1.95 - .10 * ss(2, 6, t)), t=t)
     return f
 # ---------- 202: the sign and the arrow ----------
