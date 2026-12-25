@@ -50,11 +50,11 @@ def s_finish():
     btl = bottle(m); own("bottle", btl); vial = bottle(m, "", .15, .024); own("vial", vial); vial.parent = b.tor; vial.location = b.front(-.135, .315, .034) + Vector((0, 0, -.045)); vial.rotation_euler = (.0, .10, 0); patch(b.cloth, lambda u, v: b.front(-.135 + (u - .5) * .085, .27 + .07 * v, .004 + .066 * math.sin(clamp(u, .001, .999) * pi) ** .5), 16, 6, b.tor, .004)
     sk = text("X", m["ink"], .03, vial, (0, -.0258, .048), (pi / 2, 0, 0), "rye.ttf", .0004)
     light("AREA", (-3.2, -4.5, 3.4), 170, (1, .84, .68), 3.2, target=(0, 0, 1.2)); light("AREA", (0, 4.5, 7), 900, (1, .80, .58), 9, target=(0, 14, 2.5)); light("AREA", (3.4, -2.6, 1.6), 40, (.62, .74, 1), 2.5, target=(0, 0, 1.2))
-    dust(cp, ((-4.5, 4.5), (2.2, 8), (.0, .4)), 16, (.8, 1.5), 2, (.95, .66, .40), a=.30); dust(cp, ((-2.4, 2.4), (.95, 1.9), (.05, .2)), 12, (.4, .7), 4, (.95, .66, .40), a=.35)
+    dust(cp, ((-4.5, 4.5), (2.0, 3.6), (.0, .1)), 12, (.5, .8), 2, (.95, .66, .40), a=.30); dust(cp, ((-2.4, 2.4), (.95, 1.9), (.05, .2)), 12, (.4, .7), 4, (.95, .66, .40), a=.35)
     def f(t):
-        h.pose(loc=(0, 0, .02), lean=(.10, .10, 0), hz=-.13, head=(-.16, .30, .10), look=(.25, .30), lid=.42, brow=.6, brang=-.42, mouth="open", mo=.72, hl=(.0, -.75, 0), hr=(0, .75, 0), L=(.55, -.10, .46), R=(-.55, -.10, .52), pL=(.2, .3, -1), pR=(-.2, .3, -1), fL=(.10, -.16, .0, -.1), fR=(-.10, .28, .07, .95)); h.eyes["L"].rotation_euler = (.22, 0, -.28)
-        a.pose(loc=(1.17, .06, 0), rz=-.34, lean=(.14, .13, 0), head=(-.04, -.02, -.34), look=(-.35, -.05), brow=.7, brang=-.35, mouth="flat", fL=(.15, -.20, 0), fR=(-.14, .16, .04, .5), hz=-.03)
-        b.pose(loc=(-1.03, .08, 0), rz=.26, lean=(.12, -.12, 0), head=(-.06, .04, -.10), look=(.15, .05), lid=.12, brow=.5, brang=-.12, mouth="grin", fL=(.12, .16, .04, .5), fR=(-.14, -.2, 0), hz=-.04)
+        h.pose(loc=(0, 0, .02), lean=(.10, .10, 0), hz=-.13, head=(-.16, .30, .10), look=(.25, .30), lid=.42, brow=.6, brang=-.42, mouth="open", mo=.72, hl=(.0, -.75, 0), hr=(0, .75, 0), L=(.55, -.10, .46), R=(-.55, -.10, .52), pL=(.2, .3, -1), pR=(-.2, .3, -1), fL=(.10, -.16, .0, -.1), fR=(-.10, .28, .0, .95)); h.eyes["L"].rotation_euler = (.22, 0, -.28)
+        a.pose(loc=(1.17, .06, 0), rz=-.34, lean=(.14, .13, 0), head=(-.04, -.02, -.34), look=(-.35, -.05), brow=.7, brang=-.35, mouth="flat", fL=(.15, -.20, 0), fR=(-.14, .16, .0, .5), hz=-.03)
+        b.pose(loc=(-1.03, .08, 0), rz=.26, lean=(.12, -.12, 0), head=(-.06, .04, -.10), look=(.15, .05), lid=.12, brow=.5, brang=-.12, mouth="grin", fL=(.12, .16, .0, .5), fR=(-.14, -.2, 0), hz=-.04)
         p, d = seg(h, "L", 1, .30); grasp(a, "R", p, d, (-.1, -.25, 1), .050, pole=(-.2, .6, -1))
         p, d = seg(h, "R", 1, .30); grasp(b, "L", p, d, (.1, -.25, 1), .050, pole=(.2, .6, -1))
         C = Vector((1.62, -.38, 1.02)); ax = Vector((.12, -.10, 1)); put(btl, C, ax, .12); grasp(a, "L", C, ax, (-.55, -.6, 0), .046, pole=(.8, .5, -.6))
@@ -137,8 +137,8 @@ def s_cast():
     light("AREA", (-4, -5, 5), 520, (1, .86, .70), 3, target=(0, 0, 1.2)); light("AREA", (5, -3, 3), 130, (.62, .74, 1), 3, target=(0, 0, 1.2)); light("AREA", (0, 1.3, 4.6), 260, (1, .75, .5), 5, target=(0, -.4, 1.2))
     ex = dict(driver=dict(mouth="flat", brow=-.3, brang=.2), trainer1=dict(mouth="flat", brow=.1, brang=.12), hicks=dict(mouth="frown", brow=.4, brang=-.35, lid=.42), trainer2=dict(mouth="smile", brow=.5, brow2=.0, lid=.25), lorz=dict(mouth="grin", brow=.0, brow2=.7, lid=.25), felix=dict(mouth="smile", brow=.6), sullivan=dict(mouth="flat", brow=-.5, brang=.30), runner7=dict(mouth="open", mo=.7, brow=.5, brang=-.3))
     def f(t):
-        for i, (n, c) in enumerate(C): c.pose(loc=((i - 3.5) * .98, 0, 0), rz=-(i - 3.5) * .04, look=(0, 0), L=(.36 + .03 * (c.fat > 1.2), -.06, .02), R=(-.36 - .03 * (c.fat > 1.2), -.06, .02), **ex[n])
-        cam.at((0, -6.05, 1.35), (0, 0, 1.06), 5.75, t=t)
+        for i, (n, c) in enumerate(C): c.pose(loc=((i - 3.5) * .98, 0, 0), rz=-(i - 3.5) * .04, look=(0, 0), L=(.36 + .42 * (c.fat - 1), -.06, .04 + .1 * (c.fat > 1.2)), R=(-.36 - .42 * (c.fat - 1), -.06, .04 + .1 * (c.fat > 1.2)), pL=(1, .15, .1 if c.fat > 1.2 else -.5), pR=(-1, .15, .1 if c.fat > 1.2 else -.5), **ex[n])
+        cam.at((0, -6.75, 1.35), (0, 0, 1.12), 6.4, t=t)
     return f
 SHOTS = dict(cast=(5, s_cast), finish=(5, s_finish), car=(5, s_car), fair=(5, s_fair))
 EXPO = dict(finish=.30, car=.25, fair=.10)

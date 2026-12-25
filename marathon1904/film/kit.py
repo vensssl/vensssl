@@ -396,7 +396,7 @@ class Char:
                 for i in range(5): L.append(ball(fs, 1, ft, (sd * (-.042 + i * .022), -.165 + abs(i - .6) * .011, .026), None, (.0155 if i else .021, .024, .02 if i else .024), n=10))
                 if bare: L.append(ball(s.pant, 1, ft, (0, .01, .12), None, (.078, .078, .03), n=14))
             else:
-                lt = s.shoe if coat == "run" else leather; L = [ball(lt, 1, ft, (0, -.065, .055), None, (.075, .135, .06), n=20, fn=lambda p: Vector((p.x, p.y, max(p.z, -.7)))), lathe([(.072, .04), (.075, .1), (.078, .17), (.072, .175)] if not run else [(.072, .04), (.071, .09), (.066, .13), (.060, .135)], lt, 20, parent=ft), lathe([(.95, 0), (1, .25), (1, .8), (.95, 1)], mat("sole", (.035, .022, .015), .6), 32, parent=ft, loc=(0, -.065, 0), scale=(.077, .137, .028))]
+                lt = s.shoe if coat == "run" else leather; L = [ball(lt, 1, ft, (0, -.065, .055), None, (.075, .135, .06), n=20, fn=lambda p: Vector((p.x, p.y, max(p.z, -.7)))), lathe([(.080, .04), (.086, .1), (.092, .17), (.094, .185), (.080, .190)] if not run else [(.072, .04), (.071, .09), (.066, .13), (.060, .135)], lt, 20, parent=ft), lathe([(.95, 0), (1, .25), (1, .8), (.95, 1)], mat("sole", (.035, .022, .015), .6), 32, parent=ft, loc=(0, -.065, 0), scale=(.077, .137, .028))]
             if run:
                 sock = mat("sock", (.62, .58, .50) if coat == "run" else (.10, .075, .06), .9, sheen=.4, bump=(120, .5), stretch=(1, 1, .15)); lace = mat("lace", (.65, .6, .5), .8)
                 L += [ball(sock, .052, ft, (0, 0, .125), n=16)]; sk_ = lathe([(.044, -.262), (.046, -.22), (.064, -.125), (.069, -.12), (.069, -.098), (.060, -.095)], sock, 28, parent=sh, cap=False, fn=lambda p, a: Vector((p.x, p.y + .012 * math.exp(-((p.z + .1) / .06) ** 2), p.z)))
@@ -449,7 +449,7 @@ class Char:
             tube(hm, [on_face(sd * .122 + x, bz_ + .010 * math.cos(x * 20), .012) - bc for x in np.linspace(-.080, .080, 12)], th, b, n=10, flat=.75, taper=lambda q, sd=sd: .35 + .75 * math.sin(clamp((q if sd > 0 else 1 - q) * .70 + .24) * pi) ** .6)
             s.brow[k] = (b, bc, sd)
         # mouths, projected on the face
-        s.mouth = {}; lip = mat("lip%s" % (tone,), tuple(c * k for c, k in zip(tone, (.72, .60, .58) if tone[0] > tone[1] else (.92, .72, .72))), .4); dark = mat("mouthin", (.05, .008, .008), .5); tooth = mat("tooth", (.82, .78, .68), .25, coat=.4); tong = mat("tongue", (.55, .10, .09), .35)
+        s.mouth = {}; lip = mat("lip%s" % (tone,), tuple(c * k for c, k in zip(tone, (.72, .60, .58) if tone[0] > tone[1] else (.92, .72, .72))), .4); dark = mat("mouthin", (.05, .008, .008), .5); tooth = mat("tooth", (.82, .78, .68), .25, coat=.4); tong = mat("tongue", (.30, .075, .065), .5)
         MZ = -.168; mc = on_face(0, MZ)
         def shape(name, fn):
             g = anim(empty(H, mc)); fn(g); s.mouth[name] = g
@@ -464,13 +464,13 @@ class Char:
                     for a in A: x, z = out(a, k); v.append(on_face(x, MZ + z + bz(x), .0035) - mc)
                 mesh("mi", v, grid_faces(36, 4), dark, True, g)
                 if teeth: mesh("te", *_patch(lambda u, q: on_face((u - .5) * 2 * w * .78, MZ + h * top * lerp(.80, .22, q) * (1 - .35 * (2 * u - 1) ** 2) - (h * .55 * q if bend else 0) + bz((u - .5) * 2 * w * .78), .0075) - mc, 14, 5), tooth, True, g)
-                mesh("to", *_patch(lambda u, q: on_face((u - .5) * 2 * w * .58, MZ - h * lerp(.86, .40, q) * (1 - .3 * (2 * u - 1) ** 2 * (1 if q > .5 else 1)), .006 + .006 * math.sin(u * pi) * math.sin(q * pi)) - mc, 12, 6), tong, True, g)
+                if not bend: mesh("to", *_patch(lambda u, q: on_face((u - .5) * 2 * w * .58, MZ - h * lerp(.86, .40, q) * (1 - .3 * (2 * u - 1) ** 2 * (1 if q > .5 else 1)), .006 + .006 * math.sin(u * pi) * math.sin(q * pi)) - mc, 12, 6), tong, True, g)
                 tube(lip, [on_face(*(lambda p: (p[0], MZ + p[1] + bz(p[0])))(out(a, 1.02)), .003) - mc for a in A], .0095, g, closed=True, n=8) if 0 else tube(lip, [on_face(*(lambda p: (p[0], MZ + p[1] + bz(p[0])))(out(a, 1.0)), .001) - mc for a in A], .0055, g, closed=True, n=8)
             return f
         shape("open", openm(.095, .085, .45)); shape("o", openm(.045, .05, 1, False)); shape("grin", openm(.128, .068, .16, True, .050))
         # hair
         hm = hair_mat(hair); s.hair = hm
-        if style: fz.append(s._hair(H, hm, style, strands_n, hat))
+        if style: fz.append(s._hair(H, hm, style, int(strands_n * (2.1 if style in ("short", "slick", "crop") else 1)), hat))
         if isinstance(stache, str): s._stache(H, hm, stache)
         elif stache:
             for sd in (-1, 1): s._tuft(H, hm, [(on_face(sd * x, -.118 - x * x * 2.4, .006), Vector((sd * .8, -.35, -.55 + x))) for x in np.random.RandomState(seed).uniform(.004, .10, 260)], .055)
@@ -606,7 +606,7 @@ class Char:
             elif style == "side": d = nrm * .28 + Vector((-.9 if p.x < part else .9, -.1, .12)) + sw * .18; ln = .13; g = .9
             elif style == "back": d = nrm * .3 + Vector((0, 1, .1)) + sw * .15; ln = .12; g = .7
             elif style == "bald": d = nrm * .35 + Vector((0, .35, -.55)) + sw * .22; ln = .07; g = .5
-            elif style == "short": d = nrm * .30 + Vector((0, .55, .10 if p.z > .15 else -.45)) + sw * .16; ln = .062 if p.z > .16 else .036; g = .3
+            elif style == "short": d = nrm * .30 + Vector((0, .55, .10 if p.z > .15 else -.45)) + sw * .16; ln = .062 if p.z > .16 else .050; g = .3
             elif style == "crop": d = nrm * .8 + Vector((0, .3, 0)) + sw * .25; ln = .040; g = .1
             elif style == "slick": d = nrm * (.30 if p.z > .2 else .16) + Vector(((-.75 if p.x < .10 else .6) if p.z > .14 else 0, .55, .25 if p.y < -.12 and p.z > .2 else (-.1 if p.z > .14 else -.5))) + sw * .06; ln = .120 if p.z > .14 else .045; g = .35
             elif style == "bowl": d = nrm * .35 + Vector((0, 0, -.7)) + sw * .12; ln = .13; g = .9
