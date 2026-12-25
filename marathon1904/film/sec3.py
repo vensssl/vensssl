@@ -115,11 +115,11 @@ def s304():
     def f(t):
         k = go(r, t, (-1.55, 3.2, .02), 0, f=1.6, st=.26); r.pose(**{**k, "head": (0, 0, .30), "look": (.4, 0), "brow": .5, "brang": -.3, "mouth": "open", "mo": .5})
         T0 = .35; k, v = gait(c, min(t, T0), f=1.5, st=.24); y = .55 - v * min(t, T0); q = ss(T0, T0 + .25, t); h = abs(math.sin(2 * pi * 1.55 * (t - T0))) if t > T0 else 0; hp = -.30 * ss(.6, 2.8, t)
-        s = dict(hz=-.05 - .05 * (1 - h), lean=(.42, .04 * math.sin(6 * t), 0), fL=(.09, .0, 0, 0), twist=.32, fR=(-.15, -.38, .69 + .010 * math.sin(20 * t), .5), L=(.52, -.06, .42 + .14 * math.sin(11 * t)), R=(-.20, -.38, .06), pL=(.5, .4, -.9), hl=(0, -.4, 0)); k = mix(k, s, q)
+        s = dict(hz=-.05 - .05 * (1 - h), lean=(.42, .04 * math.sin(6 * t), 0), fL=(.09, .0, 0, 0), twist=.32, fR=(-.15, -.38, .69 + .010 * math.sin(20 * t), .5), L=(.52, -.06, .42 + .14 * math.sin(11 * t)), R=(-.46, -.22, .12), pL=(.5, .4, -.9), hl=(0, -.4, 0)); k = mix(k, s, q)
         c.pose(loc=(.10 + hp, y + .10 * math.sin(3 * t) * q, .02 + .13 * h * q), rz=.14, **k, head=(-.34 * q, .12 * math.sin(7 * t) * q, .06 - .3 * q), look=(.0, -.12 * q), lid=.55 if q > .5 else .15, brow=.5 * q, brang=-.55 * q, mouth="grin" if t < T0 else ("o" if (t * 2.3) % 1 < .5 else "wavy"), mo=1.5)
         if q >= 1:                                                                              # one hand holds the shin, the other arm flails for balance
             sh = wmat(c.legs["R"][1]); a = (sh.to_3x3() @ Vector((0, 0, -1))).normalized(); s0 = Matrix.Rotation(.14, 3, "Z")
-            for sd, z in (("R", -.10),): C = sh @ Vector((0, .006, z)); grasp(c, sd, C, a, s0 @ Vector((.8, .55, .1)), .066, pole=(1 if sd == "L" else -1, -.1, -.4))
+            for sd, z in (("R", -.10),): n_ = s0 @ Vector((.8, .55, .1)); n_ = (n_ - a * n_.dot(a)).normalized(); C = sh @ Vector((0, .006, z)) - n_ * .16 * (1 - ss(T0 + .25, T0 + .45, t)); grasp(c, sd, C, a, n_, .066, pole=(1 if sd == "L" else -1, -.1, -.4))
         cam.at((.55 - .2 * t / 3, -3.35 + .15 * t, 1.15), (.22 - .10 * t / 3, 0, 1.15), t=t); D.at(t, cam, lambda te, i: (-1.55, 3.2 - 1.75 * te, .1) if i % 2 else (.1 + hp, .0, .05), (.1, .3, .25), (.15, .6), .15)
     return f
 # ---------- 305, 309: he rides ----------
@@ -136,7 +136,7 @@ def s305():
     for n, s, x, y, ph in R: c = Char(**s); own(n, c.root); C.append(c); sweat(c, [(-.13, .22, .014), (.14, .20, .013)])
     K = [light("AREA", (0, 0, 0), 210, (1, .84, .68), 3), light("AREA", (0, 0, 0), 45, (.65, .78, 1), 2.5)]; D = Smoke(30, (.95, .70, .44), .55, 2.4, 5); D2 = Smoke(14, (.95, .70, .44), .5, 1.6, 6); V = 2.7; Y0 = 12.5
     def f(t):
-        y = Y0 - V * t; nb = .012 * nz(t * 5, 2); O = Vector((-.55, y, .012 * nz(t * 4, 3) + .012)); ride(mo, lz, gl, t, O, nb, V, ss(1.75, 2.1, t) * (1 - ss(2.75, 3.1, t)))
+        y = Y0 - V * t; nb = .004 * nz(t * 5, 2); O = Vector((-.55, y, .012 * nz(t * 4, 3) + .012)); ride(mo, lz, gl, t, O, nb, V, ss(1.75, 2.1, t) * (1 - ss(2.75, 3.1, t)))
         for (n, s, x, dy, ph), c in zip(R, C): vr = 1.45; k = go(c, t, (x, Y0 + dy, .02), 0, f=1.45, st=vr / (4 * 1.45 * c.root.scale.x), ph=ph, lean=.17); q = cough(t, 1.0, ph) * (t > .8); c.pose(**{**k, "head": (.0 + .2 * q, .05 * math.sin(3 * t + ph), -.20), "look": (-.45, .10), "lid": max(.3, min(1, q), blink(t)), "brow": .8, "brang": -.45, "mouth": "open", "mo": .8})
         p = Vector((1.95 + .15 * math.sin(.5 * t), -2.35 - .10 * t, 2.26)); cam.at(O + p, O + Vector((.42, .75, 1.86)), O + Vector((.05, .78, 2.12)), t=t)
         for l, a, g in zip(K, ((3.6, -4.2, 3.6), (-3, -3.2, 2.4)), ((0, .9, 2), (-.4, 0, 1.8))): l.location = O + Vector(a); l.rotation_euler = (Vector(g) - Vector(a)).to_track_quat("-Z", "Y").to_euler()
@@ -197,17 +197,17 @@ def s307():
     return f
 # ---------- 308 ----------
 def s308():
-    m = M(); set_desk(m, 1.15); cam = Cam(45, 4); d = dossier(m, "lorz", "FRED\nLORZ", 1); own("file", d); d.location = (0, 0, .001); d.rotation_euler = (0, 0, .05); s1 = stamp("BANNED", parent=d, loc=(-.21, -.24, .0225), rz=.12, size=.155); s2 = stamp("NOT A\nKILLER", (.02, .20, .07), .10, d, (.27, -.09, .0225), -.08); st = stamper(m); st2 = stamper(m); own("stamper", st); own("stamper2", st2); light("AREA", (-.5, -1.8, 1.5), 8, (1, .82, .60), .8, target=(0, 0, 0)); cp = cupgold(m); own("cup", cp); W = lambda x, y: tuple(Euler((0, 0, .05)).to_matrix() @ Vector((x, y, 0)) + Vector((0, 0, .025)))
+    m = M(); set_desk(m, 1.15); cam = Cam(45, 4); d = dossier(m, "lorz", "FRED\nLORZ", 1); own("file", d); d.location = (0, 0, .001); d.rotation_euler = (0, 0, .05); s1 = stamp("BANNED", parent=d, loc=(-.175, -.225, .0225), rz=.09, size=.135); s2 = stamp("NOT A\nKILLER", (.02, .20, .07), .10, d, (.285, -.12, .0225), -.07); st = stamper(m); st2 = stamper(m); own("stamper", st); own("stamper2", st2); light("AREA", (-.5, -1.8, 1.5), 8, (1, .82, .60), .8, target=(0, 0, 0)); cp = cupgold(m); own("cup", cp); W = lambda x, y: tuple(Euler((0, 0, .05)).to_matrix() @ Vector((x, y, 0)) + Vector((0, 0, .025)))
     def f(t):
-        punch(st, s1, t, .62, W(-.21, -.24), .17); punch(st2, s2, t, 2.28, W(.27, -.09), -.03); d.location.z = .001; j = jolt(t, .62) + jolt(t, 2.28); u = ss(1.0, 1.9, t); cp.location = (lerp(.80, 2.4, u), .34 + .3 * u, .001); cp.rotation_euler = (0, 0, .4 + 2 * u)          # the cup is taken away
+        punch(st, s1, t, .62, W(-.175, -.225), .14); punch(st2, s2, t, 2.28, W(.285, -.12), -.02); d.location.z = .001; j = jolt(t, .62) + jolt(t, 2.28); u = ss(1.0, 1.9, t); cp.location = (lerp(.80, 2.4, u), .34 + .3 * u, .001); cp.rotation_euler = (0, 0, .4 + 2 * u)          # the cup is taken away
         cam.at(kf(t, (0, (.12, -1.12, 1.35)), (1.6, (.06, -.98, 1.18)), (3.1, (.08, -.82, .98))), kf(t, (0, (.05, .02, 0)), (3.1, (.05, -.02, 0))), t=t, roll=j, shake=abs(j) * .8)
     return f
 # ---------- 309 ----------
 def s309():
     m = M(); set_road(m); cam = Cam(60, 5); mo = Motor(m); lz = Char(**LORZ); own("lorz", lz.root); gl = lemonade(m); own("lemonade", gl); K = [light("AREA", (0, 0, 0), 230, (1, .84, .68), 3), light("AREA", (0, 0, 0), 50, (.65, .78, 1), 2.5)]; D = Smoke(30, (.95, .70, .44), .55, 2.6, 5); V = 1.6; Y0 = 38.; e = milestone(m, "20"); own("stone", e); e.location = (2.35, 5.5, .02); e.rotation_euler = (0, 0, -.2)
     def f(t):
-        y = Y0 - V * t; nb = .012 * nz(t * 5, 2); O = Vector((-.35, y, .012 * nz(t * 4, 3) + .012)); ride(mo, lz, gl, t, O, nb, V, 0, 1.15, True); q = ss(1.1, 2.75, t); c = Vector((.75, -2.6, 2.3)); h = O + Vector((.50, .98, 2.17)); g = Vector((.0, 16, 1.55)).lerp(h, ss(.7, 2.2, t)); ln = 46 * (1350 / 46) ** q
-        cam.at(c, g + Vector((-.20, 0, -.04)) * q, (h - c).length, t=t * (1 - q) * .3, lens=ln); cam.c.dof.aperture_fstop = lerp(6, 11, q)
+        y = Y0 - V * t; nb = .004 * nz(t * 5, 2); O = Vector((-.35, y, .012 * nz(t * 4, 3) + .012)); ride(mo, lz, gl, t, O, nb, V, 0, 1.15, True); q = ss(1.1, 2.75, t); c = Vector((.75, -2.6, 2.3)); h = O + Vector((.50, .98, 2.17)); g = Vector((.0, 16, 1.55)).lerp(h, ss(.7, 2.2, t)); ln = 46 * (1350 / 46) ** q
+        cam.at(c, g + Vector((-.13, 0, -.04)) * q, (h - c).length, t=t * (1 - q) * .3, lens=ln); cam.c.dof.aperture_fstop = lerp(6, 11, q)
         for l, a, b in zip(K, ((3.0, -4.2, 3.6), (-3, -3.2, 2.4)), ((0, .9, 2), (-.4, 0, 1.8))): l.location = O + Vector(a); l.rotation_euler = (Vector(b) - Vector(a)).to_track_quat("-Z", "Y").to_euler()
         D.at(t, cam, lambda te, i: ((-1.3, .6)[i % 2], Y0 - V * te + 2.2, .2), (.10, .5, .30), (.35, 1.5), .3)
     return f
