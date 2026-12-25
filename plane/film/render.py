@@ -4,6 +4,7 @@ A = argparse.ArgumentParser(); A.add_argument("shot"); A.add_argument("--still")
 from shots import *
 FAR = ("hook", "landing", "flight", "second", "theft")
 EXPO = dict(hook=.75, landing=.85, top=.9, flight=.35, second=.75, theft=.6, jail=.45, loop=.45, fine=.35, bet=.25, no=.25, again=.25, mistake=.25)
+STILL = dict(hook=101, landing=74)  # from here on the plane and the camera rest: no blur to see, and it costs 60% of the time
 t0 = time.time(); s = reset(); (start, end), build = SHOTS[a.shot]; fn = build(); n = math.ceil(end * FPS - 1e-6) - math.ceil(start * FPS - 1e-6); out = a.out or os.path.join(HERE, "../out/frames", a.shot); os.makedirs(out, exist_ok=True)
 s.render.use_compositing = s.render.use_sequencer = False
 for m_ in bpy.data.materials:
@@ -59,6 +60,7 @@ w = s.world; w.mist_settings.start = 14; w.mist_settings.depth = 120; w.mist_set
 for f in (stills or [x for i, x in enumerate(range(0, n, a.step)) if i % m == k]):
     p = os.path.join(out, f"{f:04d}")
     if not stills and os.path.exists(p + ".png"): continue
+    s.render.use_motion_blur = bool(mb) and f < STILL.get(a.shot, 10 ** 6)
     t1 = time.time(); s.frame_set(f); bpy.ops.render.render(write_still=False); R_ = bpy.data.images["Render Result"]
     try: I.media_type = "IMAGE"
     except Exception: pass
