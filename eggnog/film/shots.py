@@ -172,7 +172,7 @@ def s_boss():
     # globe, flagless coat stand, grandfather clock
     join([lathe(smoothprof([(.22, 0), (.20, .04), (.04, .10), (.035, .55), (.10, .62)], 4), wd, 20, loc=(2.35, 2.6, 0)), ball(mat("globe", (.10, .22, .30), .4, coat=.5, vary=1, vscale=2.2, col2=(.45, .33, .15)), .27, None, (2.35, 2.6, .92)), tube(m["brass"], [(2.35 + .31 * math.cos(a), 2.6, .92 + .31 * math.sin(a)) for a in np.linspace(-1.9, 1.9, 24)], .014)])
     # outside: snowy yard, trees, a lamp, the other wing of the school with lit windows
-    snowground(m, 26, 14, (0, 11.2, .05), .10, n=60); [pine(m, None, (x, y, 0), h, i) for i, (x, y, h) in enumerate(((-1.2, 9.5, 3.6), (3.4, 8.8, 4.4), (4.6, 11, 5.5)))]; lamp(m, (1.95, 7.4, .05), 90)
+    snowground(m, 26, 14, (0, 11.2, .05), .10, n=60); [pine(m, None, (x, y, 0), h, i) for i, (x, y, h) in enumerate(((-1.2, 9.5, 3.6), (6.4, 9.5, 4.4), (7.6, 12, 5.5)))]; lamp(m, (1.95, 7.4, .05), 90)
     st = stone(); wing = [box(st, 14, .5, 7, loc=(0, 15, 3.4), bev=0), box(m["snow"], 14.4, 1.2, .3, loc=(0, 14.9, 7.0), bev=.1)]; join(wing)
     for i in range(7): [box(m["glow"], .8, .05, 1.1, loc=(-5.4 + i * 1.8, 14.72, z), bev=0) for z in (1.9, 4.4) if (i * 3 + int(z)) % 4]
     # two cadets sneaking past outside, whole bodies, one with a jug
