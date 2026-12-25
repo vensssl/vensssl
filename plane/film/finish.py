@@ -54,7 +54,7 @@ def setup():
         fl = [(rs.uniform(0, W), rs.uniform(0, H + 200), z, rs.uniform(0, 6.3)) for z in list(rs.uniform(.25, .6, 170)) + list(rs.uniform(.6, 1.2, 70)) + list(rs.uniform(2.2, 4.0, 16))]; _v = (vig[..., None], gr, fl)
     return _v
 def frame(n):
-    vig, gr, _ = setup(); t = n / FPS; shot, s, e = next(x for x in SH if x[1] <= t + 1e-6 < x[2]); i = min(int(round((t - s) * FPS)), round((e - s) * FPS) - 1)
+    vig, gr, _ = setup(); t = n / FPS; shot, s, e = next(x for x in SH if x[1] <= t + 1e-6 < x[2]); i = n - int(np.ceil(s * FPS - 1e-6))
     src = cv2.imread(f"{FULL}/{shot}/{i:04d}.png", cv2.IMREAD_UNCHANGED); im = src.astype(np.float32) / (65535 if src.dtype == np.uint16 else 255)  # BGR
     if im.shape[1] != W: im = np.clip(cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC), 0, None)
     if shot in HAZE:  # far things turn softer and bluer, their lamps still shine through
@@ -78,14 +78,14 @@ def frame(n):
     p = Image.fromarray((np.clip(im[..., ::-1], 0, 1) * 255 + .5).astype(np.uint8)); text_layer(p, t, shot); return p
 def raw(n): return frame(n).tobytes()
 if __name__ == "__main__":
-    A = argparse.ArgumentParser(); A.add_argument("--stills"); A.add_argument("--only"); A.add_argument("--out", default=os.path.join(R, "../output/plane_bar.mp4")); A.add_argument("--jobs", type=int, default=4); a = A.parse_args(); os.makedirs(os.path.join(R, "out/stills"), exist_ok=True)
+    A = argparse.ArgumentParser(); A.add_argument("--stills"); A.add_argument("--only"); A.add_argument("--out", default=os.path.join(R, "../output/plane_bar.mp4")); A.add_argument("--crf", default="17"); A.add_argument("--jobs", type=int, default=4); a = A.parse_args(); os.makedirs(os.path.join(R, "out/stills"), exist_ok=True)
     if a.stills:
         for t in a.stills.split(","): frame(round(float(t) * FPS)).save(os.path.join(R, f"out/stills/{float(t):05.2f}.png"))
         sys.exit()
     rg = (0, END); os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
     if a.only: q = [x for x in SH if x[0] in a.only.split(",")]; rg = (q[0][1], q[-1][2])
     n0, n1 = int(np.ceil(rg[0] * FPS - 1e-6)), int(np.ceil(rg[1] * FPS - 1e-6))
-    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-ss", str(rg[0]), "-t", str(rg[1] - rg[0]), "-i", os.path.join(R, "audio/mix.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-ss", str(rg[0]), "-t", str(rg[1] - rg[0]), "-i", os.path.join(R, "audio/mix.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", a.crf, "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
     with ProcessPoolExecutor(a.jobs) as ex:
         for b in range(n0, n1, 32):
             for x in ex.map(raw, range(b, min(n1, b + 32))): ff.stdin.write(x)

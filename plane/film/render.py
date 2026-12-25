@@ -4,7 +4,7 @@ A = argparse.ArgumentParser(); A.add_argument("shot"); A.add_argument("--still")
 from shots import *
 FAR = ("hook", "landing", "flight", "second", "theft")
 EXPO = dict(hook=.75, landing=.85, top=.9, flight=.35, second=.75, theft=.6, jail=.45, loop=.45, fine=.35, bet=.25, no=.25, again=.25, mistake=.25)
-t0 = time.time(); s = reset(); (start, end), build = SHOTS[a.shot]; fn = build(); n = round((end - start) * FPS); out = a.out or os.path.join(HERE, "../out/frames", a.shot); os.makedirs(out, exist_ok=True)
+t0 = time.time(); s = reset(); (start, end), build = SHOTS[a.shot]; fn = build(); n = math.ceil(end * FPS - 1e-6) - math.ceil(start * FPS - 1e-6); out = a.out or os.path.join(HERE, "../out/frames", a.shot); os.makedirs(out, exist_ok=True)
 s.render.use_compositing = s.render.use_sequencer = False
 for m_ in bpy.data.materials:
     m_.cycles.emission_sampling = "NONE"  # glowing things are seen and reflected; real lamps next to them do the lighting

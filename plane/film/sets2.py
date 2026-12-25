@@ -171,7 +171,7 @@ def street(y0=-6, y1=84, barside=1, bary=5., lamps=None, bar=True, order=0, near
                 w_ = gap[0] - y
                 if w_ > 2.6: o = house(*H); o.scale = (w_ / w, 1, 1); o.location = (sd * FACE, y + w_ / 2, 0); o.rotation_euler = (0, 0, -sd * pi / 2)
                 y = gap[1]; i += 1; continue
-            if bar and sd == barside and y < bary - 3.2 and y + w > bary - 3.2: w_ = bary - 3.2 - y; o = house(*H); o.scale = (w_ / w, 1, 1); o.location = (sd * FACE, y + w_ / 2, 0); o.rotation_euler = (0, 0, -sd * pi / 2); y = bary + 3.2; i += 1; continue
+            if bar and sd == barside and y < bary - 3.2 and y + w > bary - 3.2: w_ = bary - 3.2 - y; o = house(*H); o.scale = ((w_ + .10) / w, 1, 1); o.location = (sd * FACE, y + w_ / 2, 0); o.rotation_euler = (0, 0, -sd * pi / 2); y = bary + 3.2; i += 1; continue
             o = house(*H); o.location = (sd * FACE, y + w / 2, 0); o.rotation_euler = (0, 0, -sd * pi / 2); y += w; i += 1
     if bar: g["bar"] = BarFront(barside, bary, openw=openw)
     # lamps with real light close by, glow only far away
@@ -316,7 +316,9 @@ def seat(c, x, y, rz, seat_z=.46, **k):
     th = max(c.trad, .15, -c.z0); h = seat_z + th + .002; f = c.hipz; reach = 2 * c.la
     if reach + .10 < h - .02: hy = -.16; ft = lambda q: (q * (abs(c.legs["L"][3].x) + .02), hy - reach * .97, h - .10 - .035, .75)
     else: hy = -.17; h += .025; y_ = hy - min(.40, .14 + c.la * .60); ft = lambda q: (q * (abs(c.legs["L"][3].x) + .05), y_, 0)
-    d = dict(loc=(x, y, 0), rz=rz, hz=h - f, hy=hy, fL=ft(1), fR=ft(-1)); return {**d, **k}
+    d = dict(loc=(x, y, 0), rz=rz, hz=h - f, hy=hy, fL=ft(1), fR=ft(-1))
+    if k.get("obst"): w = (math.sin(rz), -math.cos(rz), -.06); d["aL"] = d["aR"] = (w, (0, 0, -1))  # palms rest on the table
+    return {**d, **k}
 
 # ================================================================= the airfield at night
 def grass(x0, x1, y0, y1, n, h=.12, seed=0, z=0., avoid=None):
