@@ -171,7 +171,7 @@ def boy(tee_=False):
         prof = s.clear(smoothprof([(1.0, 0), (1.01, .04), (.90, top * .72), (.55, top * .98), (.02, top + .01)], 5), .125); A = []
         for i in range(6): A.append(mesh("gore", [(r * rx * math.cos(a), r * ry * math.sin(a), h) for r, h in prof for a in np.linspace(i * pi / 3, (i + 1) * pi / 3, 9)], grid_faces(9, len(prof), False), C[i % 3], True))
         A += [patch(C[0], lambda u, v: Vector(((rx + .05 * v) * math.sin((u - .5) * 1.9), -(ry + .10 * v) * math.cos((u - .5) * 1.9), .006 - .03 * v)), 22, 6, None, .007), cyl(mat("steel", (.5, .5, .5), .3, 1), .006, .05, None, (0, 0, top)), ball(C[1], .012, None, (0, 0, top + .052), n=10)]; o = join(A); o.parent = s.head; o.location = (0, cy, .125); s.hat = o; s.prop = anim(empty(o, (0, 0, top + .040))); join([box(C[k], .085, .024, .004, s.prop, (sd * .048, 0, 0), (sd * .35, 0, 0), .002) for sd, k in ((-1, 0), (1, 1))])
-        if tee_: tee(s, 0, 0, .205, .046, (.12, .10, .30))
+        if tee_: tee(s, 0, 0, .205, .050, (.62, .04, .03))
     return Toon("boy", head=(.285, .275, .270), jaw=.0, crown=.06, cheek=.20, eyes=(.100, .020, .078), eye=(.18, .09, .035), lids=.05, nose=("button", 1.15), mouth=(-.52, 1.05), tone=(.58, .335, .205), blush=.4, hair=(.035, .020, .013), style="under", hatz=.125, hairn=1500, brow=(.9, None), ears=1.25, body=((-.12, .165, .150), (.0, .195, .185), (.10, .195, .185), (.22, .165, .140), (.30, .110, .100), (.35, .068, .068)), belly=.03, leg=.34, hip=(.078, .12), th=(.082, .062), foot=.84, sh=(.150, .245), arm=(.150, .140), ar=(.060, .045), hand=.78, neck=.058, top=t, sleeve=t, trous=cloth("boy_s", (.10, .16, .34), "denim"), shorts=True, sock=(.90, .88, .84), fore=True, shoe=(.80, .12, .10), extra=(dress,), seed=391, hc=.35 + .210)
 
 def worker():
