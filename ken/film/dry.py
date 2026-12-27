@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shots as Q; from shots import *
 SKIPM = ("soft", "leaf", "mote", "bush", "sky", "glass", "drop")
 def run(name, step=4):
-    reset(); SWAY.clear(); made = []; _i = Toon.__init__
+    reset(); SWAY.clear(); LIFE.clear(); made = []; _i = Toon.__init__
     def ini(s, nm, *a, **k): _i(s, nm, *a, **k); made.append(s)
     Toon.__init__ = ini; (a, b), build = SHOTS[name]; fn = build(); Toon.__init__ = _i; n = round((b - a) * FPS); W = {}; hits = {}; oh = Q.hold
     log = []

@@ -2,7 +2,7 @@
 import sys, os, time, argparse; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 A = argparse.ArgumentParser(); A.add_argument("shot"); A.add_argument("--still"); A.add_argument("--part", default="0/1"); A.add_argument("--w", type=int, default=720); A.add_argument("--spp", type=int, default=8); A.add_argument("--thr", type=float, default=.05); A.add_argument("--out"); A.add_argument("--crop"); A.add_argument("--threads", type=int, default=0); a = A.parse_args()
 from shots import *
-EXPO = dict(night=.55, hero=.10, bank=.15); FAR = [n for n, _, _ in CUT if n not in ("night", "bank")]
+EXPO = dict(night=.55, back=.55, wgir=.85, wcart=.70, wflam=.85, wmap=.75, hero=.10, bank=.10); FAR = [n for n, _, _ in CUT if n not in ("night", "back", "bank")]
 t0 = time.time(); s = reset(); (start, end), build = SHOTS[a.shot]; fn = build(); n = math.ceil(end * FPS - 1e-6) - math.ceil(start * FPS - 1e-6); out = a.out or os.path.join(HERE, "../out/frames", a.shot); os.makedirs(out, exist_ok=True)
 for m_ in bpy.data.materials:
     m_.cycles.emission_sampling = "NONE"

@@ -2,15 +2,17 @@
 from folk import *
 SWAY = []   # (object, base rotation, amplitude, speed, phase)
 def sway(o, amp=.05, sp=1.1, ph=None): SWAY.append((anim(o), tuple(o.rotation_euler), amp, sp, ph if ph is not None else len(SWAY) * 1.7)); return o
+LIFE = []   # far-away life: called every frame with the time
 def wind(t):
+    for q in LIFE: q(t)
     for o, b, a, sp, ph in SWAY: g = .6 + .4 * math.sin(t * .7 + ph * .3); o.rotation_euler = (b[0] + a * g * math.sin(t * sp * 2 + ph), b[1] + a * .8 * g * math.sin(t * sp * 1.6 + ph * 1.3 + 1), b[2] + a * .3 * math.sin(t * sp + ph))
 # ---------------------------------------------------------------- surfaces
 @cached
 def rock(key, col=(.46, .315, .20), moss=.55):
     """Weathered sandstone: strata, deep cracks, lichen, moss on everything that faces up."""
-    g = NG(key, .88); big = g.noise(.9, 6); c = g.mix(g.r(big, .32, .68), col, tuple(x * .52 for x in col)); st = g.noise(1, 5, (.7, .7, 7), .6); c = g.mix(g.r(st, .45, .62, 0, .55), c, (col[0] * 1.35, col[1] * 1.3, col[2] * 1.2)); v = g.n("TexVoronoi", {"Vector": g.n("VectorMath", {0: g.map((1, 1, .75)), 1: g.n("VectorMath", {0: g.n("TexNoise", {"Vector": g.co, "Scale": 1.8, "Detail": 4}).outputs[1], 1: (.7, .7, .7)}, operation="MULTIPLY").outputs[0]}, operation="ADD").outputs[0], "Scale": 1.5}, feature="DISTANCE_TO_EDGE").outputs[0]; cr = g.r(v, .035, .0); v2 = g.n("TexVoronoi", {"Vector": g.n("VectorMath", {0: g.co, 1: g.n("TexNoise", {"Vector": g.co, "Scale": 2.2}).outputs[1]}, operation="ADD").outputs[0], "Scale": 3.4}, feature="DISTANCE_TO_EDGE").outputs[0]; cr2 = g.r(v2, .022, 0)
-    c = g.mul(g.ma("MULTIPLY", cr, .92), c, .13); c = g.mul(g.ma("MULTIPLY", cr2, .28), c, .45); c = g.mix(g.r(g.noise(17, 5), .64, .70, 0, .5), c, (.56, .52, .36)); nz_ = g.n("SeparateXYZ", {0: g.n("NewGeometry").outputs["Normal"]}).outputs[2]; m = g.ma("MULTIPLY", g.r(g.ma("ADD", nz_, g.ma("MULTIPLY", g.ma("SUBTRACT", g.noise(3.2, 6), .5), 1.7)), .42, .78), moss * 1.6); m = g.ma("MINIMUM", 1., g.ma("ADD", m, g.ma("MULTIPLY", g.ma("MULTIPLY", cr, moss), g.r(g.noise(1.3, 3), .45, .6)))); mc = g.mix(g.r(g.noise(40, 4), .3, .7), (.13, .21, .045), (.055, .105, .022)); c = g.mix(m, c, mc)
-    h = g.ma("ADD", g.ma("SUBTRACT", g.ma("ADD", g.ma("MULTIPLY", g.noise(9, 8), 1.2), g.ma("MULTIPLY", st, .8)), g.ma("ADD", g.ma("MULTIPLY", cr, 1.4), g.ma("MULTIPLY", cr2, .3))), g.ma("MULTIPLY", g.ma("MULTIPLY", m, g.noise(120, 2)), 1.6)); g.bump(h, .8, .035); return g.done(c)
+    g = NG(key, .88); big = g.noise(.9, 6); c = g.mix(g.r(big, .32, .68), col, tuple(x * .52 for x in col)); st = g.noise(1, 5, (.7, .7, 7), .6); c = g.mix(g.r(st, .45, .62, 0, .55), c, (col[0] * 1.35, col[1] * 1.3, col[2] * 1.2)); vb = g.n("TexVoronoi", {"Vector": g.map((1, .3, 1.5)), "Scale": 1.9}); c = g.mix(.34, c, g.mix(g.n("SeparateColor", {0: vb.outputs["Color"]}).outputs[0], (.30, .20, .14), (.62, .47, .32))); c = g.mul(g.r(g.noise(1, 4, (9, 9, .7)), .52, .72, 0, .55), c, .55); v = g.n("TexVoronoi", {"Vector": g.n("VectorMath", {0: g.map((1, 1, .75)), 1: g.n("VectorMath", {0: g.n("TexNoise", {"Vector": g.co, "Scale": 1.8, "Detail": 4}).outputs[1], 1: (.7, .7, .7)}, operation="MULTIPLY").outputs[0]}, operation="ADD").outputs[0], "Scale": 1.5}, feature="DISTANCE_TO_EDGE").outputs[0]; cr = g.r(v, .035, .0); v2 = g.n("TexVoronoi", {"Vector": g.n("VectorMath", {0: g.co, 1: g.n("TexNoise", {"Vector": g.co, "Scale": 2.2}).outputs[1]}, operation="ADD").outputs[0], "Scale": 3.4}, feature="DISTANCE_TO_EDGE").outputs[0]; cr2 = g.r(v2, .022, 0)
+    c = g.mul(g.ma("MULTIPLY", cr, .92), c, .13); c = g.mul(g.ma("MULTIPLY", cr2, .14), c, .5); c = g.mix(g.r(g.noise(17, 5), .64, .70, 0, .5), c, (.56, .52, .36)); nz_ = g.n("SeparateXYZ", {0: g.n("NewGeometry").outputs["Normal"]}).outputs[2]; m = g.ma("MULTIPLY", g.r(g.ma("ADD", nz_, g.ma("MULTIPLY", g.ma("SUBTRACT", g.noise(3.2, 6), .5), 1.7)), .42, .78), moss * 1.6); m = g.ma("MINIMUM", 1., g.ma("ADD", m, g.ma("MULTIPLY", g.ma("MULTIPLY", cr, moss), g.r(g.noise(1.3, 3), .45, .6)))); mc = g.mix(g.r(g.noise(40, 4), .3, .7), (.13, .21, .045), (.055, .105, .022)); c = g.mix(m, c, mc)
+    h = g.ma("ADD", g.ma("SUBTRACT", g.ma("ADD", g.ma("MULTIPLY", g.noise(9, 8), 1.2), g.ma("MULTIPLY", st, .8)), g.ma("ADD", g.ma("MULTIPLY", cr, 1.4), g.ma("MULTIPLY", cr2, .12))), g.ma("MULTIPLY", g.ma("MULTIPLY", m, g.noise(120, 2)), 1.6)); g.bump(h, .8, .035); return g.done(c)
 @cached
 def pathm(key, col=(.50, .385, .265)):
     """Sun-baked zoo path: exposed gravel, worn track, damp patches, hairline cracks."""
@@ -87,10 +89,10 @@ def litter(x0, x1, y0, y1, n=60, seed=0, z=0., lane=None):
 # ---------------------------------------------------------------- built things
 def rockwall(x0, x1, z1, y=0., depth=.5, seed=0, bulge=.34, z0=-.1, nx=None):
     """Rough rock face looking to -Y; its surface stays behind plane y (max bulge) so hands and feet in front never touch it."""
-    nx = nx or int((x1 - x0) * 14); nz_ = int((z1 - z0) * 14); v = []
+    nx = nx or int((x1 - x0) * 20); nz_ = int((z1 - z0) * 20); v = []
     for j in range(nz_ + 1):
         for i in range(nx + 1):
-            x = lerp(x0, x1, i / nx); z = lerp(z0, z1, j / nz_); p = Vector((x * .8 + seed, z * 1.1, seed)); n = noise.noise(p) * .55 + noise.noise(p * 2.3) * .28 + abs(noise.noise(p * 5.1)) * .16; led = .10 * (((z * 1.7 + .5 * noise.noise(Vector((x * .5, seed, 0)))) % 1) - .5); v.append((x, y + bulge * clamp(.5 + n + led, 0, 1.2) , z))
+            x = lerp(x0, x1, i / nx); z = lerp(z0, z1, j / nz_); p = Vector((x * .8 + seed, z * 1.1, seed)); n = noise.noise(p) * .55 + noise.noise(p * 2.3) * .28 + abs(noise.noise(p * 5.1)) * .16; led = .10 * (((z * 1.7 + .5 * noise.noise(Vector((x * .5, seed, 0)))) % 1) - .5); vd = noise.voronoi(Vector((x * 1.9, seed, z * 2.85)))[0]; bl = clamp((vd[1] - vd[0]) * 2.6); v.append((x, y + bulge * clamp(.72 + n + led - .55 * bl ** .6, 0, 1.2), z))
     v += [(lerp(x0, x1, i / nx), y + depth, z1) for i in range(nx + 1)]; f = grid_faces(nx + 1, nz_ + 2, False); return mesh("rockw", v, f, rock())
 def boulder(x, y, z, k, seed=0, sq=.75, m=None): o = ball(m or rock(), 1, None, (x, y, z), (0, 0, seed * 1.3), (k, k * .9, k * sq), n=44, fn=lambda p: p * (1 + .30 * noise.noise(p * 1.3 + Vector((seed, 0, 0))) + .10 * noise.noise(p * 4 + Vector((seed, 3, 0))))); return o
 def coping(x0, x1, z, y0, y1, h=.16):
