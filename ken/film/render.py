@@ -9,7 +9,7 @@ for m_ in bpy.data.materials:
     for q_ in (m_.node_tree.nodes if m_.node_tree else ()):
         if q_.type == "TEX_NOISE": q_.inputs["Detail"].default_value = min(4, q_.inputs["Detail"].default_value)
 print("BUILD", round(time.time() - t0, 1), flush=True)
-s.render.use_compositing = s.render.use_sequencer = False; s.render.engine = "CYCLES"; c = s.cycles; s.render.resolution_x = a.w; s.render.resolution_y = a.w * 16 // 9; s.render.fps = FPS; c.samples = a.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = a.thr; c.adaptive_min_samples = max(3, a.spp // 3); c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"; c.denoising_prefilter = "FAST"
+s.render.use_compositing = s.render.use_sequencer = False; s.render.engine = "CYCLES"; c = s.cycles; s.render.resolution_x = a.w; s.render.resolution_y = a.w * 16 // 9; s.render.fps = FPS; c.samples = a.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = a.thr; c.adaptive_min_samples = max(3, a.spp // 3); c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"; c.denoising_prefilter = "ACCURATE"
 c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transmission_bounces = 2; c.transparent_max_bounces = 24; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 14; c.blur_glossy = 1; c.seed = 1; s.render.use_persistent_data = True
 if a.threads: s.render.threads_mode = "FIXED"; s.render.threads = a.threads
 s.view_settings.view_transform = "AgX"; s.view_settings.look = "AgX - Medium High Contrast"; s.view_settings.exposure = EXPO.get(a.shot, 0); vl_ = s.view_layers[0]; vl_.use_pass_mist = True

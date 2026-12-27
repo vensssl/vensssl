@@ -43,7 +43,7 @@ def frame(n, text=True):
     if im.shape[1] != W: im = np.clip(cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4), 0, None)
     mp = p0.replace(".png", ".mist.png")
     if os.path.exists(mp):  # haze only on solid things; an edge pixel takes the depth of the thing, not of the sky behind it
-        z0 = cv2.imread(mp, 0).astype(np.float32) / 255; ze = cv2.erode(z0, np.ones((3, 3), np.uint8)); q = np.where(z0 > .985, 0, np.clip(ze, 0, 1) ** .75 * (.42 if shot not in NIGHT else .30)).astype(np.float32); q = np.where(ze > .985, 0, q); q = cv2.resize(q, (W, H), interpolation=cv2.INTER_LINEAR); im = im * (1 - q[..., None]) + np.array([.80, .74, .66] if shot not in NIGHT else [.34, .20, .11], np.float32) * q[..., None]
+        z0 = cv2.imread(mp, 0).astype(np.float32) / 255; m0 = np.clip((1 - z0) / .02, 0, 1); B = lambda a: cv2.GaussianBlur(a, (0, 0), 2.0); c0 = B(m0); ze = B(z0 * m0) / np.maximum(c0, 1e-3); q = np.clip(ze, 0, 1) ** .75 * (.42 if shot not in NIGHT else .30) * np.minimum(cv2.GaussianBlur(m0, (0, 0), 1.2), 1); q = cv2.resize(q, (W, H), interpolation=cv2.INTER_LINEAR); im = im * (1 - q[..., None]) + np.array([.80, .74, .66] if shot not in NIGHT else [.34, .20, .11], np.float32) * q[..., None]
     im = im + np.clip(.45 * (im - cv2.GaussianBlur(im, (0, 0), 1.5)), -.10, .05); lum = im.max(2, keepdims=True); hot = im * np.clip((lum - .84) / .16, 0, 1); sm = cv2.resize(hot, (W // 6, H // 6), interpolation=cv2.INTER_AREA); im = im + cv2.resize(cv2.GaussianBlur(sm, (0, 0), 3) * .16 + cv2.GaussianBlur(sm, (0, 0), 14) * .22, (W, H), interpolation=cv2.INTER_CUBIC) * np.array([.60, .88, 1.08], np.float32) * (1.0 if shot not in NIGHT else 1.25)
     if shot == "bank": im = tape(im * vig, t, n)
     else:
