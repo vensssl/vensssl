@@ -79,6 +79,22 @@ def skin2(tone, W, D, H, blush=.45, stubble=None, freckles=False):
         v = N("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 46; K(co, v.inputs["Vector"]); q = N("ShaderNodeMapRange"); q.inputs[1].default_value = .26; q.inputs[2].default_value = .16; K(v.outputs["Distance"], q.inputs[0]); s = N("ShaderNodeSeparateXYZ"); K(co, s.inputs[0]); z = N("ShaderNodeMapRange"); z.inputs[1].default_value = H * .02; z.inputs[2].default_value = -H * .12; K(s.outputs[2], z.inputs[0]); u = N("ShaderNodeMath"); u.operation = "MULTIPLY"; K(q.outputs[0], u.inputs[0]); K(z.outputs[0], u.inputs[1]); c = mixc(u.outputs[0], c, (tone[0] * .55, tone[1] * .35, tone[2] * .25))
     p = N("ShaderNodeTexNoise"); p.inputs["Scale"].default_value = 130; K(co, p.inputs["Vector"]); k = N("ShaderNodeBump"); k.inputs["Strength"].default_value = .10; k.inputs["Distance"].default_value = .006; K(p.outputs[0], k.inputs["Height"]); K(k.outputs[0], b.inputs["Normal"]); K(c, b.inputs["Base Color"]); return m
 
+_TG = {}
+def tight(rb, rf=.0140):
+    """Finger bends that close exactly around a bar of radius rb (hand units) lying against the palm; returns bends and the bar's height."""
+    k = round(rb, 5)
+    if k not in _TG:
+        from scipy.optimize import minimize
+        cx = .027 + rb; R = rb + rf
+        def cost(v):
+            p = np.array([0., -.070]); q = 0; e = 0
+            for aa, ln in zip(v[:3], (.029, .027, .025)):
+                q += aa; d = np.array([math.sin(q), -math.cos(q)])
+                for t in (.33, .66, 1.): r = np.hypot(*(p + d * ln * t - (cx, v[3]))); e += (r - R) ** 2 * (4 if r < R else 1)
+                p = p + d * ln
+            return e * 1e4 + .002 * sum((x - 1.) ** 2 for x in v[:3])
+        r = minimize(cost, (.5, 1.1, 1.0, -.075), method="Nelder-Mead", options=dict(maxiter=900)); _TG[k] = (tuple(float(x) for x in r.x[:3]), float(r.x[3]))
+    return _TG[k]
 def wrinkle(p, amp, sc=1.):  # folds pressed into the cloth itself
     return amp * (noise.noise(Vector((p.x * 7, p.y * 7, p.z * 15)) * sc) + .5 * noise.noise(Vector((p.x * 15 + 9, p.y * 15, p.z * 30)) * sc))
 def limb(m, r1, r2, L, cuff=None, amp=.0, seed=0, flare=1., nu=28):
@@ -179,6 +195,7 @@ class Toon:
             a, b = th; P = [Vector((-sd * .004, -.026, -.022)), Vector((-sd * (.010 + .022 * a), -.056 + .008 * a, -.040)), Vector((-sd * (.014 + .042 * a), -.074 + .030 * a, -.062 - .004 * b)), Vector((-sd * (.016 + .056 * a), -.080 + .052 * a, -.085 + .012 * a))]; Q = [Vector(q) for q in smoothprof([tuple(q) for q in P], 4)]
             L += [tube(s.skin, Q, .0155, hd, n=10, taper=lambda t: 1 - .12 * t), ball(s.skin, .0137, hd, Q[-1], n=10), ball(s.skin, .0155, hd, Q[0], n=10)]; return anim(join(L))
         g["open"] = fingers(.12, .18, .15); g["flat"] = fingers(-.02, .02, .02, .25); g["fist"] = fingers(1.35, 1.45, 1.1, 0, (1, 0)); g["grip"] = fingers(.62, 1.05, .95, .1, (.1, 0)); g["hold"] = fingers(.35, .75, .75, .1, (-.1, 0)); g["wide"] = fingers(.02, .08, .08, 2.2)
+        rb = getattr(s, "barr", .018) / (1.15 * hs); an, s.gz = tight(rb); s.gx = .027 + rb; g["bar"] = fingers(*an, .0, (.75, .3)); g["ledge"] = fingers(.0, 1.38, .16, .15, (-.15, 0))
         g["point"] = fingers(1.35, 1.45, 1.1, 0, (1, 0), {0: (0, .03, .03)}); g["pinch"] = fingers(.55, .75, .45, .3, (.55, 0)); s.hands[k] = g; s.hs = hs
 
     def _face(s, F, eyes, eye, nose, mouth, ears, brow, lash, lipc):

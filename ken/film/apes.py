@@ -32,6 +32,7 @@ def fur(P, D, ln, m, parent, seed=0, r=.0030, K=7, clump=.50, ncl=None, sag=.35,
     return strands(S, r, m, parent)
 
 class Ape(Toon):
+    forek = 1.
     def __init__(s, name, coat, skin, sock_=.09, hunch=(0, 0, 0), mous=0, old=1., pads=0., muzzle=.36, brow_=.06, furlen=1., headfur=1., tuft_=0., hl=.66, ring=(), beardln=.15, dens=1., **k):
         s.pp = (pads, muzzle, brow_); s.sock_ = sock_; s.hunch = hunch; s.mous = mous; s.coat = coat; s.fl = furlen; s.hfur = headfur; s.tuftk = tuft_; s.beardln = beardln; s.hl = hl; s.dens = dens; k.setdefault("style", None); base = mat("under%s" % (coat,), tuple(c * .55 for c in coat), .95, bump=(90, 1.), vary=.6, vscale=14); s._sk = (name, *skin, ring); e_ = k['eyes']; s.mw_ = k['mouth'][1]; s._ey = ((e_[0], -k['head'][1] * .92, e_[1], e_[2]), old)
         super().__init__(name, top=base, trous=base, nose=("ape", k.pop("nosek", 1.)), hair=coat, **k); s._coat()
@@ -66,9 +67,9 @@ class Ape(Toon):
         w = s.parts_h if hasattr(s, "parts_h") else None
         if w: n = int(7500 * dn); u = rs.normal(0, 1, (n, 3)); u /= np.linalg.norm(u, axis=1)[:, None]; u[:, 2] = -abs(u[:, 2]); sc = np.array(w.scale); P = u * sc + np.array(w.location); D = u * np.array([1, 1, .3]) + np.array([0, 0, -.7]); fur(P, D, .09 * q, m, s.hips, 2, .0029)
         def limbfur(o, r1, r2, L_, n, ln, back=0., hang=.0):
-            cp = r1 / L_; t = rs.uniform(-cp * .98, 1.0, n); b = rs.uniform(0, 2 * pi, n); r = np.where(t < 0, r1 * np.sqrt(np.clip(1 - (t / cp) ** 2, 0, 1)), r1 + (r2 - r1) * np.clip(t, 0, 1)); P = np.stack([np.cos(b) * r, np.sin(b) * r, -t * L_], 1); D = np.stack([np.cos(b) * .52, np.sin(b) * .52 + back, -1 + .5 * np.clip(-t / cp, 0, 1)], 1);  fur(P, D, ln * (1 - .55 * np.clip((t - .72) / .28, 0, 1)), m, o, int(L_ * 1000), .0025, 9, .5)
+            cp = r1 / L_; t = rs.uniform(-cp * .98, 1.0, n); b = rs.uniform(0, 2 * pi, n); r = np.where(t < 0, r1 * np.sqrt(np.clip(1 - (t / cp) ** 2, 0, 1)), r1 + (r2 - r1) * np.clip(t, 0, 1)); P = np.stack([np.cos(b) * r, np.sin(b) * r, -t * L_], 1); D = np.stack([np.cos(b) * .52, np.sin(b) * .52 + back, -1 + .5 * np.clip(-t / cp, 0, 1)], 1);  fur(P, D, ln * (1 - (.55 if hang == 0 else hang) * np.clip((t - .60) / .40, 0, 1)), m, o, int(L_ * 1000), .0025, 9, .5)
         for k in "LR":
-            u, f, _, _ = s.arms[k]; r0, r1 = s.ar; rm = (r0 + r1) / 2; limbfur(u, r0, rm, s.al[0], int(15000 * dn), .150 * q, .12); limbfur(f, rm, r1, s.al[1], int(15000 * dn), .135 * q, .18)
+            u, f, _, _ = s.arms[k]; r0, r1 = s.ar; rm = (r0 + r1) / 2; limbfur(u, r0, rm, s.al[0], int(15000 * dn), .150 * q, .12); limbfur(f, rm, r1, s.al[1], int(15000 * dn), .135 * q * s.forek, .18, .80)
             th, sh, _, _ = s.legs[k]; limbfur(th, s.thr[0], s.thr[1], s.la, int(6500 * dn), .095 * q); limbfur(sh, s.thr[1], s.thr[1] * .92, s.la, int(5500 * dn), .075 * q)
             hd = s.arms[k][2]; sd = 1 if k == "L" else -1; n = 700; y = rs.uniform(-.040, .040, n); zz = rs.uniform(-.05, .02, n); P = np.stack([np.full(n, sd * .026), y, zz], 1) * 1.15 * s.hs; fur(P, np.stack([np.full(n, sd * .5), y * 4, np.full(n, -1.)], 1), .035 * s.hs, m, hd, 5, .0020)
         # head: crown swept up and forward, long sides behind the pads, beard; the face stays bare
@@ -101,7 +102,10 @@ class Ape(Toon):
             u = Vector((p.x / s.W, p.y / s.D, p.z / s.H)).normalized(); az = abs(math.atan2(u.x, -u.y)); el = math.asin(clamp(u.z, -1, 1)); lim = 1.66 if pads else 1.16; return not (az < lim and lerp(-.72, -.54, clamp(az / lim) ** 2) < el < lerp(s.hl + .02, .46, clamp(az / lim)))
         mesh("cap", [p * 1.004 for p in v], [g for g in f if all(isfur(v[i]) for i in g)], b0, True, s.head)
     def _hair(s, *a): return None
-    def pose(s, nod=(0, 0, 0), **k): super().pose(nod=tuple(a + b for a, b in zip(nod, s.hunch)), **k)
+    def pose(s, nod=(0, 0, 0), **k):
+        for q, sd in (("L", 1), ("R", -1)):
+            if k.get(q) is None: k[q] = (sd * (s.wide - .01), -.08, s.shz - sum(s.al) * .80)  # knuckles stay off the ground
+        super().pose(nod=tuple(a + b for a, b in zip(nod, s.hunch)), **k)
 
 def ken():
     c = (.47, .135, .026); sk = ((.185, .092, .058), (.3, .2, .15), (.09, .055, .045)); W, D, H = .245, .275, .345
@@ -114,5 +118,5 @@ def vicki():
         body=((-.16, .205, .185), (.0, .245, .225), (.16, .235, .205), (.34, .215, .168), (.46, .170, .135), (.53, .105, .105)), belly=.02, leg=.42, hip=(.105, .2), th=(.105, .082), foot=1.10, sh=(.225, .395), arm=(.330, .310), ar=(.082, .064), hand=1.18, neck=.095, seed=23, hc=.53 + .165)
 def youngken():
     c = (.56, .185, .038); sk = ((.33, .19, .135), (.62, .42, .32), (.2, .12, .1)); ring = [((0, -.30, -.11), (.15, .20, .12), .9, (.74, .48, .37)), ((.078, -.22, .045), (.095, .14, .095), .9, (.78, .53, .41)), ((-.078, -.22, .045), (.095, .14, .095), .9, (.78, .53, .41))]
-    return Ape("youngken", c, sk, tone=(.52, .31, .25), blush=0, sock_=.05, hunch=(0, -.03, -.01), old=.15, pads=0, muzzle=.36, brow_=.02, furlen=.75, hl=.62, ring=ring, tuft_=1.15, beardln=.03, dens=.6, head=(.215, .225, .240), eyes=(.080, .040, .070), eye=(.24, .095, .022, .70), lids=.05, mouth=(-.60, 1.0), ears=1.0, brow=(.5, (.36, .10, .02)), nosek=.82,
+    return Ape("youngken", c, sk, tone=(.52, .31, .25), blush=0, sock_=.05, hunch=(0, -.03, -.01), old=.15, pads=0, muzzle=.36, brow_=.02, furlen=.75, hl=.62, ring=ring, tuft_=1.15, beardln=.03, dens=.6, head=(.215, .225, .240), eyes=(.080, .040, .070), eye=(.26, .10, .024, .92), lids=.0, mouth=(-.60, 1.0), ears=1.0, brow=(.5, (.36, .10, .02)), nosek=.82,
         body=((-.11, .145, .130), (.0, .170, .155), (.12, .162, .145), (.24, .135, .112), (.31, .085, .080)), belly=.02, leg=.27, hip=(.068, .1), th=(.064, .050), foot=.66, sh=(.128, .225), arm=(.185, .175), ar=(.048, .038), hand=.74, neck=.055, seed=37, hc=.31 + .150)

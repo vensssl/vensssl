@@ -157,7 +157,7 @@ def smoothprof(p, n=6):
             out.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
     return out + [tuple(p[-1])]
 def box(m, sx, sy, sz, parent=None, loc=None, rot=None, bev=.01, seg=2, scale=None):
-    x, y, z = sx / 2, sy / 2, sz / 2
+    box.n += 1; e_ = .00035 * (box.n % 7); x, y, z = sx / 2 + e_, sy / 2 + e_, sz / 2 + e_  # no two faces ever share a plane
     v = [(-x, -y, -z), (x, -y, -z), (x, y, -z), (-x, y, -z), (-x, -y, z), (x, -y, z), (x, y, z), (-x, y, z)]
     f = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     o = mesh("box", v, f, m, bev > 0, parent, loc, rot, scale)
@@ -223,7 +223,7 @@ def strands(P, R, m, parent=None):
     c.materials.append(m)
     return link(bpy.data.objects.new("hair", c), parent)
 
-join.n = 0
+join.n = 0; box.n = 0
 # ---------- easing ----------
 def clamp(x, a=0., b=1.): return a if x < a else b if x > b else x
 def ss(a, b, t): x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x)

@@ -10,13 +10,17 @@ def hawaii(key, base, petal, leaf, k=9.):
         o = g.n("VectorMath", {0: uv, 1: (.37 if i == 0 else 0, .21 if i == 0 else 0, 0)}, operation="ADD").outputs[0]; v = g.n("TexVoronoi", {"Vector": o, "Scale": sc, "Randomness": .55}, voronoi_dimensions="2D"); d = g.n("SeparateXYZ", {0: g.n("VectorMath", {0: g.n("VectorMath", {0: o, 1: (sc, sc, 0)}, operation="MULTIPLY").outputs[0], 1: g.n("VectorMath", {0: v.outputs["Position"], 1: (sc, sc, 0)}, operation="MULTIPLY").outputs[0]}, operation="SUBTRACT").outputs[0]}).outputs
         rnd = g.n("SeparateColor", {0: v.outputs["Color"]}).outputs[0]; th = g.ma("ADD", g.ma("ARCTAN2", d[0], d[1]), g.ma("MULTIPLY", rnd, 6.28)); rr = g.ma("ADD", r0, g.ma("MULTIPLY", g.ma("ABSOLUTE", g.ma("COSINE", g.ma("MULTIPLY", th, pet / 2))), r1)); c = g.mix(g.r(g.ma("SUBTRACT", rr, v.outputs["Distance"]), -.008, .008), c, col)
     w = g.ma("ADD", g.noise(1, 1, (520, 520, 45)), g.noise(1, 1, (60, 60, 560))); c = g.mul(g.r(w, .8, 1.15, .6, 0), c, .62); g.bump(g.ma("ADD", g.ma("MULTIPLY", w, .7), g.ma("MULTIPLY", g.noise(11, 3), 1.6)), .5, .008); return g.done(c)
-def printed(s, lines, col, z, size, x=0.):
+def printed(s, lines, col, z, size, x=0., back=False):
     """Letters pressed onto the shirt: every point of the text lies on the body surface."""
     m = mat("ink%s" % (col,), col, .75); 
     for i, ln in enumerate(lines):
         o = tomesh(text(ln, m, size, font="caption.ttf", ext=.0)); 
-        for v in o.data.vertices: p = s.out(x + v.co.x, z - i * size * 1.08 + v.co.y, .019); v.co = p
+        for v in o.data.vertices: p = s.out(x + v.co.x, z - i * size * 1.08 + v.co.y, .026); v.co = p
         o.rotation_euler = (0, 0, 0); o.parent = s.tor; add(s, o)
+        if back:
+            o = tomesh(text(ln, m, size, font="caption.ttf", ext=.0))
+            for v in o.data.vertices: v.co = s.out(-x - v.co.x, z - i * size * 1.08 + v.co.y, .026, True)
+            o.rotation_euler = (0, 0, 0); o.parent = s.tor; add(s, o)
 def bucket(s, m, band_, z=.10, brim=.085, tip=0., tag=False):
     """Soft fishing hat with stitched, drooping brim."""
     rx, ry, cy = s.ring(z, .020); top = max(p.z for p in s.hv) - z + .030; b = brim / rx; wob = lambda p, a: Vector((p.x, p.y, p.z + .010 * math.sin(a * 3 + 1) * clamp((math.hypot(p.x / rx, p.y / ry) - 1.02) / .2)))
@@ -28,7 +32,7 @@ def bucket(s, m, band_, z=.10, brim=.085, tip=0., tag=False):
     return o
 def drops(s, n, seed=1, r=.007, zr=(-.7, .85), front=True):
     """Beads of water standing on the skin."""
-    k = "drop"; m = mat(k, (.92, .96, 1.), .03, trans=.85, ior=1.33, coat=1) if k not in MATS else MATS[k]; rs = np.random.RandomState(seed)
+    k = "drop"; m = mat(k, (.93, .96, 1.), .04, coat=1, alpha=.30, spec=1.); rs = np.random.RandomState(seed)
     for i in range(n):
         x, z = rs.uniform(-.82, .82) * s.W, rs.uniform(*zr) * s.H; p = s.on(x, z, .001)
         if p.y > -.03: continue
@@ -42,7 +46,7 @@ def camera_(s, strapcol=(.05, .04, .035), z=.10):
     for sd in (-1, 1): add(s, strap(m, [Vector((sd * .064, p.y, p.z + .02))] + [s.out(sd * lerp(.075, .11, k), lerp(z + .06, s.z1 - .05, k), .016) for k in np.linspace(0, 1, 9)], .008, .002, s.tor))
 def fanny(s, col, z=-.03):
     m = cloth("fp%s" % (col,), col, "satin"); band(s, z - .012, z + .014, mat("fpb", (.02, .02, .022), .7), .008, .005); add(s, patch(m, lambda u, v: s.out((u - .5) * .22, z + (v - .5) * .10, .014 + .055 * (math.sin(u * pi) * math.sin(v * pi)) ** .5), 18, 12, s.tor, .004)); add(s, tube(mat("zipm", (.7, .7, .7), .3, 1), [s.out((u - .5) * .17, z + .026, .068 * math.sin(u * pi) ** .5 + .010) for u in np.linspace(.08, .92, 12)], .003, s.tor, n=6))
-def tee(s, col, key, z=None, size=.052, ink=(.95, .93, .88)): printed(s, ("FREE", "KEN", "ALLEN"), ink, z if z is not None else s.shz - .055, size * 1.22)
+def tee(s, col, key, z=None, size=.052, ink=(.95, .93, .88)): printed(s, ("FREE", "KEN", "ALLEN"), ink, z if z is not None else s.shz - .055, size * 1.22, back=True)
 
 # ================================================================= the two keepers
 def keeperA(dis=False):
@@ -170,6 +174,12 @@ def boy(tee_=False):
         if tee_: tee(s, 0, 0, .205, .046, (.12, .10, .30))
     return Toon("boy", head=(.285, .275, .270), jaw=.0, crown=.06, cheek=.20, eyes=(.100, .020, .078), eye=(.18, .09, .035), lids=.05, nose=("button", 1.15), mouth=(-.52, 1.05), tone=(.58, .335, .205), blush=.4, hair=(.035, .020, .013), style="under", hatz=.125, hairn=1500, brow=(.9, None), ears=1.25, body=((-.12, .165, .150), (.0, .195, .185), (.10, .195, .185), (.22, .165, .140), (.30, .110, .100), (.35, .068, .068)), belly=.03, leg=.34, hip=(.078, .12), th=(.082, .062), foot=.84, sh=(.150, .245), arm=(.150, .140), ar=(.060, .045), hand=.78, neck=.058, top=t, sleeve=t, trous=cloth("boy_s", (.10, .16, .34), "denim"), shorts=True, sock=(.90, .88, .84), fore=True, shoe=(.80, .12, .10), extra=(dress,), seed=391, hc=.35 + .210)
 
+def worker():
+    ov = cloth("wk_o", (.13, .22, .40), "denim", (.08, .14, .28)); sh_ = cloth("wk_s", (.62, .20, .12), "cotton", check=((.20, .10, .09), .06))
+    def dress(s):
+        s.fat_ = .4; band(s, -.16, .10, ov, .014, .008); add(s, patch(ov, lambda u, v: s.out((u - .5) * lerp(.36, .24, v), lerp(.08, .36, v), .013), 12, 12, s.tor, .006)); [add(s, strap(ov, [s.out(sd * lerp(.09, .10, k), lerp(.34, .50, k), .016, bk) for k in np.linspace(0, 1, 9)], .018, .004, s.tor)) for sd in (-1, 1) for bk in (False, True)]; collar(s, sh_, None, h=.045, spread=.05, tip=.04); hh = paint((.88, .62, .04), .4, .5); rx, ry, cy = s.ring(.13, .02); top = max(p.z for p in s.hv) - .13 + .045; o = lathe([(1.30, -.012), (1.31, .0), (1.05, .018)] + s.clear(smoothprof([(1.03, .02), (1.0, top * .5), (.80, top * .88), (.45, top), (.0005, top + .01)], 5), .13), hh, 60, sx=rx, sy=ry, cap=False); o.parent = s.head; o.location = (0, cy, .13); s.hat = o
+    return Toon("worker", head=(.270, .275, .300), jaw=.0, crown=.08, cheek=.08, box_=1.08, eyes=(.096, .035, .062), eye=(.14, .22, .12), nose=("ball", 1.2), mouth=(-.55, 1.), tone=(.66, .38, .25), stubble=(.12, .08, .07), hair=(.07, .04, .025), style="under", hatz=.13, hairn=1200, body=((-.16, .205, .180), (.02, .235, .210), (.20, .250, .205), (.38, .245, .170), (.47, .175, .130), (.55, .090, .088)), leg=.66, hip=(.098, .17), th=(.105, .082), sh=(.228, .415), arm=(.250, .230), ar=(.084, .064), hand=1.1, neck=.086, top=sh_, trous=ov, fore=True, shoe=(.22, .12, .05), foot=1.15, extra=(dress,), seed=401, hc=.55 + .25)
+
 # ================================================================= tomorrow's robbers
 def broad():
     j = cloth("br_j", (.16, .14, .13), "wool", (.09, .08, .075)); 
@@ -178,6 +188,6 @@ def broad():
 def skinny():
     j = cloth("sk_j", (.44, .40, .34), "cotton", (.32, .28, .23))
     def dress(s): s.fat_ = 0; kn = cloth("sk_k", (.24, .22, .22), "knit"); lapels(s, j, .10, .58, .040, kn); add(s, tube(kn, [s.surf(a, s.z1 - .01, .010) for a in np.linspace(0, 6.28, 41)[:-1]], .026, s.tor, closed=True, n=10)); wetskin(s); drops(s, 60, 12, .0075)
-    return Toon("skinny", head=(.185, .225, .330), jaw=.42, crown=.0, cheek=.02, chin=.06, eyes=(.074, .080, .056), eye=(.20, .28, .30), lids=.10, nose=("big", 1.75), mouth=(-.66, .95), tone=(.80, .56, .45), blush=.3, hair=(.16, .08, .035), style="slick", hairn=3200, brow=(.8, None), ears=1.35, body=((-.14, .135, .112), (.06, .128, .106), (.28, .145, .112), (.46, .165, .112), (.55, .125, .095), (.63, .058, .058)), leg=.92, hip=(.066, .12), th=(.066, .050), sh=(.150, .510), arm=(.295, .275), ar=(.056, .044), hand=1.0, neck=.048, top=j, trous=cloth("sk_t", (.14, .13, .14), "denim"), shoe=(.05, .035, .025), extra=(dress,), seed=421, hc=.63 + .285)
+    return Toon("skinny", head=(.185, .225, .330), jaw=.42, crown=.0, cheek=.02, chin=.06, eyes=(.074, .080, .056), eye=(.20, .28, .30), lids=.10, nose=("big", 1.75), mouth=(-.68, .74), tone=(.80, .56, .45), blush=.3, hair=(.16, .08, .035), style="slick", hairn=3200, brow=(.8, None), ears=1.35, body=((-.14, .135, .112), (.06, .128, .106), (.28, .145, .112), (.46, .165, .112), (.55, .125, .095), (.63, .058, .058)), leg=.92, hip=(.066, .12), th=(.066, .050), sh=(.150, .510), arm=(.295, .275), ar=(.056, .044), hand=1.0, neck=.048, top=j, trous=cloth("sk_t", (.14, .13, .14), "denim"), shoe=(.05, .035, .025), extra=(dress,), seed=421, hc=.63 + .285)
 VISIT = dict(dad=dad, aero=aero, surfer=surfer, gran=gran, girl=girl, flattop=flattop, photog=photog, turban=turban, punk=punk, boy=boy)
-FOLK = dict(keeperA=keeperA, keeperB=keeperB, keeperAd=lambda: keeperA(True), keeperBd=lambda: keeperB(True), broad=broad, skinny=skinny, **VISIT, **{k + "T": (lambda f=f: f(True)) for k, f in VISIT.items()})
+FOLK = dict(worker=worker, keeperA=keeperA, keeperB=keeperB, keeperAd=lambda: keeperA(True), keeperBd=lambda: keeperB(True), broad=broad, skinny=skinny, **VISIT, **{k + "T": (lambda f=f: f(True)) for k, f in VISIT.items()})
