@@ -12,14 +12,16 @@ def hawaii(key, base, petal, leaf, k=9.):
     w = g.ma("ADD", g.noise(1, 1, (520, 520, 45)), g.noise(1, 1, (60, 60, 560))); c = g.mul(g.r(w, .8, 1.15, .6, 0), c, .62); g.bump(g.ma("ADD", g.ma("MULTIPLY", w, .7), g.ma("MULTIPLY", g.noise(11, 3), 1.6)), .5, .008); return g.done(c)
 def printed(s, lines, col, z, size, x=0., back=False):
     """Letters pressed onto the shirt: every point of the text lies on the body surface."""
-    m = mat("ink%s" % (col,), col, .75); 
+    m = mat("ink%s" % (col,), col, .75); bv = BVHTree.FromPolygons([v.co for v in s.body.data.vertices], [tuple(p.vertices) for p in s.body.data.polygons])
+    def lie(p):  # drop the point onto the real, wrinkled cloth
+        d = Vector((-p.x, -p.y, 0)).normalized(); h = bv.ray_cast(p - d * .15, d); return h[0] - d * .0042 if h[0] is not None else p
     for i, ln in enumerate(lines):
         o = tomesh(text(ln, m, size, font="caption.ttf", ext=.0)); 
-        for v in o.data.vertices: p = s.out(x + v.co.x, z - i * size * 1.08 + v.co.y, .026); v.co = p
+        for v in o.data.vertices: v.co = lie(s.out(x + v.co.x, z - i * size * 1.08 + v.co.y, .026))
         o.rotation_euler = (0, 0, 0); o.parent = s.tor; add(s, o)
         if back:
             o = tomesh(text(ln, m, size, font="caption.ttf", ext=.0))
-            for v in o.data.vertices: v.co = s.out(-x - v.co.x, z - i * size * 1.08 + v.co.y, .026, True)
+            for v in o.data.vertices: v.co = lie(s.out(-x - v.co.x, z - i * size * 1.08 + v.co.y, .026, True))
             o.rotation_euler = (0, 0, 0); o.parent = s.tor; add(s, o)
 def bucket(s, m, band_, z=.10, brim=.085, tip=0., tag=False):
     """Soft fishing hat with stitched, drooping brim."""

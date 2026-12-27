@@ -6,14 +6,14 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, ".."); W, H, FPS = 1080, 1920, 24
 SH = ast.literal_eval(re.search(r"^CUT = (\[.*\])", open(os.path.join(HERE, "shots.py")).read(), re.M).group(1)); END = SH[-1][2]
 FULL = os.environ.get("DST", os.path.join(R, "out/frames"))
-CAPY = dict(hook=250, wall=235, stroll=1330, door=215, bar=1330, toss=1360, pry=1400, hero=1440, fooled=230, night=1415, back=1415, wgir=1395, wcart=1395, wflam=1395, wmap=1395, club=250, bank=415); CX = 500  # clear of faces, of the bottom 20% and of the buttons on the right
+CAPY = dict(hook=250, wall=235, stroll=1330, door=215, bar=1330, toss=215, pry=1400, hero=1440, fooled=230, night=1415, back=1415, wgir=1395, wcart=1395, wflam=1395, wmap=1395, club=250, bank=430); CX = 500  # clear of faces, of the bottom 20% and of the buttons on the right
 CREAM, GOLD, DARK = (255, 246, 226), (255, 203, 52), (30, 17, 12); NIGHT = ("night", "back", "wgir", "wcart", "wflam", "wmap"); BIG = ("UNDERCOVER", "CROWBAR", "FOOLED", "INVISIBLE")
 words = json.load(open(os.path.join(R, "audio/words.json"))); F = lambda s: ImageFont.truetype(os.path.join(R, "fonts/caption.ttf"), s); clean = lambda t: re.sub(r"[.,:“”]", "", t).upper()
 GROUP = [["This zoo went", "undercover", "to spy on", "an orangutan."], ["San Diego, 1985."], ["Ken Allen climbs", "out of his", "enclosure."], ["He doesn't attack", "anyone."], ["He just looks", "at the other", "animals."], ["They put him", "back."], ["He escapes", "again."], ["Then workers", "forget a", "crowbar."], ["Ken passes it", "to Vicki."], ["Vicki opens", "a window."], ["So the keepers", "dress up", "as tourists."], ["Ken isn't", "fooled."], ["And as a kid?"], ["He unscrewed", "his cage", "at night,", "went for", "a walk,"], ["and put it", "back together."], ["He got his", "own fan club."], ["Tomorrow:"], ["two men", "rob a bank."], ["They think", "they're", "invisible."]]
 G, i = [], 0
 for L in GROUP:
     for g in L: n = len(g.split()); w = words[i:i + n]; assert " ".join(x["t"] for x in w) == g, (g, w); G.append(w); i += n
-assert i == len(words); cut = lambda g, b: next((c for _, c, _ in SH if g[-1]['e'] - .12 <= c < b), b)  # a caption never hangs over into the next picture
+assert i == len(words); cut = lambda g, b: next((c for _, c, _ in SH if g[-1]['e'] - .25 <= c < b), b)  # a caption never hangs over into the next picture
 T_ = [(g[0]["s"] - .03, min(g[-1]["e"] + .35, G[k + 1][0]["s"] - .03) if k + 1 < len(G) else END, g) for k, g in enumerate(G)]; T_ = [(a, cut(g, b), g) for a, b, g in T_]
 def back(k): k = min(max(k, 0), 1) - 1; return 1 + 2.4 * k ** 3 + 1.4 * k ** 2
 def lay(img, tokens, cy, size, scale=1., cx=CX):
@@ -23,7 +23,7 @@ def lay(img, tokens, cy, size, scale=1., cx=CX):
         for (t, c, s), q, ww in zip(tokens, f, ws): d.text((x + off[0], h / 2 + off[1]), t, font=q, anchor="lm", fill=DARK if st else c, stroke_width=int(s * .11) if st else 0, stroke_fill=DARK); x += ww + sp
     scale *= k; L = L.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS); img.paste(L, (int(cx - L.width / 2), int(cy - L.height / 2)), L)
 def text_layer(p, t, shot, s):
-    if shot == "bank" and t > words[-13]["s"] - .05 if False else shot == "bank": lay(p, [("TOMORROW", GOLD, 128)], 232, 128, max(.05, back((t - s) / .22)))
+    if shot == "bank" and t > words[-13]["s"] - .05 if False else shot == "bank": lay(p, [("TOMORROW", GOLD, 128)], 268, 128, max(.05, back((t - s) / .22)))
     for a, b, g in T_:
         if a <= t < b and clean(g[0]["t"]) != "TOMORROW":
             tk = [(clean(x["t"]), GOLD if clean(x["t"]) in BIG else CREAM, 112 if clean(x["t"]) in BIG else 88) for x in g]; big = any(q[2] > 100 for q in tk); lay(p, tk, CAPY[shot], 88, (.80 + .20 * back((t - a) / .15)) * (1 + (.03 * np.sin(min((t - a) * 9, np.pi)) if big else 0)))
@@ -34,8 +34,8 @@ def setup():
     return _v
 def tape(im, t, n):
     """Black-and-white security camera: soft lens, scan lines, noise, a rolling band, burnt-in clock."""
-    g = im @ np.array([.10, .56, .34], np.float32); g = cv2.resize(cv2.resize(g, (W // 2, H // 2), interpolation=cv2.INTER_AREA), (W, H), interpolation=cv2.INTER_LINEAR); g = cv2.GaussianBlur(g, (0, 0), 1.1); g = np.clip((g - .05) * 1.06, 0, 1); g = g * .5 + (g * g * (3 - 2 * g)) * .5; rs = np.random.RandomState(n); nz = cv2.resize(rs.normal(0, 1, (H // 3, W // 2)).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); y = np.arange(H, dtype=np.float32)
-    band = .06 * np.exp(-(((y - (t * 520) % (H + 500) + 250) / 90) ** 2)); g = g + nz * .040 + band[:, None]; g = g * (1 - .10 * ((y.astype(int) // 3) % 2))[:, None]; sh = int(3 * np.sin(n * 1.7)) if n % 11 < 2 else 0; g[(int(t * 520) % H):(int(t * 520) % H) + 60] = np.roll(g[(int(t * 520) % H):(int(t * 520) % H) + 60], 5 + sh, 1); return np.repeat(np.clip(g, 0, 1)[..., None], 3, 2) * np.array([1.0, 1.0, .97], np.float32) * .95 + .015
+    g = im @ np.array([.52, .36, .12], np.float32); g = cv2.GaussianBlur(g, (0, 0), 1.0); g = np.clip((g - .03) * 1.16, 0, 1); g = g * .5 + (g * g * (3 - 2 * g)) * .5; rs = np.random.RandomState(n); nz = cv2.resize(rs.normal(0, 1, (H // 3, W // 2)).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); y = np.arange(H, dtype=np.float32)
+    band = .06 * np.exp(-(((y - (t * 520) % (H + 500) + 250) / 90) ** 2)); g = g + nz * .026 + band[:, None]; g = g * (1 - .10 * ((y.astype(int) // 3) % 2))[:, None]; sh = int(3 * np.sin(n * 1.7)) if n % 11 < 2 else 0; g[(int(t * 520) % H):(int(t * 520) % H) + 60] = np.roll(g[(int(t * 520) % H):(int(t * 520) % H) + 60], 5 + sh, 1); return np.repeat(np.clip(g, 0, 1)[..., None], 3, 2) * np.array([1.0, 1.0, .97], np.float32) * .95 + .015
 def frame(n, text=True):
     vig, gr = setup(); t = n / FPS; shot, s, e = next(x for x in SH if x[1] <= t + 1e-6 < x[2]); i = n - int(np.ceil(s * FPS - 1e-6)); p0 = f"{FULL}/{shot}/{i:04d}.png"
     if not os.path.exists(p0): i -= i % 2; p0 = f"{FULL}/{shot}/{i:04d}.png"
