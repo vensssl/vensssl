@@ -80,19 +80,25 @@ def s_squirt():
         if i >= 34:  # the squirt that goes the wrong way
             j = i - 34; u = (t - .50 - j * .022) / .20
             if not 0 < u < 1: return None
-            p = top.lerp(eye, u) + Vector((0, 0, .16 * math.sin(u * pi))); return p, 1.25 - .08 * j, 1.1
+            p = top.lerp(eye, u) + Vector((0, 0, .16 * math.sin(u * pi))); return p, 2.0 - .10 * j, 1.1
         per = .30; s_ = (t - T0 - i * .043) ; n = math.floor(s_ / (per * 1.45)); u = s_ - n * per * 1.45
         if s_ < 0 or n < 0: return None
-        r = random.Random(i * 31 + n); a_, k = r.uniform(0, 6.28), r.uniform(.2, .95); x, y = top.x + math.cos(a_) * .035 * k, top.y + math.sin(a_) * .035 * k; z = top.z - .004 - .15 * u - 4.9 * u * u; surf_ = 2.095 - 1.5 * ((x - X0) ** 2 + (y + .02) ** 2)
+        r = random.Random(i * 31 + n); a_, k = r.uniform(0, 6.28), r.uniform(.2, .95); x, y = top.x + math.cos(a_) * .035 * k, top.y + math.sin(a_) * .035 * k; z = top.z - .004 - .15 * u - 4.9 * u * u; surf_ = 2.045 - 1.5 * ((x - X0) ** 2 + (y + .02) ** 2)
         if z > surf_: return (x, y, z), r.uniform(.8, 1.35), 1.9
         z2 = top.z - .004; u0 = .145; v = u - u0; q = v / .28
         if q > 1: return None
         out = Vector((math.cos(a_), math.sin(a_) - .5, 0)).normalized(); p = Vector((x, y, surf_)) + out * (.55 * v) * (1 + k); p.z += .85 * v - 4.9 * v * v * 1.3; return p, .75 * (1 - q * .5), 1.0
-    dr = Drops(40, drop); eyeS = Drops(7, lambda i, t: ((eye + Vector((math.sin(i * 2.1) * .5 * (t - .70), -.25 * (t - .70) - .02, math.cos(i * 1.7) * .45 * (t - .70) - 4.9 * (t - .70) ** 2))), .8, 1.) if .70 < t < .95 else None)
+    jm = mat("juiceS", (.98, .80, .16), .06, coat=1, alpha=.50, emit=.10); ST = []
+    for i in range(7):  # thin wobbling streams between the lemon and his hair
+        r = random.Random(i); a_ = i * 2 * pi / 7; k = 0 if i == 6 else .036; o = anim(empty()); tube(jm, [(.0035 * math.sin(z * 9 + i), .0035 * math.cos(z * 11 + i), -z) for z in np.linspace(0, 1, 40)], .0040, o, n=8, taper=lambda t, i=i: max(.10, .55 + .75 * math.sin(t * (17 + i) + i * 2) * (.3 + t))); ST.append((o, Vector((math.cos(a_) * k, math.sin(a_) * k, 0)), r.uniform(0, 6)))
+    def stream(t, sq):
+        on_ = ss(T0 - .02, T0 + .10, t)
+        for o, d, p in ST: L_ = .235 * on_; o.location = top + d * 1.1 - Vector((0, 0, .02 * ((t * 7 + p) % 1))); o.rotation_euler = (.05 * math.sin(t * 9 + p), .05 * math.cos(t * 8 + p), t * 31 + p); w = (.6 + .8 * sq) * (on_ > .01); o.scale = (w, w, max(.001, L_))
+    dr = Drops(40, drop, .0125, jm); eyeS = Drops(7, lambda i, t: ((eye + Vector((math.sin(i * 2.1) * .5 * (t - .70), -.25 * (t - .70) - .02, math.cos(i * 1.7) * .45 * (t - .70) - 4.9 * (t - .70) ** 2))), .8, 1.) if .70 < t < .95 else None, .012, jm)
     def f(t):
         t0 = t + .6; wind(t0); sn(t0); z = ss(-.02, .20, t); sq = .5 + .5 * math.sin((t - T0) * 2 * pi * 2.6); sq = sq * ss(.18, .30, t); ht = ss(.68, .76, t); L = Vector((top.x, top.y, top.z)) + Vector((0, 0, .010 * sq)); g = "lem2" if sq > .5 else "lem"
         ka = dict(loc=(X0, 0, 0), hz=-.02, lean=(-.02, 0, 0), nod=(0, -.02, -.11), head=(-.24 - .04 * sq, .05 * math.sin(t * 5), 0), look=(0, .1), lid=.92 + .08 * sq, brow=.75 + .2 * sq, mouth="laugh", br=t * 3, gl="fist", pR=(-1, .15, .1))
-        hold(a, dict(R=(L + Vector((0, 0, .022)), (.10, -.50, .86), (1., .05, -.10), g)), **ka); le.location = L; le.rotation_euler = (.10, .06 * sq, 0); le.scale = (1.32 * (1 - .13 * sq), 1.32 * (1 + .05 * sq), 1.32); dr(t); eyeS(t)
+        hold(a, dict(R=(L + Vector((0, 0, .022)), (.10, -.50, .86), (1., .05, -.10), g)), **ka); le.location = L; le.rotation_euler = (.10, .06 * sq, 0); le.scale = (1.32 * (1 - .13 * sq), 1.32 * (1 + .05 * sq), 1.32); dr(t); eyeS(t); stream(t, sq)
         jerk = ht * math.exp(-max(0, t - .72) * 5); lookb = ss(.05, .3, t); kb = dict(loc=(.60, .46, 0), rz=-.32, lean=(-.02 - .10 * jerk, .05 * ht, 0), head=(.02 - .30 * jerk + .16 * ss(.95, 1.2, t), -.10 * lookb, -.10 + .16 * ht), look=(-.35 * lookb, .12), lid=lerp(.30, 1., ht), brow=lerp(.4, -.4, ht), brang=-.35 + .1 * ht, mouth="wavy" if t < .70 else "o" if t < 1.0 else "frown", mo=1.3, L=(.50, -.10, -.06), br=t * 3); hu = ss(.80, 1.02, t)
         b.pose(**{**kb, "R": lerp3((-.50, -.14, -.04), (-.17, -.40, .90), hu)}, gr="open" if hu < .5 else "hold", aR=((.30, .25, .92), (.25, .97, 0)) if hu > .45 else None)
         for i, (n, c) in enumerate(C.items()): x, y, tu = CR[n]; stare(c, (x - .15 * (n == "kid"), y, 0), (.1, 0, 0), t0, i, tu, mouth=dict(kid="open", fedora="frown", puffer="o", grunge="flat", wrap="smirk")[n], brow=.8)

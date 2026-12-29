@@ -42,12 +42,12 @@ def bowl(x, y, z, r=.17, col=(.10, .24, .42)): m = mat("bowl%s" % (col,), col, .
 def juice(): return glassm((.99, .93, .60), .55, .03)
 class Drops:
     """Falling juice: fn(i, t) -> (position, size) or None."""
-    def __init__(s, n, fn, r=.008): s.f = fn; s.o = [anim(ball(juice(), r, None, (0, 0, -9), n=12)) for _ in range(n)]
+    def __init__(s, n, fn, r=.008, m=None): s.f = fn; s.o = [anim(ball(m or juice(), r, None, (0, 0, -9), n=12)) for _ in range(n)]
     def __call__(s, t):
         for i, o in enumerate(s.o):
             q = s.f(i, t)
             if q is None: o.location = (0, 0, -9); o.scale = (0, 0, 0)
-            else: o.location = q[0]; k = .008 * q[1]; o.scale = (k * .85, k * .85, k * (q[2] if len(q) > 2 else 1.4))
+            else: o.location = q[0]; k = q[1]; o.scale = (k * .85, k * .85, k * (q[2] if len(q) > 2 else 1.4))
 def puddle(x, y, z, r, seed=0): rn = random.Random(seed); a, b = rn.uniform(0, 6), rn.uniform(0, 6); return ball(juice(), 1, None, (x, y, z), None, (r, r * .7, .0035), n=26, fn=lambda p: Vector((p.x * (1 + .18 * math.sin(math.atan2(p.y, p.x) * 3 + a)), p.y * (1 + .15 * math.sin(math.atan2(p.y, p.x) * 4 + b)), p.z)))
 # ---------------------------------------------------------------- winter city
 @cached
