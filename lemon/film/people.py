@@ -47,21 +47,24 @@ def wetdrops(s, n, seed=1, r=.007, zr=(-.78, .80), streaks=5):
         k += 1; L += [tube(m, P, .0036, s.head, n=8, taper=lambda t: .35 + .65 * t, flat=.7), ball(m, 1, s.head, P[-1], None, (.0062, .0048, .0088), n=12)]
     o = join(L); return o
 # ================================================================= the two robbers
-LEAD_ = dict(head=(.194, .228, .338), jaw=.26, crown=.02, cheek=.03, chin=.20, eyes=(.078, .048, .053), eye=(.20, .28, .30), lids=.10, nose=("natural", 1.28), mouth=(-.56, .80), tone=(.80, .52, .40), blush=.55, hair=(.16, .08, .035), style="slick", hairn=4200, brow=(.62, None), ears=1.10, leg=.92, hip=(.066, .12), th=(.066, .050), arm=(.295, .275), hand=1.0, neck=.048, shoe=(.05, .035, .025), seed=421, hc=.63 + .290)
+LEAD_ = dict(head=(.184, .222, .290), jaw=.20, crown=-.05, cheek=.0, chin=.12, eyes=(.069, .022, .0445), eye=(.17, .24, .25), lids=.24, nose=("natural", .98), mouth=(-.485, .92), tone=(.76, .485, .355), blush=.38, stubble=(.50, .31, .22), hair=(.16, .08, .035), style="slick", hairn=12000, brow=(.52, (.11, .056, .024)), ears=.92, leg=.92, hip=(.066, .12), th=(.066, .050), arm=(.295, .275), hand=1.0, neck=.060, shoe=(.05, .035, .025), seed=421, hc=.63 + .305)
 def lead(dry=False, clothes=1):
-    j = shell((.015, .27, .31), (.42, .035, .30), (.90, .84, .70)); js = shell((.015, .27, .31), (.42, .035, .30), (.90, .84, .70), -.13, True); rb = cloth("ld_rib", (.10, .035, .16), "knit"); Toon.smile_ = (.100, .058, .044)
+    Toon.bone_ = 1.
+    j = shell((.015, .27, .31), (.42, .035, .30), (.90, .84, .70)); js = shell((.015, .27, .31), (.42, .035, .30), (.90, .84, .70), -.13, True); rb = cloth("ld_rib", (.10, .035, .16), "knit"); Toon.smile_ = (.070, .026, .020)
     def dress(s):
-        s.mw = .80; s.fat_ = 0; rib(s, -.155, -.100, rb, .000, .012); tubecollar(s, j, .030, .012, -.022, 2); zipper(s, -.09, .565); [add(s, tube(mat("draw", (.88, .84, .74), .7), [s.out(q * .028, .585, .034), s.out(q * .034, .52, .022), s.out(q * .030, .44, .020)], .0045, s.tor, n=6), ball(mat("dtip", (.88, .84, .74), .4), .0085, s.tor, s.out(q * .030, .435, .022), n=8)) for q in (-1, 1)]; [add(s, patch(j, lambda u, v: s.out(q * .095 + (u - .5) * .075, lerp(-.02, .075, v), .010 + .006 * math.sin(u * pi)), 9, 9, s.tor, .004)) for q in (-1, 1)]
-        if not dry: wetskin(s); s.wet = wetdrops(s, 58, 12, .0072)
-        rs = np.random.RandomState(6); n = 9500; K = 11; S_ = np.zeros((n, K, 3)); az = rs.uniform(-1.18, 1.18, n); e0 = np.arcsin(np.clip(.66 - .40 * np.clip((abs(az) - .40) / .75, 0, 1) ** 1.3 - .05 * np.exp(-(az / .16) ** 2) + rs.uniform(-.03, .10, n), -1, 1)); ln = rs.uniform(.55, 1.5, n); st_ = rs.uniform(0, 1.0, n) ** 2.4; lay_ = .5 + .5 * np.sin(az * 31 + 1); lk = np.round(az * 9) / 9
+        s.mw = .86; s.fat_ = 0; rib(s, -.155, -.100, rb, .000, .012); tubecollar(s, j, .028, .014, -.034, 1); zipper(s, -.09, .565); [add(s, tube(mat("draw", (.88, .84, .74), .7), [s.out(q * .028, .585, .034), s.out(q * .034, .52, .022), s.out(q * .030, .44, .020)], .0045, s.tor, n=6), ball(mat("dtip", (.88, .84, .74), .4), .0085, s.tor, s.out(q * .030, .435, .022), n=8)) for q in (-1, 1)]; [add(s, patch(j, lambda u, v: s.out(q * .095 + (u - .5) * .075, lerp(-.02, .075, v), .010 + .006 * math.sin(u * pi)), 9, 9, s.tor, .004)) for q in (-1, 1)]
+        if not dry: wetskin(s); s.wet = wetdrops(s, 34, 12, .0072, (-.78, .52))
+        rs = np.random.RandomState(6); n = 15000; K = 11; S_ = np.zeros((n, K, 3)); az = rs.uniform(-1.18, 1.18, n); e0 = np.arcsin(np.clip(.745 - .40 * np.clip((abs(az) - .42) / .75, 0, 1) ** 1.2 + .03 * np.sin(az * 9 + 1) + rs.uniform(-.035, .09, n), -1, 1)); ln = rs.uniform(.55, 1.5, n); st_ = rs.uniform(0, 1.0, n) ** 2.4; lay_ = .5 + .5 * np.sin(az * 31 + 1); lk = np.round(az * 9) / 9
         for k in range(K):  # combed back wet, lock by lock, from the hairline over the crown
             t = k / (K - 1); e = e0 + st_ * .9 + ln * t; a_ = az + (lk - az) * .22 * t
             for i in range(n): u = Vector((math.sin(a_[i]) * math.cos(e[i]), -math.cos(a_[i]) * math.cos(e[i]), math.sin(e[i]))); q = s.hf(u) * (1.013 + .013 * math.sin(clamp(t * 1.15) * pi) * (.4 + 1.2 * lay_[i])); S_[i, k] = q
-        strands(S_, .0024, hair_mat(s.hairc), s.head)
-        s.seed_ = seed_(s, .130, -.080, 1.1)
+        strands(S_, .0015, hair_mat(s.hairc), s.head)
+        s.seed_ = seed_(s, .112, -.078, .9)
         for q in "LR": s.arms[q][1].data.materials[0] = shell((.015, .27, .31), (.015, .27, .31), (.90, .84, .70), -.165, True); add_cuff(s, s.arms[q][1], s.al[1], rb, 1.0)
-    return Toon("lead", **LEAD_, body=((-.16, .178, .150), (-.10, .196, .168), (.06, .200, .170), (.28, .204, .165), (.46, .196, .142), (.55, .140, .105), (.63, .062, .062)), sh=(.168, .505), ar=(.074, .058), top=j, sleeve=js, trous=cloth("ld_t", (.13, .16, .24), "denim"), extra=(dress,))
+    t_ = Toon("lead", **LEAD_, body=((-.16, .178, .150), (-.10, .196, .168), (.06, .200, .170), (.28, .204, .165), (.46, .196, .142), (.55, .140, .105), (.63, .062, .062)), sh=(.168, .505), ar=(.074, .058), top=j, sleeve=js, trous=cloth("ld_t", (.13, .16, .24), "denim"), extra=(dress,))
+    Toon.bone_ = .55; return t_
 def partner(wet=True):
+    Toon.bone_ = .8
     j = fairisle((.34, .052, .030), (.80, .72, .56), (.05, .13, .16)); js = fairisle((.34, .052, .030), (.80, .72, .56), (.05, .13, .16), -.05); rb = cloth("pt_rib", (.24, .034, .022), "knit"); Toon.smile_ = (.095, .050, .040)
     def dress(s):
         s.mw = 1.25; s.fat_ = .3; collar(s, cloth("pt_s", (.62, .66, .70), "cotton"), None, h=.05, spread=.05, tip=.045); rib(s, -.18, -.115, rb, .000, .012); tubecollar(s, rb, .024, .012, -.030, 1)

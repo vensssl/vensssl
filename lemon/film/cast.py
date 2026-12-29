@@ -115,6 +115,7 @@ class Toon:
                  neck=.075, hc=None, top=None, sleeve=None, trous=None, shoe=(.05, .025, .014), fore=None, extra=(), seed=1, hatz=9, lash=False, skirt=None, lipc=None, shorts=False, sock=None):
         s.combed = name == "lead"; s.name, s.seed, s.hatz = name, seed, hatz; s.W, s.D, s.H = head; s.par = (jaw, crown, cheek, chin, box_); W, D, H = head; s.lidbase = lids; rs = np.random.RandomState(seed)
         s.root = anim(empty()); s.root["who"] = name; s.hipz = leg; s.hips = anim(empty(s.root, (0, 0, leg))); s.tor = T = anim(empty(s.hips)); zt = body[-1][0]; s.hc = hc if hc is not None else zt + H * .86; s.head = G = anim(empty(T, (0, -.01, s.hc)))
+        s.bone = getattr(s, 'bone_', .55) if type(s) is Toon else 0.; s.ep = (math.asin(clamp(eyes[0] / W, 0, .9)), math.asin(clamp(eyes[1] / H, -.9, .9)))
         s.skin = skin2(tone, W, D, H, blush, stubble, freckles); s.tone = tone; s.brass = mat("brassb", (.78, .50, .17), .3, 1, bump=(60, .08)); s.hairc = hair
         # ---- torso surface
         z = [b[0] for b in body]; fx, fy = PchipInterpolator(z, [b[1] for b in body]), PchipInterpolator(z, [b[2] for b in body]); s.z0, s.z1 = z[0], z[-1]; s.fx, s.fy = fx, fy; ztop = z[-1]
@@ -161,7 +162,10 @@ class Toon:
         jaw, crown, cheek, chin, bx = s.par; x, y, z = u.x, u.y, u.z
         if bx != 1: x, y, z = (math.copysign(abs(q) ** (1 / bx), q) for q in (x, y, z)); n = max(1, 0)
         kx = 1 + cheek * math.exp(-((z + .34) / .30) ** 2) - (crown * max(0, z) ** 1.5) - jaw * max(0, -z) ** 2.2; ky = 1 - crown * .6 * max(0, z) ** 1.5 - jaw * .7 * max(0, -z) ** 2.2
-        y2 = y * ky - (chin * ss(-.30, -.90, z) if y < .3 else 0) * (1 if y < 0 else 1 - y / .3); return Vector((x * kx * s.W, y2 * s.D, z * s.H))
+        y2 = y * ky - (chin * ss(-.30, -.90, z) if y < .3 else 0) * (1 if y < 0 else 1 - y / .3); p = Vector((x * kx * s.W, y2 * s.D, z * s.H)); k = getattr(s, "bone", 0.)
+        if not k: return p
+        az, el = abs(math.atan2(u.x, -u.y)), math.asin(clamp(u.z, -1, 1)); ea, ee = s.ep; G = lambda a0, wa, e0, we: math.exp(-((az - a0) / wa) ** 2 - ((el - e0) / we) ** 2)
+        f = -.062 * G(ea, .19, ee + .03, .125) + .008 * math.exp(-((el - ee - .25) / .085) ** 2 - (az / .62) ** 4) + .036 * G(.66, .24, ee - .27, .13) - .030 * G(.74, .24, -.52, .18) + .050 * math.exp(-((el + 1.02) / .17) ** 2 - (az / .42) ** 2) + .035 * G(1.20, .28, -.62, .20) + .010 * math.exp(-((el + .50) / .16) ** 2 - (az / .30) ** 2) - .028 * G(1.02, .30, .38, .22) - .016 * math.exp(-((el - ee + .10) / .05) ** 2 - ((az - ea) / .16) ** 2); return p * (1 + k * f)
     def on(s, x, z, off=0., back=False):
         h = s.bvh.ray_cast(Vector((x, 2 if back else -2, z)), Vector((0, -1 if back else 1, 0)))
         if h[0] is None: return Vector((x, 0, z))
@@ -210,11 +214,11 @@ class Toon:
             F.append(tube(s.skin, [s.on(0, ez + .01, -.012), s.on(0, ez - .04, .016), b0 + Vector((0, -.038 * ns, .006)), b0 + Vector((0, -.052 * ns, -.022))], .036 * ns, G, n=20, taper=lambda t: .45 + .62 * t)); nb(b0 + Vector((0, -.060 * ns, -.026)), (.050 * ns, .052 * ns, .044 * ns)); [nb(b0 + Vector((q * .036 * ns, -.022 * ns, -.036)), (.026 * ns, .032 * ns, .024 * ns)) for q in (-1, 1)]
         if kind == "hook": F.append(tube(s.skin, [s.on(0, ez + .02, -.010), s.on(0, ez - .03, .034), b0 + Vector((0, -.062 * ns, .005)), b0 + Vector((0, -.060 * ns, -.052))], .026 * ns, G, n=18, taper=lambda t: .55 + .55 * math.sin(t * 2.4))); nb(b0 + Vector((0, -.060 * ns, -.050)), (.026 * ns, .026 * ns, .026 * ns))
         if kind == "natural":  # grows out of the face: one skin surface rising from the brow to the tip and closing under the nostrils
-            z1, zt, z0 = ez + ER * .55, ez - ER * 1.55, ez - ER * 2.15; hw = .068 * ns; ht = .088 * ns
+            z1, zt, z0 = ez + ER * .55, ez - ER * 1.55, ez - ER * 2.15; hw = .057 * ns; ht = .084 * ns
             def nose_(u, v):
                 x = (u - .5) * 2 * hw * 1.25; z = lerp(z0, z1, v); up = clamp((z1 - z) / (z1 - zt)); prof = ht * (.10 * ss(0, .18, up) + .90 * up ** 1.55) * (1 - .10 * math.exp(-((z - zt) / (.020 * ns)) ** 2)) if z >= zt else ht * .90 * math.sqrt(max(0, 1 - ((zt - z) / (zt - z0)) ** 2)); half = hw * (lerp(.34, .80, ss(.15, 1, up)) if z >= zt else .80 * math.sqrt(max(.0, 1 - .55 * ((zt - z) / (zt - z0)) ** 2))); q = abs(x) / half
-                bridge = math.exp(-(q * 1.30) ** 2.7); k = clamp((z - (zt - .030)) / .05); wing = .34 * ht * math.exp(-((abs(x) - .60 * hw) / (.24 * hw)) ** 2 - ((z - (zt - .004)) / (.024 * ns)) ** 2); edge = ss(0, .10, min(u, 1 - u)) * ss(0, .06, min(v, 1 - v)); h = max(prof * bridge, wing) + .25 * min(prof * bridge, wing); return s.on(x, z, -.0045) + Vector((0, -h * edge, 0))
-            F.append(mesh("nose", *_patch(nose_, 61, 81), s.skin, True, G)); dk_ = mat("nostril", (.055, .018, .014), .95); [F.append(ball(dk_, 1, G, s.on(q * .026 * ns, zt - .022 * ns, .0) + Vector((0, -.027 * ns, .0035 * ns)), (.75, 0, q * .35), (.0088 * ns, .0125 * ns, .0062 * ns), n=20)) for q in (-1, 1)]
+                bridge = math.exp(-(q * 1.30) ** 2.7); k = clamp((z - (zt - .030)) / .05); wing = .34 * ht * math.exp(-((abs(x) - .60 * hw) / (.24 * hw)) ** 2 - ((z - (zt - .004)) / (.024 * ns)) ** 2); edge = ss(0, .10, min(u, 1 - u)) * ss(0, .06, min(v, 1 - v)); h = max(prof * bridge, wing) + .25 * min(prof * bridge, wing); return s.on(x, z, -.0009) + Vector((0, -h * edge, 0))
+            F.append(mesh("nose", *_patch(nose_, 61, 81), s.skin, True, G)); dk_ = mat("nostril", (.055, .018, .014), .95); [F.append(ball(dk_, 1, G, s.on(q * .0185 * ns, zt - .022 * ns, .0) + Vector((0, -.027 * ns, .0035 * ns)), (.75, 0, q * .35), (.0068 * ns, .0110 * ns, .0048 * ns), n=20)) for q in (-1, 1)]
         if kind == "broken": F.append(tube(s.skin, [s.on(-.004, ez + .03, -.006), s.on(.026, ez - .025, .022), b0 + Vector((-.022, -.030, .020)), b0 + Vector((.012, -.044, -.024))], .034 * ns, G, n=20, taper=lambda t: .7 + .4 * t)); nb(b0 + Vector((.014, -.046, -.028)), (.052 * ns, .042 * ns, .034 * ns)); pl = mat("plaster_band", (.72, .50, .34), .8, bump=(180, .3)); F.append(patch(pl, lambda u, v: Vector((lerp(-.052, .062, u) , 0, 0)) + Vector((0, s.on(lerp(-.052, .062, u), ez - .035).y - .058 * math.exp(-((u - .5) / .26) ** 2) - .003, ez - .024 - .026 * v)), 18, 5, G, .004))
         if kind == "button": nb(b0 + Vector((0, -.012, .012)), (.030 * ns, .032 * ns, .027 * ns))
         rx, ry, _ = s.ring(ez - .05)
@@ -226,21 +230,28 @@ class Toon:
             c = s.on(sd * ex, ez) + Vector((0, ER * .70, 0)); c.x = sd * ex; c.z = ez; s.eyes[k] = anim(ball(eye_mat2(eye), ER, G, c, n=40)); hv, hf = sph(ER * 1.08, 36, 24); up = [f for f in hf if len(f) == 4 and all(hv[i].z > -.004 for i in f)] + [hf[-1]]; lo = [f for f in hf if len(f) == 4 and all(hv[i].z < .004 for i in f)] + [hf[-2]]
             u, l = anim(mesh("lidu", hv, up, s.skin, True, G, c)), anim(mesh("lidl", hv, lo, s.skin, True, G, c))
             for o in (u, l): o.modifiers.new("s", "SOLIDIFY").thickness = .007
-            rr = ER * 1.09; tube(lm, [(rr * math.cos(a), -rr * math.sin(a), 0) for a in np.linspace(.22, pi - .22, 20)], .0068 if not lash else .010, u, n=6, taper=lambda q: .35 + .65 * math.sin(q * pi))
+            rr = ER * 1.09; tube(lm, [(rr * math.cos(a), -rr * math.sin(a), 0) for a in np.linspace(.22, pi - .22, 20)], .0030 if not lash else .0075, u, n=6, taper=lambda q: .35 + .65 * math.sin(q * pi))
             if lash: [tube(lm, [(rr * math.cos(a), -rr * math.sin(a), 0), (rr * 1.12 * math.cos(a), -rr * 1.16 * math.sin(a), -.004), (rr * 1.22 * math.cos(a), -rr * 1.26 * math.sin(a), .016)], .0042, u, n=5, taper=lambda q: 1 - .7 * q) for a in (np.linspace(.35, 1.1, 4) if sd > 0 else pi - np.linspace(.35, 1.1, 4))]
-            s.lid[k] = (u, l); bk, bcol = brow; bw = ex * .62 * (1 + .12 * (bk - 1)); bz = ez + ER * .93 + .017 * bk; bc = s.on(sd * ex, bz, .002); b = anim(empty(G, bc)); hm = hair_mat(bcol or tuple(q * .6 for q in s.hairc)); tk = .0175 * bk
+            s.lid[k] = (u, l); bk, bcol = brow; bw = ex * .62 * (1 + .12 * (bk - 1)); bz = ez + ER * .93 + .017 * bk; bc = s.on(sd * ex, bz, .002); b = anim(empty(G, bc)); hm = hair_mat(bcol or tuple(q * .6 for q in s.hairc)); tk = .0130 * bk
             path = lambda t: s.on(sd * (ex + lerp(-bw, bw, t)), bz + .016 * math.cos((t - .5) * 2.6), tk * .22) - bc; o = tube(hm, [path(t) for t in np.linspace(0, 1, 14)], tk, b, n=12, flat=.75, taper=lambda q: .40 + .68 * math.sin(clamp(q * .86 + .12) * pi) ** .7)
-            r = np.random.RandomState(s.seed + 40 + sd); n = int(150 * bk ** 1.5); P = np.zeros((n, 5, 3))
+            r = np.random.RandomState(s.seed + 40 + sd); n = int(260 * bk ** 1.2); P = np.zeros((n, 5, 3))
             for i in range(n):
-                t = r.uniform(.02, .98); p = path(t) + Vector((0, -tk * .55 * r.uniform(.2, 1), tk * r.uniform(-.7, .7))); d = Vector((sd * 1., -.25 - .15 * bk, .35 + r.normal(0, .3) - (.55 if bk > 1.8 else 0))).normalized() * (.026 + .017 * bk) * r.uniform(.6, 1.2)
+                t = r.uniform(.02, .98); p = path(t) + Vector((0, -tk * .55 * r.uniform(.2, 1), tk * r.uniform(-.7, .7))); d = Vector((sd * 1., -.25 - .15 * bk, .35 + r.normal(0, .3) - (.55 if bk > 1.8 else 0))).normalized() * (.018 + .013 * bk) * r.uniform(.6, 1.2)
                 for j in range(5): q = j / 4; P[i, j] = p + d * q + Vector((0, 0, -.010 * bk * q * q))
-            if n: strands(P, .0030, hm, b)
+            if n: strands(P, .0020, hm, b)
             s.brow[k] = (b, bc, sd)
         # mouths
-        mzk, mw = mouth; MZ = mzk * H; mc = s.on(0, MZ); s.mouth = {}; lip = mat("lip%s%s" % (tone, lipc), lipc or tuple(q * k for q, k in zip(tone, (.70, .40, .40))), .38); dark = mat("mouthin", (.05, .008, .008), .5); tooth = mat("tooth", (.82, .78, .68), .25, coat=.4); tong = mat("tongue", (.55, .10, .09), .35); lr = .0095 if not lipc else .014; on = s.on
+        mzk, mw = mouth; MZ = mzk * H; mc = s.on(0, MZ); s.mouth = {}; lip = mat("lip%s%s" % (tone, lipc), lipc or tuple(q * k for q, k in zip(tone, (.84, .56, .54))), .40, bump=(90, .12)); dark = mat("mouthin", (.05, .008, .008), .5); tooth = mat("tooth", (.82, .78, .68), .25, coat=.4); tong = mat("tongue", (.55, .10, .09), .35); lr = .0075 if not lipc else .011; on = s.on; dkl = mat('lipline', (.16, .045, .035), .6)
         def shape(n, fn): g = anim(empty(G, mc)); fn(g); s.mouth[n] = g
-        def arc(w, bend, wav=0, skew=0): w *= mw; return lambda g: tube(lip, [on(x, MZ + bend * (1 - (x / w) ** 2) + wav * math.sin(x / w * 7) + skew * x, .002) - mc for x in np.linspace(-w, w, 21)], lr, g, n=8, taper=lambda q: .5 + .5 * math.sin(q * pi))
-        shape("flat", arc(.058, 0)); shape("smile", arc(.085, -.032)); shape("smirk", arc(.075, -.018, 0, .20)); shape("frown", arc(.078, .028)); shape("wavy", arc(.075, 0, .010))
+        def arc(w, bend, wav=0, skew=0): w *= mw; c_ = lambda x: MZ + bend * (1 - (x / w) ** 2) + wav * math.sin(x / w * 7) + skew * x; return lambda g: lips(g, w, c_, c_)
+        ll = 1.25 if lipc else 1.
+        def lips(g, w, top, low, k=1.):
+            """Two real lips: a bowed upper one and a fuller lower one, thinning out towards the corners."""
+            e = lambda x: max(0., 1 - (x / w) ** 2); X = lambda u: lerp(-w, w, u)
+            up = lambda x: .0125 * ll * k * e(x) ** .55 * (1 - .28 * math.exp(-(x / (.13 * w)) ** 2) + .12 * math.exp(-((abs(x) - .22 * w) / (.14 * w)) ** 2)); lo_ = lambda x: .0165 * ll * k * e(x) ** .70
+            mesh("ul", *_patch(lambda u, q: on(X(u), top(X(u)) + up(X(u)) * q - .0012, .0012 + .0078 * k * e(X(u)) ** .5 * math.sin(clamp(q * .92 + .08) * pi) ** .8) - mc, 45, 9), lip, True, g); mesh("ll", *_patch(lambda u, q: on(X(u), low(X(u)) - lo_(X(u)) * q + .0012, .0012 + .0100 * k * e(X(u)) ** .5 * math.sin(clamp(q * .88 + .12) * pi) ** .8) - mc, 45, 9), lip, True, g)
+            if abs(top(0.) - low(0.)) < 1e-6: tube(dkl, [on(x, top(x), .0028) - mc for x in np.linspace(-w * 1.02, w * 1.02, 31)], .0021, g, n=6, taper=lambda q: .5 + .5 * math.sin(q * pi))
+        shape("flat", arc(.058, 0)); shape("press", arc(.052, .006, .0025)); shape("smile", arc(.085, -.032)); shape("smirk", arc(.075, -.018, 0, .20)); shape("frown", arc(.078, .028)); shape("wavy", arc(.075, 0, .010))
         def openm(w, h, top, teeth=True):
             w *= mw; h *= mw
             def f(g):
@@ -253,20 +264,18 @@ class Toon:
             return f
         shape("open", openm(.080, .072, .45)); shape("o", openm(.038, .044, 1, False)); shape("grin", openm(.100, .054, .18)); s.MZ = MZ; gw, gh, gl_ = getattr(s, "smile_", (.095, .050, .040))
         def smile(h, tee):
-            top = lambda x: MZ + gl_ * (abs(x) / gw) ** 2.0 - .3 * gl_ + h * .25; low = lambda x: top(x) - h * max(0., 1 - (x / gw) ** 2) ** .62
+            """An actual smile: the lips part over the upper teeth, the corners pull out and up, the cheeks lift."""
+            top = lambda x: MZ + gl_ * (abs(x) / gw) ** 1.8 - .3 * gl_ + h * .22; low = lambda x: top(x) - h * max(0., 1 - (x / gw) ** 2) ** .75
             def f(g):
-                X = np.linspace(-gw, gw, 41); mesh("mi", *_patch(lambda u, q: on(lerp(-gw, gw, u), lerp(top(lerp(-gw, gw, u)), low(lerp(-gw, gw, u)), q), .0035) - mc, 41, 9), dark, True, g); a, b = .05, tee; X2 = .93
-                mesh("te", *_patch(lambda u, q: on(lerp(-gw, gw, u) * X2, lerp(top(lerp(-gw, gw, u) * X2), low(lerp(-gw, gw, u) * X2), lerp(a, b, q)), .0080 + .0022 * abs(math.sin(u * pi * 8)) ** .5) - mc, 81, 7), tooth, True, g)
-                if tee > .8: mesh("tl", *_patch(lambda u, q: on(lerp(-gw, gw, u) * .90, lerp(top(lerp(-gw, gw, u) * .9), low(lerp(-gw, gw, u) * .9), lerp(.52, .57, q)), .0112) - mc, 41, 3), dark, True, g)
-                else: mesh("to", *_patch(lambda u, q: on(lerp(-gw, gw, u) * .62, lerp(top(lerp(-gw, gw, u) * .62), low(lerp(-gw, gw, u) * .62), lerp(.62, .97, q)), .006 + .006 * math.sin(u * pi) * math.sin(q * pi)) - mc, 14, 6), tong, True, g)
+                L = lambda u, m=1.: lerp(-gw, gw, u) * m; mesh("mi", *_patch(lambda u, q: on(L(u), lerp(top(L(u)), low(L(u)), q), .0022) - mc, 41, 9), dark, True, g); n_ = 8
+                mesh("te", *_patch(lambda u, q: on(L(u, .86), top(L(u, .86)) - q * min(.0215, (top(L(u, .86)) - low(L(u, .86))) * tee) * (1 - .10 * abs(math.cos(u * pi * n_)) ** 8 * q), .0046 + .0016 * abs(math.sin(u * pi * n_)) ** .4) - mc, 121, 7), tooth, True, g)
+                mesh("to", *_patch(lambda u, q: on(L(u, .55), lerp(top(L(u, .55)), low(L(u, .55)), lerp(.70, .98, q)), .003 + .004 * math.sin(u * pi) * math.sin(q * pi)) - mc, 14, 6), tong, True, g); lips(g, gw, top, low, .92)
                 for sd in (-1, 1):
-                    cx, cz, rx, rz = sd * gw * 1.02, MZ + gl_ + .058, gw * .78, .078
-                    def chk(u, v, sd=sd):
-                        a, b_ = (u - .5) * 2.0, (v - .5) * 2.0; d = math.hypot(a, b_); k = max(0., 1 - d ** 2) ** 2.0; inn = clamp(.62 - a * sd * .9, 0, 1); p = on(cx + a * rx, cz + b_ * rz); nn = Vector((p.x * 1.5, p.y, 0)).normalized(); return p + nn * (.0150 * k * (1 + .7 * inn)) - nn * .0003 * (1 - k) - mc
-                    if on(cx + sd * rx, cz).y < 0 or True: ck = mesh("chk", *_patch(chk, 27, 27), s.skin, True, g)
-                P = [on(x, top(x), .003) - mc for x in X] + [on(x, low(x), .003) - mc for x in X[::-1][1:-1]]; tube(lip, P, lr, g, closed=True, n=8); [ball(lip, lr * 1.25, g, on(q * gw, top(gw), .002) - mc, n=10) for q in (-1, 1)]
+                    cx, cz, rx, rz = sd * gw * 1.12, MZ + gl_ + .056, gw * .95, .070
+                    def chk(u, v, sd=sd): a, b_ = (u - .5) * 2.0, (v - .5) * 2.0; d = math.hypot(a, b_); k = max(0., 1 - d ** 2) ** 2.0; inn = clamp(.62 - a * sd * .9, 0, 1); p = on(cx + a * rx, cz + b_ * rz); nn = Vector((p.x * 1.5, p.y, 0)).normalized(); return p + nn * (.0100 * k * (1 + .7 * inn)) - nn * .0003 * (1 - k)
+                    mesh("chk", *_patch(chk, 27, 27), s.skin, True, g, -mc)
             return f
-        shape("beam", smile(gh, .95)); shape("laugh", smile(gh * 1.45, .48))
+        shape("beam", smile(gh, .80)); shape("laugh", smile(gh * 1.45, .62))
 
     # ---------------- hair
     def tuft(s, roots, ln, r=.0036, wav=0., seed=5, parent=None, mat_=None):
@@ -280,10 +289,10 @@ class Toon:
         def line(u):
             f = abs(math.atan2(u.x, -u.y)) / pi
             if style == 'bob' and s.hatz < 5 and f < .27: return False
-            hi = dict(messy=.62, side=.60, buzz=.62, curly=.50, bun=.60, slick=.60 if not getattr(s, 'combed', False) else .615, bob=.52).get(style, .6)
+            hi = dict(messy=.62, side=.60, buzz=.62, curly=.50, bun=.60, slick=.60 if not getattr(s, 'combed', False) else .72, bob=.52).get(style, .6)
             if style == "under": h = s.hatz / s.H; return u.z < h + .015 and u.z > (h - .02 if f < .30 else lerp(h, -.45, ss(.30, .46, f)))
             if style == "bald": h = lerp(1.2, .05, ss(.24, .40, f)); return h < u.z < .42 + .1 * f if f < .40 else -.55 * ss(.4, .7, f) < u.z < .42
-            lo = -.62 if style in ("curly", "bob") else -.66 if style in ("messy", "buzz", "side") else -.45; return u.z > (lerp(hi, .24, ss(.12, .30, f)) if f < .30 else lerp(.24, lo, ss(.30, .52, f)))
+            lo = -.62 if style in ("curly", "bob") else -.66 if style in ("messy", "buzz", "side") else -.45; return u.z > (lerp(hi, .24 if not getattr(s, 'combed', False) else .34, ss(.12, .30, f)) if f < .30 else lerp(.24 if not getattr(s, 'combed', False) else .34, lo, ss(.30, .52, f)))
         v, f = sph(1, 80, 52); capm = hm if style != "buzz" else mat("buzz%s" % (s.hairc,), s.hairc, .9, bump=(160, .6)); cap = mesh("cap", [s.hf(q * ((1.012 + .012 * max(0, q.z)) if not getattr(s, 'combed', False) else 1.003)) for q in v], [g for g in f if all(line(v[i]) for i in g)], capm, True, s.head); C = [Vector(rs.normal(0, 1, 3)).normalized() for _ in range(130)]; CR = [random.Random(i * 13 + s.seed) for i in range(130)]; CV = [(r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-.2, .8), r.uniform(.8, 1.2), r.uniform(0, 6.28)) for r in CR]; CA = np.array([tuple(q) for q in C]); K = 9; P = []; mx = s.hatz + .012 if s.hatz < 5 else 9
         while len(P) < n:
             u = Vector(rs.normal(0, 1, 3)).normalized()
@@ -314,7 +323,7 @@ class Toon:
                     row[j] = x
             if row[:, 2].max() > mx: continue
             P.append(row)
-        strands(np.array(P), .0037 if style != "buzz" else .0024, hm, s.head); return cap
+        strands(np.array(P), (.0037 if not getattr(s, 'combed', False) else .0019) if style != "buzz" else .0024, hm, s.head); return cap
 
     # ---------------- pose
     def pose(s, loc=(0, 0, 0), rz=0., lean=(0, 0, 0), hz=0., hy=0., hx=0., head=(0, 0, 0), nod=(0, 0, 0), look=(0, 0), lid=0., lidl=None, brow=0., brang=0., brow2=None, mouth="flat", mo=1., L=None, R=None, fL=None, fR=None, hl=(0, 0, 0), hr=(0, 0, 0), gl="open", gr="open", squash=1., pL=None, pR=None, twist=0., br=0., kn=None, aL=None, aR=None, obst=()):
