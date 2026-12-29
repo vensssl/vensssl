@@ -42,4 +42,4 @@ def run(name, step=4):
     for k, v in W.items(): m = max(v, key=lambda x: x[1]); print("REACH", name, *k, "frames", v[0][0], "-", v[-1][0], "worst", m, flush=True)
     for k, v in sorted(hits.items(), key=lambda x: -max(c for _, c in x[1]))[:12]: print("CLIP", name, " | ".join(k), "frames", v[0][0], "-", v[-1][0], "n", len(v), "max", max(c for _, c in v), flush=True)
     print("DONE", name, flush=True)
-for s_ in sys.argv[1:]: run(s_)
+for s_ in sys.argv[1:]: run(s_, 8)

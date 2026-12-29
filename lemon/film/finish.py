@@ -5,16 +5,16 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, ".."); W, H, FPS = 1080, 1920, 24
 SH = ast.literal_eval(re.search(r"^CUT = (\[.*\])", open(os.path.join(HERE, "shots.py")).read(), re.M).group(1)); END = SH[-1][2]
-FULL = os.environ.get("DST", os.path.join(R, "out/frames"))
-CAPY = dict(hook=250, wall=235, stroll=1330, door=215, bar=1330, toss=215, pry=1400, hero=1440, fooled=230, night=1415, back=1415, wgir=1395, wcart=1395, wflam=1395, wmap=1395, club=250, bank=430); CX = 500  # clear of faces, of the bottom 20% and of the buttons on the right
-CREAM, GOLD, DARK = (255, 246, 226), (255, 203, 52), (30, 17, 12); NIGHT = ("night", "back", "wgir", "wcart", "wflam", "wmap"); BIG = ("UNDERCOVER", "CROWBAR", "FOOLED", "INVISIBLE")
+FULL = os.environ.get("DST", os.path.join(R, "out/final"))
+CAPY = dict(hook=172, squirt=200, glass=215, ink=1395, bulb=205, toast=235, lamp=430, rub=205, pola=205, flash=205, photo=215, walk=1395, note=235, cctv=225, sand=1390, sofa=1395, tv=235, show=215, juice=190, train=330); CX = 500  # clear of faces, of the bottom 20% and of the buttons on the right
+CREAM, GOLD, DARK = (255, 246, 226), (255, 203, 52), (30, 17, 12); NIGHT = ("sand", "sofa", "tv", "show", "juice"); BIG = ("CAN'T SEE THEM", "LEMON JUICE", "NOT IN THE PHOTO", "THE JUICE"); BIGG = set()
 words = json.load(open(os.path.join(R, "audio/words.json"))); F = lambda s: ImageFont.truetype(os.path.join(R, "fonts/caption.ttf"), s); clean = lambda t: re.sub(r"[.,:“”]", "", t).upper()
-GROUP = [["This zoo went", "undercover", "to spy on", "an orangutan."], ["San Diego, 1985."], ["Ken Allen climbs", "out of his", "enclosure."], ["He doesn't attack", "anyone."], ["He just looks", "at the other", "animals."], ["They put him", "back."], ["He escapes", "again."], ["Then workers", "forget a", "crowbar."], ["Ken passes it", "to Vicki."], ["Vicki opens", "a window."], ["So the keepers", "dress up", "as tourists."], ["Ken isn't", "fooled."], ["And as a kid?"], ["He unscrewed", "his cage", "at night,", "went for", "a walk,"], ["and put it", "back together."], ["He got his", "own fan club."], ["Tomorrow:"], ["two men", "rob a bank."], ["They think", "they're", "invisible."]]
+GROUP = [["These two men", "are robbing", "a bank."], ["They think you", "can't see them."], ["Their disguise?", "Lemon juice."], ["Pittsburgh, 1995."], ["Lemon juice makes", "invisible ink."], ["So on your face,", "it makes you", "invisible."], ["Obviously."], ["One of them", "tests it."], ["Juice."], ["Polaroid."], ["Click."], ["He's", "not in the photo."], ["So they rob", "two banks."], ["No masks."], ["He even smiles", "at the camera."], ["His partner", "is caught", "in six days."], ["But he stays", "free for", "three months."], ["Then the tape", "airs on TV."], ["Less than", "an hour later,", "he's arrested."], ["Police show him", "the footage."], ["He can't", "believe it."], ["But I wore", "the juice."], ["Tomorrow:"], ["a railway", "hires a baboon."], ["His salary", "includes beer."]]
 G, i = [], 0
 for L in GROUP:
     for g in L: n = len(g.split()); w = words[i:i + n]; assert " ".join(x["t"] for x in w) == g, (g, w); G.append(w); i += n
-assert i == len(words); cut = lambda g, b: next((c for _, c, _ in SH if g[-1]['e'] - .25 <= c < b), b)  # a caption never hangs over into the next picture
-T_ = [(g[0]["s"] - .03, min(g[-1]["e"] + .35, G[k + 1][0]["s"] - .03) if k + 1 < len(G) else END, g) for k, g in enumerate(G)]; T_ = [(a, cut(g, b), g) for a, b, g in T_]
+assert i == len(words); cut = lambda a, g, b: next((c for _, c, _ in SH if g[-1]['e'] - .25 <= c < b and c - a > .35), b)  # a caption never hangs over into the next picture
+T_ = [(g[0]["s"] - .03, min(g[-1]["e"] + .35, G[k + 1][0]["s"] - .03) if k + 1 < len(G) else END, g) for k, g in enumerate(G)]; T_ = [(a, cut(a, g, b), g) for a, b, g in T_]
 def back(k): k = min(max(k, 0), 1) - 1; return 1 + 2.4 * k ** 3 + 1.4 * k ** 2
 def lay(img, tokens, cy, size, scale=1., cx=CX):
     f = [F(s) for _, _, s in tokens]; ws = [q.getlength(t) for q, (t, _, _) in zip(f, tokens)]; sp = size * .28; tw = sum(ws) + sp * (len(ws) - 1); k = min(1, 800 / tw); pad = 50; w, h = int(tw) + pad * 2, int(max(s for _, _, s in tokens) * 1.2) + pad * 2; L = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
@@ -23,10 +23,10 @@ def lay(img, tokens, cy, size, scale=1., cx=CX):
         for (t, c, s), q, ww in zip(tokens, f, ws): d.text((x + off[0], h / 2 + off[1]), t, font=q, anchor="lm", fill=DARK if st else c, stroke_width=int(s * .11) if st else 0, stroke_fill=DARK); x += ww + sp
     scale *= k; L = L.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS); img.paste(L, (int(cx - L.width / 2), int(cy - L.height / 2)), L)
 def text_layer(p, t, shot, s):
-    if shot == "bank" and t > words[-13]["s"] - .05 if False else shot == "bank": lay(p, [("TOMORROW", GOLD, 128)], 268, 128, max(.05, back((t - s) / .22)))
+    if shot == "train": lay(p, [("TOMORROW", GOLD, 128)], 205, 128, max(.05, back((t - s) / .22)))
     for a, b, g in T_:
         if a <= t < b and clean(g[0]["t"]) != "TOMORROW":
-            tk = [(clean(x["t"]), GOLD if clean(x["t"]) in BIG else CREAM, 112 if clean(x["t"]) in BIG else 88) for x in g]; big = any(q[2] > 100 for q in tk); lay(p, tk, CAPY[shot], 88, (.80 + .20 * back((t - a) / .15)) * (1 + (.03 * np.sin(min((t - a) * 9, np.pi)) if big else 0)))
+            big = clean(" ".join(x["t"] for x in g)) in BIG; tk = [(clean(x["t"]), GOLD if big else CREAM, 108 if big else 88) for x in g]; lay(p, tk, CAPY[shot], 88, (.80 + .20 * back((t - a) / .15)) * (1 + (.03 * np.sin(min((t - a) * 9, np.pi)) if big else 0)))
 _v = None
 def setup():
     global _v
@@ -45,25 +45,25 @@ def frame(n, text=True):
     if os.path.exists(mp):  # haze only on solid things; an edge pixel takes the depth of the thing, not of the sky behind it
         z0 = cv2.imread(mp, 0).astype(np.float32) / 255; m0 = np.clip((1 - z0) / .02, 0, 1); B = lambda a: cv2.GaussianBlur(a, (0, 0), 2.0); c0 = B(m0); ze = B(z0 * m0) / np.maximum(c0, 1e-3); q = np.clip(ze, 0, 1) ** .75 * (.42 if shot not in NIGHT else .30) * np.minimum(cv2.GaussianBlur(m0, (0, 0), 1.2), 1); q = cv2.resize(q, (W, H), interpolation=cv2.INTER_LINEAR); im = im * (1 - q[..., None]) + np.array([.80, .74, .66] if shot not in NIGHT else [.34, .20, .11], np.float32) * q[..., None]
     im = im + np.clip(.45 * (im - cv2.GaussianBlur(im, (0, 0), 1.5)), -.10, .05); lum = im.max(2, keepdims=True); hot = im * np.clip((lum - .84) / .16, 0, 1); sm = cv2.resize(hot, (W // 6, H // 6), interpolation=cv2.INTER_AREA); im = im + cv2.resize(cv2.GaussianBlur(sm, (0, 0), 3) * .16 + cv2.GaussianBlur(sm, (0, 0), 14) * .22, (W, H), interpolation=cv2.INTER_CUBIC) * np.array([.60, .88, 1.08], np.float32) * (1.0 if shot not in NIGHT else 1.25)
-    if shot == "bank": im = tape(im * vig, t, n)
+    if shot == "cctv": im = tape(im * vig, t, n)
     else:
-        l = (im @ np.array([.114, .587, .299], np.float32))[..., None]; im = l + (im - l) * (1.20 if shot not in NIGHT else 1.12); im = im + (1 - np.clip(l * 2.2, 0, 1)) * np.array([.014, .003, -.004], np.float32) + np.clip(l - .42, 0, 1) * np.array([-.055, .004, .045], np.float32); im = np.clip(im * (1.05 if shot not in NIGHT else 1.0), 0, 1); im = im * .60 + (im * im * (3 - 2 * im)) * .40; im = im * vig + gr[n % 6][..., None] * (1.1 - np.clip(im, 0, 1))
+        l = (im @ np.array([.114, .587, .299], np.float32))[..., None]; im = l + (im - l) * (1.16 if shot not in NIGHT else 1.12); im = im + (1 - np.clip(l * 2.2, 0, 1)) * np.array([.014, .003, -.004], np.float32) + np.clip(l - .42, 0, 1) * np.array([-.055, .004, .045], np.float32); im = np.clip(im * (1.05 if shot not in NIGHT else 1.0), 0, 1); im = im * .60 + (im * im * (3 - 2 * im)) * .40; im = im * vig + gr[n % 6][..., None] * (1.1 - np.clip(im, 0, 1))
     p = Image.fromarray((np.clip(im[..., ::-1], 0, 1) * 255 + .5).astype(np.uint8))
-    if shot == "bank": d = ImageDraw.Draw(p); f_ = ImageFont.truetype(os.path.join(R, "fonts/caption.ttf"), 30); d.text((60, 44), "CAM 02", font=f_, fill=(235, 235, 230), stroke_width=2, stroke_fill=(10, 10, 10)); d.text((60, 82), f"11:42:{7 + int(t - s):02d}", font=f_, fill=(235, 235, 230), stroke_width=2, stroke_fill=(10, 10, 10))
-    if shot == "bank" and int((t - s) * 2) % 2 == 0: d.ellipse((214, 48, 236, 70), fill=(235, 235, 230))
+    if shot == "cctv": d = ImageDraw.Draw(p); f_ = ImageFont.truetype(os.path.join(R, "fonts/caption.ttf"), 30); d.text((60, 44), "CAM 02", font=f_, fill=(235, 235, 230), stroke_width=2, stroke_fill=(10, 10, 10)); d.text((60, 82), f"11:42:{7 + int(t - s):02d}", font=f_, fill=(235, 235, 230), stroke_width=2, stroke_fill=(10, 10, 10))
+    if shot == "cctv" and int((t - s) * 2) % 2 == 0: d.ellipse((214, 48, 236, 70), fill=(235, 235, 230))
     if text: text_layer(p, t, shot, s)
     return p
 def raw(n): return frame(n).tobytes()
 if __name__ == "__main__":
-    A = argparse.ArgumentParser(); A.add_argument("--stills"); A.add_argument("--only"); A.add_argument("--out", default=os.path.join(R, "../output/ken_allen.mp4")); A.add_argument("--crf", default="17"); A.add_argument("--jobs", type=int, default=4); A.add_argument("--h", type=int, default=0); a = A.parse_args(); os.makedirs(os.path.join(R, "out/stills"), exist_ok=True)
+    A = argparse.ArgumentParser(); A.add_argument("--stills"); A.add_argument("--only"); A.add_argument("--yt", action="store_true"); A.add_argument("--out", default=os.path.join(R, "../output/lemon_robbers.mp4")); A.add_argument("--crf", default="17"); A.add_argument("--jobs", type=int, default=4); A.add_argument("--h", type=int, default=0); a = A.parse_args(); os.makedirs(os.path.join(R, "out/stills"), exist_ok=True); F_ = lambda t: int(np.ceil(t * FPS - 1e-6))
     if a.stills:
         for t in a.stills.split(","): frame(round(float(t) * FPS)).save(os.path.join(R, f"out/stills/{float(t):05.2f}.png"))
         sys.exit()
-    rg = (0, END)
-    if a.only: q = [x for x in SH if x[0] in a.only.split(",")]; rg = (q[0][1], q[-1][2])
-    n0, n1 = int(np.ceil(rg[0] * FPS - 1e-6)), int(np.ceil(rg[1] * FPS - 1e-6)); vf = "scale=out_color_matrix=bt709:out_range=tv" if not a.h else f"scale=-2:{a.h}:out_color_matrix=bt709:out_range=tv"
-    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-ss", str(rg[0]), "-t", str(rg[1] - rg[0]), "-i", os.path.join(R, "audio/mix.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", a.crf, "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", vf, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
+    c = {n: (x, y) for n, x, y in SH}; seg = [(0, END)] if not a.yt else [(0, c["glass"][1]), (c["rub"][0], c["cctv"][1]), (c["show"][0], c["juice"][1])]
+    if a.only: q = [x for x in SH if x[0] in a.only.split(",")]; seg = [(q[0][1], q[-1][2])]
+    todo = [n for x, y in seg for n in range(F_(x), F_(y))]; off = F_(seg[0][0]) / FPS if a.only else 0; vf = "scale=out_color_matrix=bt709:out_range=tv" if not a.h else f"scale=-2:{a.h}:out_color_matrix=bt709:out_range=tv"
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-ss", str(off), "-t", str(len(todo) / FPS), "-i", os.path.join(R, "audio/mix_yt.wav" if a.yt else "audio/mix.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", a.crf, "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", vf, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
     with ProcessPoolExecutor(a.jobs) as ex:
-        for b in range(n0, n1, 32):
-            for x in ex.map(raw, range(b, min(n1, b + 32))): ff.stdin.write(x)
-    ff.stdin.close(); ff.wait(); print("done", a.out)
+        for b in range(0, len(todo), 32):
+            for x in ex.map(raw, todo[b:b + 32]): ff.stdin.write(x)
+    ff.stdin.close(); ff.wait(); print("done", a.out, len(todo), "frames")

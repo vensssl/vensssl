@@ -61,7 +61,7 @@ def cloth(name, col, kind="wool", col2=None, stripes=None, check=None):
 def skin2(tone, W, D, H, blush=.45, stubble=None, freckles=False):
     key = f"sk{tone}{W}{D}{blush}{stubble}{freckles}"
     if key in MATS: return MATS[key]
-    m = mat(key, tone, .46, coat=.04, sheen=.10); nt = m.node_tree; b = nt.nodes["Principled BSDF"]; N = nt.nodes.new; K = nt.links.new; co = N("ShaderNodeTexCoord").outputs["Object"]; cur = None
+    m = mat(key, tone, .50, coat=.04, sheen=.12); m.node_tree.nodes["Principled BSDF"].inputs["Subsurface Scale"].default_value = .028; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; N = nt.nodes.new; K = nt.links.new; co = N("ShaderNodeTexCoord").outputs["Object"]; cur = None
     def mixc(f, c1, c2):
         x = N("ShaderNodeMix"); x.data_type = "RGBA"; K(f, x.inputs[0])
         if isinstance(c1, tuple): x.inputs[6].default_value = (*c1, 1)
@@ -77,7 +77,9 @@ def skin2(tone, W, D, H, blush=.45, stubble=None, freckles=False):
         t = N("ShaderNodeTexNoise"); t.inputs["Scale"].default_value = 170; K(co, t.inputs["Vector"]); s = N("ShaderNodeSeparateXYZ"); K(co, s.inputs[0]); z = N("ShaderNodeMapRange"); z.interpolation_type = "SMOOTHSTEP"; z.inputs[1].default_value = -H * .22; z.inputs[2].default_value = -H * .55; K(s.outputs[2], z.inputs[0]); u = N("ShaderNodeMath"); u.operation = "MULTIPLY"; K(z.outputs[0], u.inputs[0]); K(t.outputs[0], u.inputs[1]); c = mixc(u.outputs[0], c, stubble)
     if freckles:
         v = N("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 46; K(co, v.inputs["Vector"]); q = N("ShaderNodeMapRange"); q.inputs[1].default_value = .26; q.inputs[2].default_value = .16; K(v.outputs["Distance"], q.inputs[0]); s = N("ShaderNodeSeparateXYZ"); K(co, s.inputs[0]); z = N("ShaderNodeMapRange"); z.inputs[1].default_value = H * .02; z.inputs[2].default_value = -H * .12; K(s.outputs[2], z.inputs[0]); u = N("ShaderNodeMath"); u.operation = "MULTIPLY"; K(q.outputs[0], u.inputs[0]); K(z.outputs[0], u.inputs[1]); c = mixc(u.outputs[0], c, (tone[0] * .55, tone[1] * .35, tone[2] * .25))
-    p = N("ShaderNodeTexNoise"); p.inputs["Scale"].default_value = 130; K(co, p.inputs["Vector"]); k = N("ShaderNodeBump"); k.inputs["Strength"].default_value = .10; k.inputs["Distance"].default_value = .006; K(p.outputs[0], k.inputs["Height"]); K(k.outputs[0], b.inputs["Normal"]); K(c, b.inputs["Base Color"]); return m
+    fr = N("ShaderNodeTexNoise"); fr.inputs["Scale"].default_value = 34; fr.inputs["Detail"].default_value = 4; K(co, fr.inputs["Vector"]); fm = N("ShaderNodeMapRange"); fm.inputs[1].default_value = .42; fm.inputs[2].default_value = .72; fm.inputs[4].default_value = .34; K(fr.outputs[0], fm.inputs[0]); c = mixc(fm.outputs[0], c, (tone[0] * .90, tone[1] * .66, tone[2] * .60))
+    for q in (-1, 1): c = spot((q * W * .42, -D * .80, H * .02), W * .34, .22, (tone[0] * .74, tone[1] * .56, tone[2] * .60), c)
+    p = N("ShaderNodeTexVoronoi"); p.inputs["Scale"].default_value = 125; K(co, p.inputs["Vector"]); p2 = N("ShaderNodeTexNoise"); p2.inputs["Scale"].default_value = 24; p2.inputs["Detail"].default_value = 4; K(co, p2.inputs["Vector"]); ad = N("ShaderNodeMath"); ad.operation = "MULTIPLY_ADD"; ad.inputs[1].default_value = .7; K(p2.outputs[0], ad.inputs[0]); K(p.outputs["Distance"], ad.inputs[2]); k = N("ShaderNodeBump"); k.inputs["Strength"].default_value = .085; k.inputs["Distance"].default_value = .005; K(ad.outputs[0], k.inputs["Height"]); K(k.outputs[0], b.inputs["Normal"]); K(c, b.inputs["Base Color"]); return m
 
 _TG = {}
 def tight(rb, rf=.0140):
@@ -111,7 +113,7 @@ class Toon:
     def __init__(s, name, head=(.32, .32, .36), jaw=.25, crown=.05, cheek=.06, chin=0., box_=1., eyes=(.115, .05, .090), eye=(.10, .28, .42), lids=.12, nose=("ball", 1.), mouth=(-.45, 1.), tone=(.74, .46, .33), blush=.45, stubble=None, freckles=False, ears=1.,
                  hair=(.12, .055, .025), style="messy", hairn=4200, brow=(1., None), body=((-.10, .20, .17), (.10, .19, .16), (.34, .22, .17), (.47, .17, .13), (.55, .09, .085)), belly=0., leg=.62, hip=(.10, .17), th=(.10, .075), foot=1., sh=(.20, .43), arm=(.24, .23), ar=(.075, .055), hand=1.,
                  neck=.075, hc=None, top=None, sleeve=None, trous=None, shoe=(.05, .025, .014), fore=None, extra=(), seed=1, hatz=9, lash=False, skirt=None, lipc=None, shorts=False, sock=None):
-        s.name, s.seed, s.hatz = name, seed, hatz; s.W, s.D, s.H = head; s.par = (jaw, crown, cheek, chin, box_); W, D, H = head; s.lidbase = lids; rs = np.random.RandomState(seed)
+        s.combed = name == "lead"; s.name, s.seed, s.hatz = name, seed, hatz; s.W, s.D, s.H = head; s.par = (jaw, crown, cheek, chin, box_); W, D, H = head; s.lidbase = lids; rs = np.random.RandomState(seed)
         s.root = anim(empty()); s.root["who"] = name; s.hipz = leg; s.hips = anim(empty(s.root, (0, 0, leg))); s.tor = T = anim(empty(s.hips)); zt = body[-1][0]; s.hc = hc if hc is not None else zt + H * .86; s.head = G = anim(empty(T, (0, -.01, s.hc)))
         s.skin = skin2(tone, W, D, H, blush, stubble, freckles); s.tone = tone; s.brass = mat("brassb", (.78, .50, .17), .3, 1, bump=(60, .08)); s.hairc = hair
         # ---- torso surface
@@ -147,7 +149,7 @@ class Toon:
             s.arms[k] = (u, o, anim(empty(o, (0, 0, -arm[1] - .012))), Vector((sd * sh[0], 0, sh[1]))); s._hands(k, sd, hand)
         # ---- neck and head
         s.parts.append(cyl(s.skin, neck, s.hc - H * .45 - (ztop - .06), T, (0, 0, ztop - .06), n=28))
-        HV, HF = sph(1, 80, 52, s.hf); s.hv, s.hfaces = HV, HF; s.bvh = BVHTree.FromPolygons(HV, HF); F = [mesh("head", HV, HF, s.skin, True, G)]
+        HV, HF = sph(1, 144, 92, s.hf); s.hv, s.hfaces = HV, HF; s.bvh = BVHTree.FromPolygons(HV, HF); F = [mesh("head", HV, HF, s.skin, True, G)]
         s._face(F, eyes, eye, nose, mouth, ears, brow, lash, lipc)
         if style: F.append(s._hair(style, hairn))
         F = [q for q in F if q is not None]; s.face = join(F)
@@ -212,7 +214,7 @@ class Toon:
             def nose_(u, v):
                 x = (u - .5) * 2 * hw * 1.25; z = lerp(z0, z1, v); up = clamp((z1 - z) / (z1 - zt)); prof = ht * (.10 * ss(0, .18, up) + .90 * up ** 1.55) * (1 - .10 * math.exp(-((z - zt) / (.020 * ns)) ** 2)) if z >= zt else ht * .90 * math.sqrt(max(0, 1 - ((zt - z) / (zt - z0)) ** 2)); half = hw * (lerp(.34, .80, ss(.15, 1, up)) if z >= zt else .80 * math.sqrt(max(.0, 1 - .55 * ((zt - z) / (zt - z0)) ** 2))); q = abs(x) / half
                 bridge = math.exp(-(q * 1.30) ** 2.7); k = clamp((z - (zt - .030)) / .05); wing = .34 * ht * math.exp(-((abs(x) - .60 * hw) / (.24 * hw)) ** 2 - ((z - (zt - .004)) / (.024 * ns)) ** 2); edge = ss(0, .10, min(u, 1 - u)) * ss(0, .06, min(v, 1 - v)); h = max(prof * bridge, wing) + .25 * min(prof * bridge, wing); return s.on(x, z, -.0045) + Vector((0, -h * edge, 0))
-            F.append(mesh("nose", *_patch(nose_, 61, 81), s.skin, True, G)); dk_ = mat("nostril", (.16, .055, .04), .8); [F.append(ball(dk_, 1, G, s.on(q * .026 * ns, zt - .022 * ns, .0) + Vector((0, -.030 * ns, -.004)), (.5, 0, 0), (.0095 * ns, .010 * ns, .0055 * ns), n=12)) for q in (-1, 1)]
+            F.append(mesh("nose", *_patch(nose_, 61, 81), s.skin, True, G)); dk_ = mat("nostril", (.055, .018, .014), .95); [F.append(ball(dk_, 1, G, s.on(q * .026 * ns, zt - .022 * ns, .0) + Vector((0, -.027 * ns, .0035 * ns)), (.75, 0, q * .35), (.0088 * ns, .0125 * ns, .0062 * ns), n=20)) for q in (-1, 1)]
         if kind == "broken": F.append(tube(s.skin, [s.on(-.004, ez + .03, -.006), s.on(.026, ez - .025, .022), b0 + Vector((-.022, -.030, .020)), b0 + Vector((.012, -.044, -.024))], .034 * ns, G, n=20, taper=lambda t: .7 + .4 * t)); nb(b0 + Vector((.014, -.046, -.028)), (.052 * ns, .042 * ns, .034 * ns)); pl = mat("plaster_band", (.72, .50, .34), .8, bump=(180, .3)); F.append(patch(pl, lambda u, v: Vector((lerp(-.052, .062, u) , 0, 0)) + Vector((0, s.on(lerp(-.052, .062, u), ez - .035).y - .058 * math.exp(-((u - .5) / .26) ** 2) - .003, ez - .024 - .026 * v)), 18, 5, G, .004))
         if kind == "button": nb(b0 + Vector((0, -.012, .012)), (.030 * ns, .032 * ns, .027 * ns))
         rx, ry, _ = s.ring(ez - .05)
@@ -257,6 +259,11 @@ class Toon:
                 mesh("te", *_patch(lambda u, q: on(lerp(-gw, gw, u) * X2, lerp(top(lerp(-gw, gw, u) * X2), low(lerp(-gw, gw, u) * X2), lerp(a, b, q)), .0080 + .0022 * abs(math.sin(u * pi * 8)) ** .5) - mc, 81, 7), tooth, True, g)
                 if tee > .8: mesh("tl", *_patch(lambda u, q: on(lerp(-gw, gw, u) * .90, lerp(top(lerp(-gw, gw, u) * .9), low(lerp(-gw, gw, u) * .9), lerp(.52, .57, q)), .0112) - mc, 41, 3), dark, True, g)
                 else: mesh("to", *_patch(lambda u, q: on(lerp(-gw, gw, u) * .62, lerp(top(lerp(-gw, gw, u) * .62), low(lerp(-gw, gw, u) * .62), lerp(.62, .97, q)), .006 + .006 * math.sin(u * pi) * math.sin(q * pi)) - mc, 14, 6), tong, True, g)
+                for sd in (-1, 1):
+                    cx, cz, rx, rz = sd * gw * 1.02, MZ + gl_ + .058, gw * .78, .078
+                    def chk(u, v, sd=sd):
+                        a, b_ = (u - .5) * 2.0, (v - .5) * 2.0; d = math.hypot(a, b_); k = max(0., 1 - d ** 2) ** 2.0; inn = clamp(.62 - a * sd * .9, 0, 1); p = on(cx + a * rx, cz + b_ * rz); nn = Vector((p.x * 1.5, p.y, 0)).normalized(); return p + nn * (.0150 * k * (1 + .7 * inn)) - nn * .0003 * (1 - k) - mc
+                    if on(cx + sd * rx, cz).y < 0 or True: ck = mesh("chk", *_patch(chk, 27, 27), s.skin, True, g)
                 P = [on(x, top(x), .003) - mc for x in X] + [on(x, low(x), .003) - mc for x in X[::-1][1:-1]]; tube(lip, P, lr, g, closed=True, n=8); [ball(lip, lr * 1.25, g, on(q * gw, top(gw), .002) - mc, n=10) for q in (-1, 1)]
             return f
         shape("beam", smile(gh, .95)); shape("laugh", smile(gh * 1.45, .48))
@@ -273,16 +280,17 @@ class Toon:
         def line(u):
             f = abs(math.atan2(u.x, -u.y)) / pi
             if style == 'bob' and s.hatz < 5 and f < .27: return False
-            hi = dict(messy=.62, side=.60, buzz=.62, curly=.50, bun=.60, slick=.60, bob=.52).get(style, .6)
+            hi = dict(messy=.62, side=.60, buzz=.62, curly=.50, bun=.60, slick=.60 if not getattr(s, 'combed', False) else .615, bob=.52).get(style, .6)
             if style == "under": h = s.hatz / s.H; return u.z < h + .015 and u.z > (h - .02 if f < .30 else lerp(h, -.45, ss(.30, .46, f)))
             if style == "bald": h = lerp(1.2, .05, ss(.24, .40, f)); return h < u.z < .42 + .1 * f if f < .40 else -.55 * ss(.4, .7, f) < u.z < .42
             lo = -.62 if style in ("curly", "bob") else -.66 if style in ("messy", "buzz", "side") else -.45; return u.z > (lerp(hi, .24, ss(.12, .30, f)) if f < .30 else lerp(.24, lo, ss(.30, .52, f)))
-        v, f = sph(1, 80, 52); capm = hm if style != "buzz" else mat("buzz%s" % (s.hairc,), s.hairc, .9, bump=(160, .6)); cap = mesh("cap", [s.hf(q * (1.012 + .012 * max(0, q.z))) for q in v], [g for g in f if all(line(v[i]) for i in g)], capm, True, s.head); C = [Vector(rs.normal(0, 1, 3)).normalized() for _ in range(130)]; CR = [random.Random(i * 13 + s.seed) for i in range(130)]; CV = [(r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-.2, .8), r.uniform(.8, 1.2), r.uniform(0, 6.28)) for r in CR]; CA = np.array([tuple(q) for q in C]); K = 9; P = []; mx = s.hatz + .012 if s.hatz < 5 else 9
+        v, f = sph(1, 80, 52); capm = hm if style != "buzz" else mat("buzz%s" % (s.hairc,), s.hairc, .9, bump=(160, .6)); cap = mesh("cap", [s.hf(q * ((1.012 + .012 * max(0, q.z)) if not getattr(s, 'combed', False) else 1.003)) for q in v], [g for g in f if all(line(v[i]) for i in g)], capm, True, s.head); C = [Vector(rs.normal(0, 1, 3)).normalized() for _ in range(130)]; CR = [random.Random(i * 13 + s.seed) for i in range(130)]; CV = [(r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-.2, .8), r.uniform(.8, 1.2), r.uniform(0, 6.28)) for r in CR]; CA = np.array([tuple(q) for q in C]); K = 9; P = []; mx = s.hatz + .012 if s.hatz < 5 else 9
         while len(P) < n:
             u = Vector(rs.normal(0, 1, 3)).normalized()
             if not line(u): continue
             p = s.hf(u)
             if s.hatz < 5 and p.z > s.hatz: continue
+            if getattr(s, 'combed', False) and abs(math.atan2(u.x, -u.y)) < .74: continue
             ci = int(np.argmax(CA @ np.array(u))); a, b, c, q, ph = CV[ci]; sw = Vector((a, b, c)); nr = u; f_ = abs(math.atan2(u.x, -u.y)) / pi; g = .5; tc = s.hf(C[ci]); tip = tc - p; clump = .45
             if style == "under": d = nr * .16 + Vector((0, .35, -.75)) + sw * .08; ln = .055; clump = .1; g = .2
             elif style == "messy": d = nr * .60 + Vector((.35, -.30 if u.y < -.2 else .3, .35)) + sw * .60; ln = .135 if u.z > .45 else .075; g = .75
