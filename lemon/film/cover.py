@@ -9,4 +9,4 @@ def line(t, cy, width, col):
     s = 300
     while F(s).getlength(t) > width: s -= 1
     f = F(s); w = int(f.getlength(t)) + 120; h = int(s * 1.5); L = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(L); [d.text((60, h / 2 + o), t, font=f, anchor="lm", fill=(16, 14, 26), stroke_width=int(s * .085), stroke_fill=(16, 14, 26)) for o in (12, 6, 0)]; d.text((60, h / 2), t, font=f, anchor="lm", fill=col); bb = L.getbbox(); L = L.crop(bb); p.paste(L, (int(540 - L.width / 2), int(cy - L.height / 2)), L); print(t, "size", s, "box y", int(cy - L.height / 2), int(cy + L.height / 2), "x", int(540 - L.width / 2), int(540 + L.width / 2))
-line("YOU CAN'T", 395, 940, (255, 250, 236)); line("SEE ME", 580, 820, (255, 214, 28)); os.makedirs("../../output", exist_ok=True); p.save("../../output/lemon_robbers_cover.png")
+line("YOU CAN'T", 361, 940, (255, 250, 236)); line("SEE ME", 541, 820, (255, 214, 28)); os.makedirs("../../output", exist_ok=True); p.save("../../output/lemon_robbers_cover.png")
