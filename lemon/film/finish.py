@@ -34,7 +34,7 @@ def setup():
     return _v
 def tape(im, t, n):
     """Black-and-white security camera: soft lens, scan lines, noise, a rolling band, burnt-in clock."""
-    g = im @ np.array([.52, .36, .12], np.float32); g = cv2.GaussianBlur(g, (0, 0), 1.0); g = np.clip((g - .03) * 1.16, 0, 1); g = g * .5 + (g * g * (3 - 2 * g)) * .5; rs = np.random.RandomState(n); nz = cv2.resize(rs.normal(0, 1, (H // 3, W // 2)).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); y = np.arange(H, dtype=np.float32)
+    g = im @ np.array([.52, .36, .12], np.float32); g = cv2.GaussianBlur(g, (0, 0), 1.0); g = np.clip((g - .03) * .98, 0, 1) ** 1.22; g = g * .5 + (g * g * (3 - 2 * g)) * .5; rs = np.random.RandomState(n); nz = cv2.resize(rs.normal(0, 1, (H // 3, W // 2)).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); y = np.arange(H, dtype=np.float32)
     band = .06 * np.exp(-(((y - (t * 520) % (H + 500) + 250) / 90) ** 2)); g = g + nz * .026 + band[:, None]; g = g * (1 - .10 * ((y.astype(int) // 3) % 2))[:, None]; sh = int(3 * np.sin(n * 1.7)) if n % 11 < 2 else 0; g[(int(t * 520) % H):(int(t * 520) % H) + 60] = np.roll(g[(int(t * 520) % H):(int(t * 520) % H) + 60], 5 + sh, 1); return np.repeat(np.clip(g, 0, 1)[..., None], 3, 2) * np.array([1.0, 1.0, .97], np.float32) * .95 + .015
 def frame(n, text=True):
     vig, gr = setup(); t = n / FPS; shot, s, e = next(x for x in SH if x[1] <= t + 1e-6 < x[2]); i = n - int(np.ceil(s * FPS - 1e-6)); p0 = f"{FULL}/{shot}/{i:04d}.png"

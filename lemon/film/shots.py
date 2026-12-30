@@ -49,7 +49,7 @@ def stare(c, loc, tgt, t, i=0, turn=.75, **k):
 def crowd(names): return {n: CUST[n]() for n in names.split()}
 def yell(lines): return lines
 # ---------------------------------------------------------------- 1  the hook
-CROWD = dict(kid=(-.70, .72, .9), babushka=(-1.42, 1.15, .7), lumber=(1.74, 1.05, .75), fedora=(-1.10, 2.05, .8), puffer=(-.42, 2.55, .8), grunge=(.52, 2.55, .7), wrap=(1.30, 3.0, .8), blackgold=(1.78, 2.05, .8))
+CROWD = dict(kid=(-.70, .72, .9), babushka=(-1.42, 1.15, .7), lumber=(1.74, 1.05, .75), fedora=(-1.10, 2.05, .8), puffer=(-.42, 2.55, .8), grunge=(.52, 2.55, .7), wrap=(1.30, 3.62, .8), blackgold=(1.78, 2.05, .8))
 def bystanders(t, C, tgt, skip=(), quiet=0.):
     M = dict(kid=dict(mouth="o", brow=.9, tilt=-.22), babushka=dict(mouth="frown", brow=-.2, brang=-.1, tilt=-.12), lumber=dict(mouth="open", mo=.6, brow=.8, tilt=-.06), fedora=dict(mouth="flat", brow=.7, brow2=-.1), puffer=dict(mouth="o", brow=.8, mo=.8), grunge=dict(mouth="flat", brow=.1), wrap=dict(mouth="smirk", brow=.9, brow2=.2), blackgold=dict(mouth="o", mo=.6, brow=.7))
     for i, (n, c) in enumerate(C.items()):
@@ -273,7 +273,7 @@ def sitA(hz=0.): return dict(hz=SEAT + .165 - .92 + hz, fL=(.13, -.60, .024, 0, 
 def cream(a, le, t, ka, sp=1.4, side=-1):
     an = t * 2 * pi * sp; cx, cz = side * .122 + .012 * math.cos(an), -.105 + .036 * math.sin(an); a.pose(**ka); P, N = cheek(a, cx, cz, .003); up = Vector((0, 0, 1)); fd = (up - N * up.dot(N)).normalized(); fd = (fd * .80 + N.cross(up).normalized() * .6 * -side).normalized(); hold(a, dict(R=(P, fd, -N, "lem", gc(a, -1, "lem") + Vector((.020, 0, 0)))), **ka); carry(le, a, "R", (a.G["lem"][0] + .020, 0, a.G["lem"][1]), (0, 1, 0), (0, 0, 0), (-1, 0, 0))
 def s_sofa():
-    lounge(os.path.join(TEX, "news"), False if 0 else True); grips(lem=.047); a = lead(); le = halflemon(); cam = Cam(33, 6.5); H1 = heap(-.62, -.84, .022, 80, .36, 4, .25); H2 = heap(.60, -.86, .022, 56, .30, 9, .3); H3 = heap(.62, -.03, SEAT, 14, .16, 7, .3); A = [(o, i / len(H)) for H in (H1, H2, H3) for i, o in enumerate(H)]; [anim(o) for o, _ in A]; Z = [tuple(o.location) for o, _ in A]; SC = [o.scale[0] for o, _ in A]
+    lounge(os.path.join(TEX, "news"), False if 0 else True); grips(lem=.047); a = lead(); le = halflemon(); cam = Cam(33, 6.5); H1 = heap(-.76, -.84, .022, 80, .36, 4, .25); H2 = heap(.62, -.86, .022, 56, .30, 9, .3); H3 = heap(.62, -.03, SEAT, 14, .16, 7, .3); A = [(o, i / len(H)) for H in (H1, H2, H3) for i, o in enumerate(H)]; [anim(o) for o, _ in A]; Z = [tuple(o.location) for o, _ in A]; SC = [o.scale[0] for o, _ in A]
     pg, red = C_("paperw", (.86, .82, .72), rough=.85, bump=(90, .15)), C_("calr", (.62, .10, .07)); PG = []
     for i, mth in enumerate(("JANUARY", "JANUARY", "FEBRUARY", "FEBRUARY", "MARCH", "MARCH", "APRIL", "APRIL")):
         e = anim(empty()); patch(pg, lambda u, v: Vector(((u - .5) * .30, .022 * math.sin(u * 5 + i) + .02 * math.sin(v * 4), (v - .5) * .34)), 12, 12, e, .0015); r_ = lambda x, z: Vector((x, .022 * math.sin((x / .30 + .5) * 5 + i) + .02 * math.sin((z / .34 + .5) * 4) - .004, z)); patch(red, lambda u, v: r_((u - .5) * .298, .095 + v * .073), 12, 5, e, .0012)
@@ -281,7 +281,7 @@ def s_sofa():
             o = tomesh(text(s_, m, sz, font="caption.ttf", ext=0)); 
             for v in o.data.vertices: v.co = r_(v.co.x, z_ + v.co.y) + Vector((0, -.0022, 0))
             o.rotation_euler = (0, 0, 0); o.parent = e
-        e.scale = (.86,) * 3; PG.append(e)
+        e.scale = (.62,) * 3; PG.append(e)
     def f(t):
         wind(t * 2); T = 2.23; g = clamp((t - .05) / (T - .35))
         for (o, k), z, sc in zip(A, Z, SC): s_ = clamp((g - k * .93) / .06); b_ = s_ * (1 + .5 * math.sin(s_ * pi)); o.scale = (sc * b_,) * 3; o.location = (z[0], z[1], z[2] + .10 * (1 - s_))
@@ -289,11 +289,11 @@ def s_sofa():
         for i, e in enumerate(PG):
             u = (t - .02 - i * .245) / .80
             if not 0 < u < 1: e.location = (0, 0, -9); continue
-            s_ = i % 3; e.location = (lerp(.62, -.74, u), -1.95 + .16 * s_, 1.54 + .13 * (s_ - 1) + .16 * math.sin(u * pi) - .10 * u + .02 * math.sin(u * 9 + i)); e.rotation_euler = (.25 * math.sin(u * 5 + i), .55 * (u - .4) + .1 * math.sin(i), -.75 + 1.5 * u + .2 * math.sin(i * 2)) 
+            s_ = i % 3; e.location = (lerp(.62, -.74, u), -1.95 + .16 * s_, 1.610 + .012 * (s_ - 1) + .018 * math.sin(u * pi) + .006 * math.sin(u * 9 + i)); e.rotation_euler = (.25 * math.sin(u * 5 + i), .55 * (u - .4) + .1 * math.sin(i), -.75 + 1.5 * u + .2 * math.sin(i * 2)) 
         cam.at((0, -2.95, 1.34), (.0, .1, 1.02), (0, -.1, 1.2)); cam.o.location = Vector((0, -2.95, 1.34)); cam.o.rotation_quaternion = (Vector((0, .1, 1.02)) - Vector((0, -2.95, 1.34))).to_track_quat("-Z", "Y")
     return f
 def s_tv():
-    lounge(os.path.join(TEX, "tape"), True, 2.3); grips(lem=.047); a = lead(); le = halflemon(); cam = Cam(32, 7.0); heap(-.62, -.84, .022, 80, .36, 4, .25); heap(.60, -.86, .022, 56, .30, 9, .3); heap(.62, -.03, SEAT, 14, .16, 7, .3); N_ = 100; RL, BL = [light("AREA", p, 0, c, 1.0, target=q, sizey=1.1) for p, c, q in (((1.05, 2.75, 1.65), (1., .02, .015), (-.1, .0, 1.3)), ((1.25, 2.75, 1.65), (.02, .07, 1.), (-.1, .0, 1.3)))]; RF, BF = [light("AREA", p, 0, c, 1.3, target=(-.1, .0, 1.2)) for p, c in (((2.0, -1.5, 1.9), (1., .02, .015)), ((-2.0, -1.4, 1.9), (.02, .07, 1.)))]; T0 = 1.95; am = lambda t: ss(T0, T0 + 1.3, t); fl = lambda t, ph: (.5 + .5 * math.sin(t * 2 * pi * 1.25 + ph)) ** 1.6
+    lounge(os.path.join(TEX, "tape"), True, 2.3); grips(lem=.047); a = lead(); le = halflemon(); cam = Cam(32, 7.0); heap(-.66, -.84, .022, 80, .36, 4, .25); heap(.80, -.86, .022, 56, .30, 9, .3); heap(.62, -.03, SEAT, 14, .16, 7, .3); N_ = 100; RL, BL = [light("AREA", p, 0, c, 1.0, target=q, sizey=1.1) for p, c, q in (((1.05, 2.75, 1.65), (1., .02, .015), (-.1, .0, 1.3)), ((1.25, 2.75, 1.65), (.02, .07, 1.), (-.1, .0, 1.3)))]; RF, BF = [light("AREA", p, 0, c, 1.3, target=(-.1, .0, 1.2)) for p, c in (((2.0, -1.5, 1.9), (1., .02, .015)), ((-2.0, -1.4, 1.9), (.02, .07, 1.)))]; T0 = 1.95; am = lambda t: ss(T0, T0 + 1.3, t); fl = lambda t, ph: (.5 + .5 * math.sin(t * 2 * pi * 1.25 + ph)) ** 1.6
     for l, e_, ph in ((RL, 210, 0), (BL, 300, pi), (RF, 46, 0), (BF, 70, pi)): keyl(l, *[(i / 24, e_ * am(i / 24) * fl(i / 24, ph)) for i in range(N_)])
     def f(t):
         wind(t); kn = .5 + .5 * math.sin(t * 5); al = ss(3.52, 3.64, t); ka = dict(loc=(.20, .02, 0), **sitA(), lean=(-.16, 0, 0), rz=.10, head=lerp3((-.03 + .02 * math.sin(t * 3), .08 * math.sin(t * 1.6), .34), (-.05, .04, .20), ss(3.60, 3.85, t)), look=lerp3((.30, .04), (.55, .04), al), lid=.30 * (1 - al) + blink(t, .9, 2.4, 3.50), brow=lerp(.05, .5, al), brow2=lerp(.3, .6, al), mouth="smile" if t < 3.64 else "smirk", br=t * 2.5, L=(.40, -.16, .24), gl="hold", aL=((-.2, -1, 0), (-.2, 0, -1)), pR=(-1, .1, -.6)); ka["fL"] = (.13, -.60, .026, -.22 * kn, .1); a.pose(**ka); PR = Vector((.02, -.30, SEAT + .36 + .012 * math.sin(t * 2.5))); hold(a, dict(R=(PR, (.45, -.88, .12), (.25, .10, 1), "lem")), **ka); carry(le, a, "R", (a.G["lem"][0], 0, a.G["lem"][1]), (0, 1, 0), (0, 0, 0), (1, 0, 0))
@@ -307,7 +307,7 @@ def interset():
 def dets(A_, B_, mg, nb, t):
     A_.barr = .0185; hold(A_, dict(R=(Vector((.33, .66, 1.47 + .02 * ss(1.2, 1.6, t))), (-.35, -.85, .25), (-.80, .35, .30), "pinch")), loc=(.68, 1.25, 0), rz=-.34, hz=-.012, lean=(.03, 0, 0), head=(.12, 0, -.22 + .03 * math.sin(t)), look=(-.18, -.12), lid=blink(t, .6, 2.2), brow=-.35, brow2=.5, mouth="flat", br=t * 2, L=(.62, -.10, .06)); X = wm(A_.arms["R"][2]); mg.rotation_euler = (0, 0, .35); mg.location = X @ (gc(A_, -1, "pinch") * 1.15 * A_.hs) - Euler((0, 0, .35)).to_matrix() @ Vector((.064, 0, .0)); mg.scale = (1.7,) * 3
     P = Vector((.62, .23, .75)); n = Vector((.32, .48, .72)).normalized(); x = Vector((.85, -.52, 0)); x = (x - n * x.dot(n)).normalized(); up = n.cross(x); nb.rotation_mode = "QUATERNION"; nb.rotation_quaternion = Matrix((x, -n, up)).transposed().to_quaternion() if x.cross(-n).dot(up) > 0 else Matrix((-x, -n, up)).transposed().to_quaternion(); nb.location = P
-    low = P - up * .07 - n * .013; hold(B_, dict(L=(low + x * .07, tuple(x * -.9 + up * .35), tuple(n), "flat", Vector((-.037, 0, -.075)))), loc=(.82, .55, 0), rz=-.55, hz=-.012, head=(-.06 + .10 * ss(2.0, 2.3, t), -.06, -.24), look=(-.24, .10), lid=blink(t, 1.0, 2.6), brow=.1, brow2=.8, mouth="flat", br=t * 2.2, R=(-.20, -.26, .26 + .008 * math.sin(t * 22)), gr="pinch", pL=(1, .2, -.6))
+    low = P - up * .07 - n * .013; hold(B_, dict(L=(low + x * .07, tuple(x * -.9 + up * .35), tuple(n), "flat", Vector((-.046, 0, -.075)))), loc=(.82, .55, 0), rz=-.55, hz=-.012, head=(-.06 + .10 * ss(2.0, 2.3, t), -.06, -.24), look=(-.24, .10), lid=blink(t, 1.0, 2.6), brow=.1, brow2=.8, mouth="flat", br=t * 2.2, R=(-.20, -.26, .26 + .008 * math.sin(t * 22)), gr="pinch", pL=(1, .2, -.6)); snap(nb, B_, "L", "flat", low + x * .07, Vector((-.046, 0, -.075)))
 def s_show():
     a, A_, B_, mg, nb = interset(); cam = Cam(33, 4.2); OB = ((-.64, .64, -.92, -.08, .806),); T1 = 1.42
     def f(t):

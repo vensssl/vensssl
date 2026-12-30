@@ -234,11 +234,11 @@ class Toon:
             if lash: [tube(lm, [(rr * math.cos(a), -rr * math.sin(a), 0), (rr * 1.12 * math.cos(a), -rr * 1.16 * math.sin(a), -.004), (rr * 1.22 * math.cos(a), -rr * 1.26 * math.sin(a), .016)], .0042, u, n=5, taper=lambda q: 1 - .7 * q) for a in (np.linspace(.35, 1.1, 4) if sd > 0 else pi - np.linspace(.35, 1.1, 4))]
             s.lid[k] = (u, l); bk, bcol = brow; bw = ex * .62 * (1 + .12 * (bk - 1)); bz = ez + ER * .93 + .017 * bk; bc = s.on(sd * ex, bz, .002); b = anim(empty(G, bc)); hm = hair_mat(bcol or tuple(q * .6 for q in s.hairc)); tk = .0130 * bk
             path = lambda t: s.on(sd * (ex + lerp(-bw, bw, t)), bz + .016 * math.cos((t - .5) * 2.6), tk * .22) - bc; o = tube(hm, [path(t) for t in np.linspace(0, 1, 14)], tk, b, n=12, flat=.75, taper=lambda q: .40 + .68 * math.sin(clamp(q * .86 + .12) * pi) ** .7)
-            r = np.random.RandomState(s.seed + 40 + sd); n = int(260 * bk ** 1.2); P = np.zeros((n, 5, 3))
+            r = np.random.RandomState(s.seed + 40 + sd); n = int(620 * bk ** 1.2); P = np.zeros((n, 5, 3))
             for i in range(n):
                 t = r.uniform(.02, .98); p = path(t) + Vector((0, -tk * .55 * r.uniform(.2, 1), tk * r.uniform(-.7, .7))); d = Vector((sd * 1., -.25 - .15 * bk, .35 + r.normal(0, .3) - (.55 if bk > 1.8 else 0))).normalized() * (.018 + .013 * bk) * r.uniform(.6, 1.2)
                 for j in range(5): q = j / 4; P[i, j] = p + d * q + Vector((0, 0, -.010 * bk * q * q))
-            if n: strands(P, .0020, hm, b)
+            if n: strands(P, .00125, hm, b)
             s.brow[k] = (b, bc, sd)
         # mouths
         mzk, mw = mouth; MZ = mzk * H; mc = s.on(0, MZ); s.mouth = {}; lip = mat("lip%s%s" % (tone, lipc), lipc or tuple(q * k for q, k in zip(tone, (.84, .56, .54))), .40, bump=(90, .12)); dark = mat("mouthin", (.05, .008, .008), .5); tooth = mat("tooth", (.82, .78, .68), .25, coat=.4); tong = mat("tongue", (.55, .10, .09), .35); lr = .0075 if not lipc else .011; on = s.on; dkl = mat('lipline', (.16, .045, .035), .6)
@@ -270,10 +270,6 @@ class Toon:
                 L = lambda u, m=1.: lerp(-gw, gw, u) * m; mesh("mi", *_patch(lambda u, q: on(L(u), lerp(top(L(u)), low(L(u)), q), .0022) - mc, 41, 9), dark, True, g); n_ = 8
                 mesh("te", *_patch(lambda u, q: on(L(u, .86), top(L(u, .86)) - q * min(.0215, (top(L(u, .86)) - low(L(u, .86))) * tee) * (1 - .10 * abs(math.cos(u * pi * n_)) ** 8 * q), .0046 + .0016 * abs(math.sin(u * pi * n_)) ** .4) - mc, 121, 7), tooth, True, g)
                 mesh("to", *_patch(lambda u, q: on(L(u, .55), lerp(top(L(u, .55)), low(L(u, .55)), lerp(.70, .98, q)), .003 + .004 * math.sin(u * pi) * math.sin(q * pi)) - mc, 14, 6), tong, True, g); lips(g, gw, top, low, .92)
-                for sd in (-1, 1):
-                    cx, cz, rx, rz = sd * gw * 1.12, MZ + gl_ + .056, gw * .95, .070
-                    def chk(u, v, sd=sd): a, b_ = (u - .5) * 2.0, (v - .5) * 2.0; d = math.hypot(a, b_); k = max(0., 1 - d ** 2) ** 2.0; inn = clamp(.62 - a * sd * .9, 0, 1); p = on(cx + a * rx, cz + b_ * rz); nn = Vector((p.x * 1.5, p.y, 0)).normalized(); return p + nn * (.0100 * k * (1 + .7 * inn)) - nn * .0003 * (1 - k)
-                    mesh("chk", *_patch(chk, 27, 27), s.skin, True, g, -mc)
             return f
         shape("beam", smile(gh, .80)); shape("laugh", smile(gh * 1.45, .62))
 
