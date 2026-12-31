@@ -36,12 +36,12 @@ def pocket(s, m, x, z, w=.07, h=.075, flap=True, st=None):
     if flap: add(s, patch(m, lambda u, v: s.out(x + (u - .5) * (w + .008), z + h * .55 - v * h * .42 + .010 * abs(u - .5) * v * 2, .017), 8, 5, s.tor, .005)); buttons(s, [z + h * .20], x, .007, None, .024)
     if st: stitch(s, [s.out(x + a * w * .43, z + b * h * .43, .016) for a, b in ((-1, .5), (-1, -1), (0, -1), (1, -1), (1, .5))], st)
 def placket(s, m, z0, z1, n, bm=None, x=0., w=.018):
-    add(s, patch(m, lambda u, v: s.out(x + (u - .5) * w * 2, lerp(z0, z1, v), .007), 5, 24, s.tor, .005)); buttons(s, np.linspace(z0 + .02, z1 - .03, n), x, .0085, bm, .015)
+    add(s, patch(m, lambda u, v: s.out(x + (u - .5) * w * 2, lerp(z0, z1, v), .0095), 7, 34, s.tor, .005)); buttons(s, np.linspace(z0 + .02, z1 - .03, n), x, .0085, bm, .015)
 def lapels(s, m, z0, z1, w=.075, shirt=None, tie=None):
     """Open coat: shirt triangle, tie, then lapels lying on top."""
-    if shirt: add(s, patch(shirt, lambda u, v: s.out((u - .5) * 2 * lerp(.010, w * 1.05, v ** .8), lerp(z0, z1 + .02, v), .005), 10, 14, s.tor))
-    if tie: add(s, patch(tie, lambda u, v: s.out((u - .5) * 2 * lerp(.028, .013, v), lerp(z0 - .0, z1 - .005, v), .013), 5, 14, s.tor, .006), ball(tie, 1, s.tor, s.out(0, z1 - .002, .018), None, (.021, .013, .019), n=14))
-    for sd in (-1, 1): add(s, patch(m, lambda u, v: s.out(sd * (lerp(.006, w * .95, v ** .8) + u * lerp(.012, .062, math.sin(clamp(v * 1.15) * pi) ** .7 if v < .87 else .62)), lerp(z0, z1 + .025, v), .012 + .010 * math.sin(u * pi)), 9, 22, s.tor, .007))
+    if shirt: add(s, patch(shirt, lambda u, v: s.out((u - .5) * 2 * lerp(.010, w * 1.05, v ** .8), lerp(z0, z1 + .02, v), .0095), 26, 34, s.tor))
+    if tie: add(s, patch(tie, lambda u, v: s.out((u - .5) * 2 * lerp(.028, .013, v), lerp(z0 - .0, z1 - .005, v), .0165), 7, 26, s.tor, .006), ball(tie, 1, s.tor, s.out(0, z1 - .002, .018), None, (.021, .013, .019), n=14))
+    for sd in (-1, 1): add(s, patch(m, lambda u, v: s.out(sd * (lerp(.006, w * .95, v ** .8) + u * lerp(.012, .062, math.sin(clamp(v * 1.15) * pi) ** .7 if v < .87 else .62)), lerp(z0, z1 + .025, v), .0150 + .010 * math.sin(u * pi)), 11, 34, s.tor, .007))
 def skirt(s, m, prof, folds=9, amp=.10, split=0.):
     """Hanging cloth from the hips. prof: (z, rx, ry) from waist down (torso space, relative to hips)."""
     z = [p[0] for p in prof][::-1]; X = PchipInterpolator(z, [p[1] for p in prof][::-1]); Y = PchipInterpolator(z, [p[2] for p in prof][::-1]); NU, NZ = 108, 30; v = []

@@ -124,7 +124,7 @@ class Toon:
         s.surf = surf; s.topm = top; s.belly = belly; NU, NZ = 72, 56; v = []
         for zz in np.linspace(z[0], z[-1], NZ):
             for i in range(NU):
-                a = 2 * pi * i / NU; p = surf(a, zz); k = clamp((zz - z[0]) / .05) * clamp((z[-1] - zz) / .12); w = wrinkle(p + Vector((seed, 0, 0)), .006) * k; v.append(p * (1 + w / .2) if True else p); v[-1].z = p.z
+                a = 2 * pi * i / NU; p = surf(a, zz); k = clamp((zz - z[0]) / .05) * clamp((z[-1] - zz) / .12); w = wrinkle(p + Vector((seed, 0, 0)), .0045) * k; v.append(p * (1 + w / max(.2, math.hypot(p.x, p.y)))); v[-1].z = p.z
         f = grid_faces(NU, NZ); f += [tuple(range(NU))[::-1], tuple(range((NZ - 1) * NU, NZ * NU))]; s.body = mesh("torso", v, f, top, True, T); s.parts = []
         # ---- legs
         s.legs = {}; s.thr = th; la = (leg - .10) / 2; s.la = la; tm = trous or top; hx, hr_ = hip; s.trous = tm

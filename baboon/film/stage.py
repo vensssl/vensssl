@@ -52,11 +52,12 @@ class Gale:
             R = wm(o).to_3x3().normalized().inverted() @ Vector(wd); L = np.linalg.norm(P_.reshape(-1, k, 3)[:, -1] - P_.reshape(-1, k, 3)[:, 0], axis=1); rt = P_.reshape(-1, k, 3)[:, 0]; g = amt * (.75 + .45 * np.sin(rt[:, 2] * 16 + rt[:, 0] * 11 + t * 23)) * L; q = (np.linspace(0, 1, k) ** 1.6)[None, :, None]; N = P_.reshape(-1, k, 3) + g[:, None, None] * q * np.array(tuple(R), np.float32)[None, None, :]; o.data.attributes["position"].data.foreach_set("vector", N.astype(np.float32).ravel()); o.data.update_tag()
 # ---------------------------------------------------------------- the signal post
 FWD, MED = Vector((-1, 0, 0)), Vector((0, -1, 0))   # Jack at his post faces -X; his right hand is on the +Y side
-def LP(i, th, h=.78): return Vector(LEV) + Euler((0, 0, -pi / 2)).to_matrix() @ (Vector((-.50 - .27 * i, -.20, .06)) + Euler((th, 0, 0)).to_matrix() @ Vector((0, 0, h)))
-OUT, IN = .30, -.30
+def LP(i, th, h=.865): return Vector(LEV) + Euler((0, 0, -pi / 2)).to_matrix() @ (Vector((-.50 - .27 * i, -.20, .06)) + Euler((th, 0, 0)).to_matrix() @ Vector((0, 0, h)))
+OUT, IN = .30, -.20
+def GF(th): return FWD * math.cos(th) - Vector((0, 0, math.sin(th)))   # fingers stay square to the leaning handle
 def atpost(k, S, th, i=0, H=None, **kw):
     """Jack on duty: right fist round lever i, which stands at angle th."""
-    S.pull(i, th); h = dict(R=(LP(i, th), FWD, MED, "bar")); h.update(H or {}); a = dict(loc=tuple(LEV), rz=-pi / 2, mouth="flat", pR=(-1, .25, -.45)); a.update(kw); hold(k, h, **a)
+    S.pull(i, th); h = dict(R=(LP(i, th), GF(th), MED, "bar")); h.update(H or {}); a = dict(loc=tuple(LEV), rz=-pi / 2, mouth="flat", pR=(-1, .25, -.45)); a.update(kw); hold(k, h, **a)
 def pullk(t, a, b, back=None):
     """Lever angle: snatched over between a and b with a small rattle at the stop."""
     x = clamp((t - a) / (b - a)); th = lerp(OUT, IN, x ** 1.7 * (1.7 - .7 * x)) + (.05 * math.exp(-(t - b) * 16) * math.cos((t - b) * 60) if t > b else 0)
@@ -68,9 +69,11 @@ def seat(c, h, fwd=.40, **k): w = abs(c.legs["L"][3].x) + .035; return dict(hz=h
 def fulltrain(path, cars=3, folk=(), drv=True):
     V = [engine(), tender()] + [carriage(i, ((.40, .125, .035), (.36, .10, .03), (.42, .15, .05))[i], ((.30, .030, .022), (.05, .10, .08), (.30, .030, .022))[i]) for i in range(cars)]; tr = Train(path, V)
     if drv:
-        d = driver(); d.root.parent = V[0].b; d.root.scale = (.80,) * 3; hold(d, dict(R=(V[0].reg, (0, -1, .1), (0, .1, -1), "bar")), loc=(.60, 4.02, 1.22), rz=.05, head=(.02, 0, .25), look=(.2, 0), mouth="smile", brow=.3, L=(d.wide, -.1, .1)); tr.driver = d
+        d = driver(); d.root.parent = V[0].b; d.root.scale = (.80,) * 3; hold(d, dict(R=(V[0].reg, (0, -1, .1), (0, .1, -1), "bar")), loc=(.60, 4.06, 1.238), rz=.05, head=(.02, 0, .25), look=(.2, 0), mouth="smile", brow=.3, L=(d.wide, -.1, .1)); tr.driver = d
     for n, (nm, car, w, sd) in enumerate(folk):
-        c = XTRA[nm]() if nm in XTRA else CREW[nm](); v = V[2 + car]; c.root.parent = v.b; k = .74; c.root.scale = (k,) * 3; c.pose(loc=(sd * .50, v.WY[w] + .02, 1.42 + .07 - c.hipz * k), rz=sd * .5, head=(0, 0, sd * .5), look=(sd * .2, 0), **dict(fL=(.12, -.30, c.hipz - .05, 0), fR=(-.12, -.30, c.hipz - .05, 0)), mouth="smile" if n % 2 else "flat")
+        c = XTRA[nm]() if nm in XTRA else CREW[nm](); v = V[2 + car]; c.root.parent = v.b; k = .74; c.root.scale = (k,) * 3; c.pose(loc=(sd * .40, v.WY[w] + .02, 1.42 + .135 - c.hipz * k), rz=sd * .5, head=(0, 0, sd * .5), look=(sd * .2, 0), **dict(fL=(.13, -c.la * 1.02, c.hipz - c.la * .92 - .10, 0), fR=(-.13, -c.la * 1.02, c.hipz - c.la * .92 - .10, 0), kn=((.1, -1, .6), (-.1, -1, .6))), L=(.20, -.24, .10), R=(-.20, -.24, .10), mouth="smile" if n % 2 else "flat")
+        for o in [q for L_ in c.legs.values() for q in L_[:3]] + ([c.skirt_ob] if hasattr(c, "skirt_ob") else []):  # below the sill, never seen
+            for q in [o] + list(o.children_recursive): q.hide_render = True
     return tr
 class Smoke_:
     """Everything the engine breathes out, tied to its real position along the line."""
