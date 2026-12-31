@@ -1,0 +1,4 @@
+out/
+frames/
+film/__pycache__/
+audio/voice.wav
