@@ -282,10 +282,10 @@ def s_boom():
     return f
 def s_cover():
     """Group photo."""
-    sq, cr = base_(crowd_all()); C = cr.C; pk = Parked(); wearhat(pk.c); lv = leverbox(); fw = Fireworks(); cam = Cam(27, 0); j = C["jack"]
+    sq, cr = base_(crowd_all()); C = cr.C; pk = Parked(); wearhat(pk.c); lv = leverbox(); fw = Fireworks(); TX_ = words3d(); cam = Cam(27, 0); j = C["jack"]
     def f(t):
-        t = 1.55; sq(t, 1.12, .02); fw(t); lv(-.30); cr(t, joy=1., at=(0, -8, 3), T=11., skip=("whale", "jack", "ken", "keeperA", "keeperB"), pos=dict(runner=(-27.5, 0), beaver0=(1.7, .2, 2.7), beaver1=(-6.4, -1.6, 3.0), beaver2=(-2.4, -.4, 2.3), cadet0=(-1.55, 3.35), cadet1=(-.72, 3.20), captain=(-1.12, 4.25)))
-        C["whale"].pose(t, 1.02, (-.22, 0), .04); robbers(C, t, 3.05, 0., wink=1., yawA=-1.45, yawB=.85, tip=0, y=1.75); hug(C, t); stand(j, *P0["jack"], .15, mouth="flat", lid=0., brow=-.5, brang=.18, L=(.24, -.04, .06), R=(-.24, -.04, .06), gl="fist", gr="fist")
-        c = pk.c; pk.pose(t, -1.9, pi / 2, 0., px=-5.1); w = shell_(c); c.pose(loc=(-2.82, -.15, Zs), rz=.22, fL=(w, 0, 0), fR=(-w, .02, 0), mouth='smile', lid=.44, brow=.2, head=(-.06, .05, .05), R=(-.52, -.10, .71), gr='wide', L=(.24, -.03, .02), gl='flat'); cam.at((.45, -7.1, 2.75), (.45, 5., 3.75), None, t=0, lens=27)
+        t = 1.36; sq(t, 1.12, .02); fw(t); lv(-.30); cr(t, joy=1., at=(0, -8, 3), T=11., skip=("whale", "jack", "ken", "keeperA", "keeperB"), pos=dict(runner=(-27.5, 0), beaver0=(1.7, .2, 2.7), beaver1=(-6.4, -1.6, 3.0), beaver2=(-2.4, -.4, 2.3), cadet0=(-1.55, 3.35), cadet1=(-.72, 3.20), captain=(-1.12, 4.25), emu=(-3.55, 2.60), digger=(-4.25, 3.35)))
+        C["whale"].pose(t, 1.02, (-.22, 0), .04); robbers(C, t, 2.72, 0., wink=1., yawA=-1.60, yawB=.85, tip=0, y=1.75); hug(C, t); stand(j, *P0["jack"], .15, mouth="flat", lid=0., brow=-.5, brang=.18, L=(.24, -.04, .06), R=(-.24, -.04, .06), gl="fist", gr="fist")
+        c = pk.c; pk.pose(t, -1.9, pi / 2, 0., px=-7.6); w = shell_(c); c.pose(loc=(-2.42, .05, Zs), rz=.18, fL=(w, 0, 0), fR=(-w, .02, 0), mouth='smile', lid=.44, brow=.2, head=(-.06, .05, .05), R=(-.52, -.10, .71), gr='wide', L=(.24, -.03, .02), gl='flat'); [(setattr(e, 'location', (.12, .6, z)), setattr(e, 'scale', (1.02,) * 3)) for e, z in zip(TX_, (8.86, 7.62, 6.27))]; cam.at((.10, -8.7, 3.25), (.10, 6., 4.95), None, t=0, lens=27)
     return f
 SHOTS = {n: ((a, b), globals()["s_" + n]) for n, a, b in CUT}; SHOTS["cover"] = ((0, .1), s_cover)
