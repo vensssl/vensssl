@@ -141,7 +141,7 @@ class Fireworks:
             if born < -.02 or t <= 0: o.location = (0, 0, -30); continue
             V0 = Vector((a * 1.5, b * 1.1, v)); p = HOLE + V0 * u - Vector((0, 0, 4.9 * u * u)); d = V0 - Vector((0, 0, 9.8 * u)); o.location = p if p.z > .5 else (0, 0, -30); o.rotation_quaternion = d.to_track_quat("Z", "Y"); k = 1.3 * (1 - (u / T) ** 2); o.scale = (k, k, k * clamp(d.length / 7, .3, 2))
         fl = math.exp(-t * 7) if t > 0 else 0; setv("muzzle", 3.2 * fl + 0.); s.jl.data.energy = (420 * fl + 190 + 30 * math.sin(t * 40)) if t > 0 else 0
-        for i, o in enumerate(s.sm): u = t * 1.1 - i * .06; o.location = HOLE + Vector((math.sin(i * 2.4) * (.3 + 1.6 * u), math.cos(i * 1.7) * .8 * u, .3 + 1.7 * u)) if u > 0 else (0, 0, -30); o.scale = (.25 + .85 * max(0, u),) * 3
+        for i, o in enumerate(s.sm): u = t * 1.1 - i * .06; o.location = HOLE + Vector((math.sin(i * 2.4) * (.3 + 1.6 * u), math.cos(i * 1.7) * .8 * u, .3 + 1.7 * u)) if 0 < u < 3.2 else (0, 0, -30); o.scale = (.25 + .85 * max(0, min(u, 3.2)),) * 3
         c = acc / tot if tot > 1e-4 else Vector((1, .7, .4)); c = c.lerp(Vector((1, .80, .55)), .30); 
         for l, k in zip(s.L, (900, 1500)): l.data.color = tuple(c); l.data.energy = k * min(1.7, tot)
 def words3d():
@@ -306,6 +306,11 @@ def s_world():
         c.pose(loc=(-2.82, -.15, Zs), rz=.22, fL=(w, 0, 0), fR=(-w, .02, 0), hz=-.014 - .014 * e, lean=(.02, .03 * math.sin(t * 2.3), 0), mouth=mth, mo=clamp(.45 + .60 * e, .4, 1.), lid=.34 + blink(t, .95, 2.75, 4.35, 6.4), brow=.25 + .45 * e, head=(sum(HX[j] * (1 if j == k else 0) for j in range(6)) * .8 - .05 * e, .05 * math.sin(t * 3.1), at_([(x, (v, 0, 0)) for x, v in zip(st + [ed + .15], HY)], t)[0]), look=(0, 0), L=L, R=R, gl=GL[k], gr=GR[k], br=t * 2)
         q = ss(ed - .25, ed + 1.05, t); d = t / 6.; a, g = (-2.46 + .08 * d, -2.86 + .28 * d, 1.52), (-2.52 + .02 * d, 1.5, 1.66); cam.c.dof.use_dof = False; cam.at(lerp3(a, (.15, -9.35, 4.42), q), lerp3(g, (.05, 6., 6.10), q), None, t=t, lens=lerp(30, 25.5, q))
     return f
+def s_wend():
+    """Last 40 frames of the greeting: the flight back to the whole square, under a clear sky with fresh snow."""
+    f0 = s_world(); hi = [Snow((-9, -7, 7), (9, 12, 21), 2600, .016, 1.0, 5, .30, 11, .35), Snow((-4, -8.4, 5.), (4, -5.4, 13.), 170, .010, 1.1, 3, .3, 12, .5, 12)]; T0 = 140 / 24
+    def f(t): f0(t + T0); [h(t + T0 + 2.6) for h in hi]
+    return f
 def s_cover():
     """Group photo."""
     sq, cr = base_(crowd_all()); C = cr.C; pk = Parked(); wearhat(pk.c); lv = leverbox(); fw = Fireworks(); TX_ = words3d(); cam = Cam(27, 0); j = C["jack"]
@@ -315,3 +320,4 @@ def s_cover():
         c = pk.c; pk.pose(t, -1.9, pi / 2, 0., px=-7.6); w = shell_(c); c.pose(loc=(-2.42, .05, Zs), rz=.18, fL=(w, 0, 0), fR=(-w, .02, 0), mouth='smile', lid=.44, brow=.2, head=(-.06, .05, .05), R=(-.52, -.10, .71), gr='wide', L=(.24, -.03, .02), gl='flat'); [(setattr(e, 'location', (.12, .6, z)), setattr(e, 'scale', (1.02,) * 3)) for e, z in zip(TX_, (8.86, 7.62, 6.27))]; cam.at((.10, -8.7, 3.25), (.10, 6., 4.95), None, t=0, lens=27)
     return f
 SHOTS = {n: ((a, b), globals()["s_" + n]) for n, a, b in CUT}; SHOTS["cover"] = ((0, .1), s_cover)
+SHOTS["wend"] = ((0, 40 / 24), s_wend); MB["wend"] = .2
