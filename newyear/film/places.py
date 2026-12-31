@@ -58,9 +58,9 @@ def greysky(top=(.36, .44, .55), low=(.62, .68, .76), k=1.):
     w = bpy.context.scene.world; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new; o = N("ShaderNodeOutputWorld"); b = N("ShaderNodeBackground"); b.inputs[1].default_value = k; c = N("ShaderNodeTexCoord"); s = N("ShaderNodeSeparateXYZ"); L(c.outputs["Generated"], s.inputs[0]); n = N("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 2.4; n.inputs["Detail"].default_value = 6; L(c.outputs["Generated"], n.inputs["Vector"]); a = N("ShaderNodeMath"); a.operation = "MULTIPLY_ADD"; a.inputs[1].default_value = .35; L(n.outputs[0], a.inputs[0]); L(s.outputs[2], a.inputs[2]); r = N("ShaderNodeValToRGB"); r.color_ramp.elements[0].position = .12; r.color_ramp.elements[0].color = (*low, 1); r.color_ramp.elements[1].position = .70; r.color_ramp.elements[1].color = (*top, 1); L(a.outputs[0], r.inputs[0]); L(r.outputs[0], b.inputs[0]); L(b.outputs[0], o.inputs[0]); w.cycles.sampling_method = "MANUAL"; w.cycles.sample_map_resolution = 256
 class Snow:
     """Falling snow: sheets of flakes at several speeds, each sheet tall enough never to run out inside a shot."""
-    def __init__(s, lo, hi, n=260, r=.016, v=1.1, k=6, wind_=.25, seed=0, es=.5):
+    def __init__(s, lo, hi, n=260, r=.016, v=1.1, k=6, wind_=.25, seed=0, es=.5, res=6):
         rs = np.random.RandomState(seed); m = mat("flake%s" % es, (.90, .94, 1.), .8, emit=es); s.b = []; H = hi[2] - lo[2]
-        for i in range(k): P = np.stack([rs.uniform(lo[0] - 1, hi[0] + 1, n // k * 2), rs.uniform(lo[1], hi[1], n // k * 2), rs.uniform(lo[2], hi[2] + H * 1.2, n // k * 2)], 1); s.b.append((anim(ghost(dots(m, P, list(r * rs.uniform(.5, 1.3, len(P))), None, 6))), v * (.75 + .1 * i), wind_ * (.5 + .2 * i), i * 1.3)); s.lo = lo[2]
+        for i in range(k): P = np.stack([rs.uniform(lo[0] - 1, hi[0] + 1, n // k * 2), rs.uniform(lo[1], hi[1], n // k * 2), rs.uniform(lo[2], hi[2] + H * 1.2, n // k * 2)], 1); s.b.append((anim(ghost(dots(m, P, list(r * rs.uniform(.5, 1.3, len(P))), None, res))), v * (.75 + .1 * i), wind_ * (.5 + .2 * i), i * 1.3)); s.lo = lo[2]
     def __call__(s, t):
         for o, v, w, p in s.b: o.location = (w * t + .06 * math.sin(t * 1.3 + p) , .03 * math.sin(t + p), -v * t)
 def bridge(x, y, z=0., L=52, H=15, rz=0., lit=False):

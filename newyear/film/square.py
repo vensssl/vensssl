@@ -22,7 +22,7 @@ def gold(): return mat("sq_gold", (.95, .62, .18), .20, 1, bump=(40, .05))
 RED, GRN, BLU, GLD, WHT = (.62, .025, .022), (.03, .24, .07), (.04, .13, .46), (.92, .56, .10), (.88, .86, .80)
 
 # ================================================================= ground
-FUSE = [Vector((*p, 0)) for p in smoothprof([(-1.62, 1.55), (-1.05, 2.15), (-.30, 2.30), (.35, 2.05), (.95, 2.55), (1.05, 3.6), (1.22, 4.9), (2.0, 6.0), (3.1, 6.9), (3.9, 7.9), (4.25, 8.75)], 10)]
+FUSE = [Vector((*p, 0)) for p in smoothprof([(-.72, 1.74), (-.52, 2.12), (-.22, 2.30), (.35, 2.05), (.95, 2.55), (1.05, 3.6), (1.22, 4.9), (2.0, 6.0), (3.1, 6.9), (3.9, 7.9), (4.25, 8.75)], 10)]
 def ground():
     X0, X1, Y0, Y1, st = -10.4, 10.4, -11., 8.2, .05; nx, ny = int((X1 - X0) / st) + 1, int((Y1 - Y0) / st) + 1; rs = np.random.RandomState(4); H = gaussian_filter(rs.normal(0, 1, (ny, nx)), 16); H = H / H.std() * .016 + (lambda q: q / q.std() * .007)(gaussian_filter(rs.normal(0, 1, (ny, nx)), 4)); xs, ys = np.linspace(X0, X1, nx), np.linspace(Y0, Y1, ny)
     def dent(x, y, a, L=.135, W=.055, d=.055):
@@ -157,7 +157,7 @@ def presents():
 # ================================================================= the party table
 TBX0, TBX1, TBY0, TBY1, TBZ = 1.62, 5.72, 3.05, 4.05, .84
 def table():
-    cx, cy, W, D = (TBX0 + TBX1) / 2, (TBY0 + TBY1) / 2, TBX1 - TBX0, TBY1 - TBY0; wh = cloth("tcl", (.84, .80, .72), "satin"); rd = cloth("trun", (.50, .020, .022), "satin", (.36, .012, .015)); A = []
+    cx, cy, W, D = (TBX0 + TBX1) / 2, (TBY0 + TBY1) / 2, TBX1 - TBX0, TBY1 - TBY0; wh = mat("tcl", (.88, .84, .77), .72, sheen=.5, bump=(210, .25)); rd = cloth("trun", (.50, .020, .022), "satin", (.36, .012, .015)); A = []
     v = []; N = 260; per = [(lerp(-W / 2, W / 2, t), -D / 2) for t in np.linspace(0, 1, 90)[:-1]] + [(W / 2, lerp(-D / 2, D / 2, t)) for t in np.linspace(0, 1, 30)[:-1]] + [(lerp(W / 2, -W / 2, t), D / 2) for t in np.linspace(0, 1, 90)[:-1]] + [(-W / 2, lerp(D / 2, -D / 2, t)) for t in np.linspace(0, 1, 30)[:-1]]; n = len(per)
     for j, (dz, o) in enumerate(((0, 0), (-.02, .012), (-.10, .02), (-.24, .032), (-.40, .042), (-.56, .05), (-.60, .05))):
         for i, (x, y) in enumerate(per): k = clamp(j / 5) * .030 * math.sin(i * .62 + math.sin(i * .17) * 2); s_ = Vector((x / (W / 2), y / (D / 2), 0)); a = Vector((s_.x if abs(s_.x) > .999 else 0, s_.y if abs(s_.y) > .999 else 0, 0)); v.append((cx + x + a.x * (o + k), cy + y + a.y * (o + k), TBZ + dz - (.045 * abs(math.sin(i * .105)) if j == 6 else 0)))
