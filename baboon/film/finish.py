@@ -4,7 +4,7 @@ import sys, os, json, re, subprocess, argparse, numpy as np, cv2, ast
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, ".."); W, H, FPS = 1080, 1920, 24; FULL = os.environ.get("DST", os.path.join(R, "out/final")); SRC = ast.literal_eval(re.search(r"^SRC = (\[.*\])", open(os.path.join(HERE, "shots.py")).read(), re.M).group(1)); f_ = [round(x / 1.08 * FPS) / FPS for _, x in SRC]; SH = [(n, a, b) for (n, _), a, b in zip(SRC, f_, f_[1:])]; END = SH[-1][2]
-CAPY = dict(hook=205, station=235, market=215, whis=1390, ear=205, pull=1400, roll=215, lady=190, glass=250, moan=1395, boss=235, capfix=200, w1=1400, l1=205, w2=1400, l2=205, peach=205, stare=205, shake=190, coins=205, beer=205, stamp=1400, years=230, zero=250, octo=330); CX = 500
+CAPY = dict(hook=205, station=235, market=215, whis=1390, ear=205, pull=1400, roll=215, lady=190, glass=250, moan=170, boss=235, capfix=200, w1=1400, l1=1400, w2=1400, l2=1400, peach=1400, stare=1400, shake=1400, coins=205, beer=205, stamp=1400, years=230, zero=250, octo=330); CX = 500
 CREAM, GOLD, DARK = (255, 246, 226), (255, 203, 52), (30, 17, 12); HOT = {"BABOON", "PAYROLL", "BEER", "ZERO"}; words = json.load(open(os.path.join(R, "audio/words.json"))); F = lambda s: ImageFont.truetype(os.path.join(R, "fonts/caption.ttf"), s); clean = lambda t: re.sub(r"[.,:“”]", "", t).upper()
 GROUP = "A baboon|is controlling|this train.|And he's on|the payroll.|South Africa,|1881.|A signalman|who lost|both legs|needs an|assistant.|At the market,|he finds Jack.|The train|whistles.|Jack pulls|the right lever.|Every time.|Then a posh|passenger looks|out the window.|And complains.|So the railway|bosses come|to test him.|Whistle.|Lever.|Whistle.|Lever.|He doesn't|miss one.|So they|don't fire him.|They|hire him.|Twenty cents|a day.|And half|a bottle|of beer|a week.|Nine years|on the job.|Reported|mistakes?|Zero.|Tomorrow:|an octopus|escapes|an aquarium.|Through|the drain.".split("|"); G, i = [], 0
 for g in GROUP: n = len(g.split()); w = words[i:i + n]; assert " ".join(x["t"] for x in w) == g, (g, w); G.append(w); i += n
@@ -32,8 +32,8 @@ def frame(n, text=True):
     src = cv2.imread(p0, cv2.IMREAD_UNCHANGED); im = src.astype(np.float32) / (65535 if src.dtype == np.uint16 else 255)
     if im.shape[1] != W: im = np.clip(cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4), 0, None)
     night = shot == "octo"; im = im + np.clip(.45 * (im - cv2.GaussianBlur(im, (0, 0), 1.5)), -.10, .05); lum = im.max(2, keepdims=True); hot = im * np.clip((lum - .80) / .2, 0, 1); sm = cv2.resize(hot, (W // 6, H // 6), interpolation=cv2.INTER_AREA); im = im + cv2.resize(cv2.GaussianBlur(sm, (0, 0), 3) * .18 + cv2.GaussianBlur(sm, (0, 0), 16) * .30, (W, H), interpolation=cv2.INTER_CUBIC) * np.array([.55, .86, 1.10], np.float32)
-    l = (im @ np.array([.114, .587, .299], np.float32))[..., None]; im = l + (im - l) * (1.24 if not night else 1.15)
-    if not night: im = im + (1 - np.clip(l * 2.2, 0, 1)) * np.array([.016, .002, -.006], np.float32) + np.clip(l - .40, 0, 1) * np.array([-.085, .004, .060], np.float32)
+    l = (im @ np.array([.114, .587, .299], np.float32))[..., None]; im = l + (im - l) * (1.13 if not night else 1.15)
+    if not night: im = im + (1 - np.clip(l * 2.2, 0, 1)) * np.array([.016, .002, -.006], np.float32) + np.clip(l - .40, 0, 1) * np.array([-.045, .003, .034], np.float32)
     im = np.clip(im * 1.07, 0, 1); im = im * .52 + (im * im * (3 - 2 * im)) * .48; im = im * vig + gr[n % 6][..., None] * (1.1 - np.clip(im, 0, 1))
     if shot == "glass": j = 6 * np.sin(t * 9); m = np.clip((400 + j - og) / 26, 0, 1); rim = np.exp(-((og - 398 - j) / 16) ** 2); im = im * m[..., None] ** .7 + rim[..., None] * np.array([.05, .16, .30], np.float32) * .6
     p = Image.fromarray((np.clip(im[..., ::-1], 0, 1) * 255 + .5).astype(np.uint8))
