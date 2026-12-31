@@ -15,7 +15,7 @@ G, i = [], 0
 for L in GROUP:
     for g in L: n = len(g.split()); w = words[i:i + n]; assert " ".join(x["t"] for x in w) == g, (g, w); G.append(w); i += n
 assert i == len(words); cut = lambda a, g, b: next((c for _, c, _ in SH if g[-1]['e'] - .25 <= c < b and c - a > .35), b)  # a caption never hangs over into the next picture
-T_ = [(g[0]["s"] - .03, min(g[-1]["e"] + .35, G[k + 1][0]["s"] - .03) if k + 1 < len(G) else END, g) for k, g in enumerate(G)]; T_ = [(a, cut(a, g, b), g) for a, b, g in T_]
+T_ = [(g[0]["s"] - .03, min(g[-1]["e"] + .35, G[k + 1][0]["s"] - .03) if k + 1 < len(G) else END, g) for k, g in enumerate(G)]; T_ = [(a, cut(a, g, b), g) for a, b, g in T_]; T_ = [(a if clean(g[0]['t']) != 'STAY' else a + .50, b, g) for a, b, g in T_]   # waits until the golden letters have flown past its place
 def back(k): k = min(max(k, 0), 1) - 1; return 1 + 2.4 * k ** 3 + 1.4 * k ** 2
 def lay(img, tokens, cy, size, scale=1., cx=CX):
     f = [F(s, t) for t, _, s in tokens]; ws = [q.getlength(t) for q, (t, _, _) in zip(f, tokens)]; sp = size * .28; tw = sum(ws) + sp * (len(ws) - 1); k = min(1, 800 / tw); pad = 50; w, h = int(tw) + pad * 2, int(max(s for _, _, s in tokens) * 1.2) + pad * 2; L = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
@@ -39,6 +39,7 @@ def tape(im, t, n):
 def frame(n, text=True):
     vig, gr = setup(); t = n / FPS; shot, s, e = next(x for x in SH if x[1] <= t + 1e-6 < x[2]); i = n - int(np.ceil(s * FPS - 1e-6)); p0 = f"{FULL}/{shot}/{i:04d}.png"
     q_ = f"{FULL}/wend/{i - 140:04d}.png"
+    while os.environ.get("WAIT") and shot == "world" and i >= 140 and not os.path.exists(q_): import time; time.sleep(1)
     if shot == "world" and i >= 140 and os.path.exists(q_): p0 = q_   # the last pull-back was rendered again under a clear sky
     while not os.path.exists(p0) and i > 0: i -= 1; p0 = f"{FULL}/{shot}/{i:04d}.png"
     src = cv2.imread(p0, cv2.IMREAD_UNCHANGED); im = src.astype(np.float32) / (65535 if src.dtype == np.uint16 else 255)
