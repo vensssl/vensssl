@@ -218,7 +218,7 @@ def pennants(a, b, sag=.35, n=14): bunting(a, b, sag, n)
 WX0, WX1, WY, WZT = -9.6, -5.3, 5.5, 1.92
 def stonewall():
     """Low square wall with a thick cap of snow, ivy and a string of lamps."""
-    w_ = rockwall(WX0, WX1, WZT - .18, WY, .34, 3, bulge=.12); [setattr(sl, 'material', rock((.27, .27, .30), .25)) for o_ in stage().objects if o_.type == 'MESH' for sl in o_.material_slots if sl.material and sl.material.name.startswith('rock')]; sn = snowmat(); patch(sn, lambda u, v: Vector((lerp(WX0 - .08, WX1 + .10, u), WY - .12 + .56 * v, WZT - .15 + .15 * math.sin(clamp(v, .04, .96) * pi) ** .45 + .022 * math.sin(u * 31) * math.sin(v * pi))), 90, 14); box(sn, WX1 - WX0 + .1, .5, .12, None, ((WX0 + WX1) / 2, WY + .16, WZT - .20), None, .04)
+    w_ = rockwall(WX0, WX1, WZT - .18, WY, .34, 3, bulge=.12); [setattr(sl, 'material', rock((.27, .27, .30), .25)) for o_ in stage().objects if o_.type == 'MESH' for sl in o_.material_slots if sl.material and sl.material.name.startswith('rock')]; sn = snowmat(); patch(sn, lambda u, v: Vector((lerp(WX0 - .08, WX1 + .10, u), WY - .12 + .56 * v, WZT - .15 + .15 * max(0., math.sin(v * pi)) ** .45 + .022 * math.sin(u * 31) * math.sin(v * pi))), 90, 14); box(sn, WX1 - WX0 + .1, .5, .12, None, ((WX0 + WX1) / 2, WY + .16, WZT - .20), None, .04)
     for i, x in enumerate(np.linspace(WX0, WX1, 9)): mound(x, WY - .28, .62, .36, .22 + .10 * (i % 3), i)
     dots(smat("fairy", (1., .62, .24), emit=13.), [(x, WY - .20, WZT - .34 - .10 * abs(math.sin((x - WX0) * 2.2))) for x in np.arange(WX0, WX1, .14)], .020, None, 5); g = smat("fir", (.02, .085, .035), bump=(60, 1.)); tube(g, [(x, WY - .16, WZT - .32 - .10 * abs(math.sin((x - WX0) * 2.2))) for x in np.arange(WX0, WX1, .10)], .040, n=7)
 def smoke(P):
