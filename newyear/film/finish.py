@@ -38,6 +38,8 @@ def tape(im, t, n):
     band = .06 * np.exp(-(((y - (t * 520) % (H + 500) + 250) / 90) ** 2)); g = g + nz * .026 + band[:, None]; g = g * (1 - .10 * ((y.astype(int) // 3) % 2))[:, None]; sh = int(3 * np.sin(n * 1.7)) if n % 11 < 2 else 0; g[(int(t * 520) % H):(int(t * 520) % H) + 60] = np.roll(g[(int(t * 520) % H):(int(t * 520) % H) + 60], 5 + sh, 1); return np.repeat(np.clip(g, 0, 1)[..., None], 3, 2) * np.array([1.0, 1.0, .97], np.float32) * .95 + .015
 def frame(n, text=True):
     vig, gr = setup(); t = n / FPS; shot, s, e = next(x for x in SH if x[1] <= t + 1e-6 < x[2]); i = n - int(np.ceil(s * FPS - 1e-6)); p0 = f"{FULL}/{shot}/{i:04d}.png"
+    q_ = f"{FULL}/wend/{i - 140:04d}.png"
+    if shot == "world" and i >= 140 and os.path.exists(q_): p0 = q_   # the last pull-back was rendered again under a clear sky
     while not os.path.exists(p0) and i > 0: i -= 1; p0 = f"{FULL}/{shot}/{i:04d}.png"
     src = cv2.imread(p0, cv2.IMREAD_UNCHANGED); im = src.astype(np.float32) / (65535 if src.dtype == np.uint16 else 255)
     if im.shape[1] != W: im = np.clip(cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4), 0, None)
