@@ -17,6 +17,14 @@ print("speech starts", t0, "| fireworks ends", cut0, "| happy starts", cut1, "| 
 def tempo(x): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"rubberband=tempo={T}:formant=preserved", "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32).copy()
 A, B = a[int(t0 * SR):int((cut0 + .12) * SR)].copy(), a[int((cut1 - .02) * SR):].copy(); n = int(.05 * SR); A[-n:] *= np.linspace(1, 0, n); A, B = tempo(A), tempo(B); 
 if len(A) < SR: raise SystemExit("rubberband missing")
-out = np.zeros(int(14.6 * SR), np.float32); out[:len(A)] += A; i = int((HAPPY - .02 / T) * SR); B = B[:len(out) - i]; out[i:i + len(B)] += B; m = lambda t: (t - t0) / T if t < 11.3 else HAPPY + (t - cut1) / T
-w = [dict(t=x, s=round(max(0, m(s)), 3), e=round(m(e_), 3)) for x, s, e_ in zip(W, S, E)]; json.dump(w, open("words.json", "w")); print([(x["t"], x["s"]) for x in w]); print("last word ends", w[-1]["e"], "A len", len(A) / SR)
+# the pilot's greetings, one voice in five languages, and the narrator's last words after them
+GREET, STAY, END = 13.66, 19.78, 21.1; cs = 12.70
+g = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", "greetings.mp3", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy(); g = tempo(g[int(.03 * SR):]); g *= abs(A).max() / abs(g).max()
+H = a[int((cut1 - .02) * SR):int(cs * SR)].copy(); H[-n:] *= np.linspace(1, 0, n); Z = a[int(cs * SR):].copy(); Z[:240] *= np.linspace(0, 1, 240); H, Z = tempo(H), tempo(Z); out = np.zeros(int((END + .5) * SR), np.float32)
+for x, t in ((A, 0.), (H, HAPPY - .02 / T), (g, GREET), (Z, STAY)): i = int(t * SR); x = x[:len(out) - i]; out[i:i + len(x)] += x
+m = lambda t: (t - t0) / T if t < 11.3 else HAPPY + (t - cut1) / T if t < cs else STAY + (t - cs) / T
+w = [dict(t=x, s=round(float(max(0, m(s))), 3), e=round(float(m(e_)), 3)) for x, s, e_ in zip(W, S, E)]
+GW = "¡Feliz Año Nuevo! С Новым годом! Frohes Neues Jahr! Bonne Année! Buon Anno!".split(); GS = [.07, .48, .72, 1.6, 1.68, 2.08, 2.96, 3.44, 3.80, 4.56, 4.80, 5.60, 5.92]; GE = [.40, .64, 1.32, 1.64, 2.0, 2.72, 3.36, 3.76, 4.28, 4.72, 5.32, 5.84, 6.64]
+w = w[:-2] + [dict(t=x, s=round(GREET + (s - .03) / T, 3), e=round(GREET + (e_ - .03) / T, 3)) for x, s, e_ in zip(GW, GS, GE)] + w[-2:]; json.dump(w, open("words.json", "w"), ensure_ascii=False); print([(x["t"], x["s"]) for x in w[-18:]], "last word ends", w[-1]["e"])
+f = SR // 24; ev = np.array([np.sqrt((g[i:i + f] ** 2).mean()) for i in range(0, len(g), f)]); ev = np.clip(ev / np.percentile(ev, 92), 0, 1); json.dump(dict(start=GREET, env=[round(float(x), 2) for x in ev]), open("talk.json", "w"))
 from scipy.io import wavfile; wavfile.write("voice.wav", SR, (np.clip(out / abs(out).max() * .9, -1, 1) * 32767).astype(np.int16))
