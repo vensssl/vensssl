@@ -87,11 +87,12 @@ class Crowd:
         s.br(T + t)
 class Breath:
     """Little clouds in the frosty air."""
+    side = 0.
     def __init__(s, cs, n=2): m = softm((.72, .80, .95), .075, 1.6); s.c = [(c, [anim(ghost(ball(m, 1, None, (0, 0, -9), n=12))) for _ in range(n)], i * .37) for i, c in enumerate(cs)]
     def __call__(s, t):
         for c, B, ph in s.c:
             for j, o in enumerate(B):
-                q = (t / 1.25 + ph + j / len(B)) % 1.; M = wm(c.head); z = getattr(c, "MZ", -.15); p = M @ (c.on(0, z) + Vector((0, -.03, 0))); d = M.to_3x3() @ Vector((0, -1, 0)); o.location = p + d * (.11 + .32 * q) + Vector((0, 0, .10 * q)); k = (.018 + .115 * q) * (1 if q < .75 else (1 - q) / .25); o.scale = (k,) * 3
+                q = (t / 1.25 + ph + j / len(B)) % 1.; M = wm(c.head); z = getattr(c, "MZ", -.15); p = M @ (c.on(0, z) + Vector((0, -.03, 0))); d = M.to_3x3() @ Vector((0, -1, 0)); o.location = p + d * (.11 + .32 * q) + Vector((s.side * (.8 + .8 * q), 0, .10 * q)); k = (.018 + .115 * q) * (1 if q < .75 else (1 - q) / .25); o.scale = (k,) * 3
 # ================================================================= fuse, sparks, fireworks
 FL_ = np.cumsum([0] + [(b - a).length for a, b in zip(FUSE, FUSE[1:])])
 def fuseat(s): s = clamp(s, 0, FL_[-1]); return Vector((float(np.interp(s, FL_, [p.x for p in FUSE])), float(np.interp(s, FL_, [p.y for p in FUSE])), .012))
@@ -204,14 +205,17 @@ def leverbox():
     return f
 # ================================================================= 2  Ken over the wall
 def s_ken():
-    sq, cr = base_(["ken", "keeperA", "keeperB", "swiss0", "swiss1", "beaver0"]); C = cr.C; k, a, b = C["ken"], C["keeperA"], C["keeperB"]; KX = -6.95; AX, AY, BX, BY = -8.02, 4.45, -5.84, 4.40; cam = Cam(31, 9.); ns = nearsnow((-8.3, -.6, 1.7), (-6.9, 5.5, 1.8), 34); G = Vector((0, 0, -.097)); pr = present(0, 0, -.17, .44, .40, .34, *PC[1]); e = anim(empty()); pr.parent = e; pr.location = (0, 0, -.17); m = snowmat(); rs = np.random.RandomState(4); cb = [(anim(ball(m, .012 + .022 * rs.rand(), None, (0, 0, -9), n=8)), rs.uniform(-1, 1, 3), (.10, .62, 1.05)[i % 3] + rs.uniform(0, .25)) for i in range(60)]
+    sq, cr = base_(["ken", "keeperA", "keeperB", "swiss0", "swiss1", "beaver0"]); C = cr.C; k, a, b = C["ken"], C["keeperA"], C["keeperB"]; KX = -6.95; AX, AY, BX, BY = -8.02, 4.45, -5.84, 4.40; cr.br.side = .20; cam = Cam(31, 9.); ns = nearsnow((-8.3, -.6, 1.7), (-6.9, 5.5, 1.8), 34); G = Vector((0, 0, -.097)); pr = present(0, 0, -.17, .44, .40, .34, *PC[1]); e = anim(empty()); pr.parent = e; pr.location = (0, 0, -.17); m = snowmat(); rs = np.random.RandomState(4); cb = [(anim(ball(m, .012 + .022 * rs.rand(), None, (0, 0, -9), n=8)), rs.uniform(-1, 1, 3), (.10, .58, 1.12)[i % 3] + rs.uniform(0, .25)) for i in range(60)]
     def f(t):
         sq(t, 0., -1.2); ns(t); cr(t, at=(-7, 5, 1), skip=("ken", "keeperA", "keeperB"), T=3.2)
-        u = ss(.05, .75, t); s_ = ss(.72, 1.30, t); z = lerp(lerp(.78, 1.28, u), 1.52, s_); y = WY + lerp(lerp(.80, .62, u), .06, s_); st = .010 * math.sin(t * 25) * (1 - s_); bob = .03 * math.exp(-max(0, t - 1.30) * 7) * math.sin((t - 1.30) * 18) * (t > 1.30); top = WZT + .02
-        E = Vector((KX - .52, WY - .06 + .02, top - .012)); f1, f2 = lerp(0, 1, ss(.72, 1.12, t)), lerp(0, 1, ss(.92, 1.30, t)); ft = {}
-        for q, sd, fk in (("fL", 1, f2), ("fR", -1, f1)): w0 = Vector((sd * .24, .06, .02)); w1 = Vector((sd * .27, -.40, .27)); w = w0.lerp(w1, fk) + Vector((sd * .10, .0, .34)) * math.sin(fk * pi); ft[q] = (w.x, w.y, w.z, -.35 * fk + .3 * math.sin(fk * pi))
-        lk = kf(t, (0, -.35), (.5, .0), (1.35, 0), (1.5, -.45), (1.72, -.45), (1.9, .45)); R = Matrix.Rotation(0, 3, "Z"); pc = Vector((KX + .66, y - .16, z + .50 + .30 + st)); e.location = pc; e.rotation_euler = (.10, .20, -.25)
-        hold(k, dict(R=(E, (0, -1, -.22), (0, .22, -1), "ledge", G), L=(pc + Vector((.10, -.235, -.05)), (-.80, -.10, -.35), (-.15, 1, .1), "hold", Vector((-.045, 0, -.085)))), loc=(KX, y, z + st + bob), lean=(lerp(.10, -.02, s_), 0, 0), hz=0, head=(lerp(.0, .12, s_), 0, lk * .75), look=(lk * .5, 0), lid=.44 + blink(t, .55, 1.62), brow=-.1, mouth="flat", br=t * 2, kn=((.7, -1., .5), (-.7, -1., .5)), pL=(1, .3, -.6), pR=(-1, .3, -.4), **ft)
+        # 1 he pulls himself up behind the wall, 2 crosses above the edge with his feet tucked in, 3 plops down on top; the body never enters the stone
+        up_, go, sit = ss(.0, .62, t), ss(.56, 1.02, t), ss(.98, 1.22, t); st = .010 * math.sin(t * 25) * (1 - ss(.5, .7, t)); bob = .022 * math.exp(-max(0, t - 1.22) * 7) * math.sin((t - 1.22) * 18) * (t > 1.22); top = WZT + .005
+        z = lerp(lerp(.74, 1.84, up_), 1.665, sit) + .05 * math.sin(go * pi); y = WY + lerp(1.02, .08, go); tk = ss(.42, .60, t); out_ = ss(.96, 1.24, t); ft = {}
+        for q, sd in (("fL", 1), ("fR", -1)): w = Vector((sd * .24, .06, .02)).lerp(Vector((sd * .30, -.04, .30)), tk).lerp(Vector((sd * (.25 + .01 * sd), -.44, .135)), out_); ft[q] = (w.x, w.y, w.z, -.30 * out_)
+        lk = kf(t, (0, -.35), (.5, .0), (1.25, 0), (1.42, -.45), (1.66, -.45), (1.86, .45)); pc = Vector((KX + .67, y - .18, z + .82 + st)); e.location = pc; e.rotation_euler = (.10, .20, -.25)
+        hk = ss(.26, 1.10, t); S_ = Vector((KX - .415, y, z + .955)); E = Vector((KX - .68, WY + .38, top + .012)).lerp(Vector((KX - .74, WY + .06, top + .012)), hk) + Vector((-.16, -.10, .46)) * math.sin(hk * pi); far = (E - S_).length  # the hand holds the edge, swings over with him and plants itself beside him
+        if far > .79: E = S_ + (E - S_) * (.79 / far)
+        hold(k, dict(R=(E, (-.15, -1, -.05), (0, 0, -1), "flat", PALM(-1)), L=(pc + Vector((.10, -.235, -.05)), (-.80, -.10, -.35), (-.15, 1, .1), "hold", Vector((-.045, 0, -.085)))), loc=(KX, y, z + st + bob), lean=(lerp(.10, -.02, sit), 0, 0), hz=0, head=(lerp(.0, .10, sit), 0, lk * .75), look=(lk * .5, 0), lid=.44 + blink(t, .55, 1.56), brow=-.1, mouth="flat", br=t * 2, kn=((.7, -1., .5), (-.7, -1., .5)), pL=(1, .3, -.6), pR=(-1, .5, .1), **ft)
         for o, r, t0 in cb: d = t - t0; p = Vector((KX + r[0] * .75, WY - .14 - .30 * (1 + r[1]) * d, top - .05 + .6 * abs(r[2]) * d - 4.9 * d * d)); o.location = p if d > 0 and p.z > .15 else (0, 0, -9)
         w = shell_(a); ay = .06 * math.sin(t * 2.2); hd = Vector((AX, AY, 1.50)) + Vector((-.20, -.38, 0)); hold(a, dict(R=(hd, (.10, -.97, .20), (.95, .1, .1), "bar")), loc=(AX, AY, Zs), rz=-.35, fL=(w, 0, 0), fR=(-w, .04, 0), head=(-.02, 0, -.85 + ay), twist=-.2, look=(-.3, .05), lid=blink(t, .7), brow=.35, mouth="o" if (t * 4.3) % 1 < .5 else "flat", mo=.6, L=(.30, -.10, .06), br=t * 2); stickup(a.wt, a, "R")
         w = shell_(b); hold(b, dict(R=(Vector((BX, BY, 0)) + Vector((-.26, -.36, .92)), (.35, -.92, .1), (.92, .35, .1), "bar")), loc=(BX, BY, Zs), rz=.30, fL=(w, 0, 0), fR=(-w, 0, 0), head=(-.10, 0, .80 + .10 * math.sin(t * 2.6)), twist=.2, look=(.35, .05), lid=blink(t, 1.1), brow=.7, brang=-.3, mouth="o" if (t * 3.7 + .4) % 1 < .5 else "wavy", mo=.6, L=(.17, -.33, .60), gl="flat", aL=((-.9, -.3, .1), (0, -.1, -1)), br=t * 3); stickup(b.wt, b, "R")
