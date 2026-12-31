@@ -6,10 +6,11 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, ".."); W, H, FPS = 1080, 1920, 24
 SH = ast.literal_eval(re.search(r"^CUT = (\[.*\])", open(os.path.join(HERE, "shots.py")).read(), re.M).group(1)); END = SH[-1][2]
 FULL = os.environ.get("DST", os.path.join(R, "out/final"))
-CAPY = dict(plane=178, ken=178, cake=178, lever=178, fuse=178, whale=178, boom=128); CX = 500  # clear of faces, of the bottom 20% and of the buttons on the right
-CREAM, GOLD, DARK = (255, 246, 226), (255, 203, 52), (30, 17, 12); NIGHT = ("plane", "ken", "cake", "lever", "fuse", "whale", "boom"); BIG = ("ABSURD ARCHIVE", "INVISIBLE", "OF FIREWORKS", "STAY ABSURD!"); BIGG = set()
-words = json.load(open(os.path.join(R, "audio/words.json"))); F = lambda s: ImageFont.truetype(os.path.join(R, "fonts/caption.ttf"), s); clean = lambda t: re.sub(r"[.,:“”]", "", t).upper()
-GROUP = [["Everyone from the", "Absurd Archive", "came to", "one party!"], ["The orangutan", "escaped to be here."], ["The robbers think", "they're", "invisible."], ["And the baboon", "is in charge", "of fireworks."], ["Happy New Year!"], ["Stay absurd!"]]
+CAPY = dict(plane=178, ken=178, cake=178, lever=178, fuse=178, whale=178, boom=128, world=178); CX = 500  # clear of faces, of the bottom 20% and of the buttons on the right
+CREAM, GOLD, DARK = (255, 246, 226), (255, 203, 52), (30, 17, 12); NIGHT = ("plane", "ken", "cake", "lever", "fuse", "whale", "boom", "world"); BIG = ("¡FELIZ AÑO NUEVO!", "С НОВЫМ ГОДОМ!", "FROHES NEUES JAHR!", "BONNE ANNÉE!", "BUON ANNO!", "ABSURD ARCHIVE", "INVISIBLE", "OF FIREWORKS", "STAY ABSURD!"); BIGG = set()
+def cyr(s): f = ImageFont.truetype(os.path.join(R, "fonts/cyrillic.ttf"), int(s * .98)); f.set_variation_by_axes([900]); return f
+words = json.load(open(os.path.join(R, "audio/words.json"))); F = lambda s, t="": cyr(s) if re.search("[а-яА-ЯёЁ]", t) else ImageFont.truetype(os.path.join(R, "fonts/caption.ttf"), s); clean = lambda t: re.sub(r"[.,:“”]", "", t).upper()
+GROUP = [["Everyone from the", "Absurd Archive", "came to", "one party!"], ["The orangutan", "escaped to be here."], ["The robbers think", "they're", "invisible."], ["And the baboon", "is in charge", "of fireworks."], ["Happy New Year!"], ["¡Feliz Año Nuevo!"], ["С Новым годом!"], ["Frohes Neues Jahr!"], ["Bonne Année!"], ["Buon Anno!"], ["Stay absurd!"]]
 G, i = [], 0
 for L in GROUP:
     for g in L: n = len(g.split()); w = words[i:i + n]; assert " ".join(x["t"] for x in w) == g, (g, w); G.append(w); i += n
@@ -17,7 +18,7 @@ assert i == len(words); cut = lambda a, g, b: next((c for _, c, _ in SH if g[-1]
 T_ = [(g[0]["s"] - .03, min(g[-1]["e"] + .35, G[k + 1][0]["s"] - .03) if k + 1 < len(G) else END, g) for k, g in enumerate(G)]; T_ = [(a, cut(a, g, b), g) for a, b, g in T_]
 def back(k): k = min(max(k, 0), 1) - 1; return 1 + 2.4 * k ** 3 + 1.4 * k ** 2
 def lay(img, tokens, cy, size, scale=1., cx=CX):
-    f = [F(s) for _, _, s in tokens]; ws = [q.getlength(t) for q, (t, _, _) in zip(f, tokens)]; sp = size * .28; tw = sum(ws) + sp * (len(ws) - 1); k = min(1, 800 / tw); pad = 50; w, h = int(tw) + pad * 2, int(max(s for _, _, s in tokens) * 1.2) + pad * 2; L = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    f = [F(s, t) for t, _, s in tokens]; ws = [q.getlength(t) for q, (t, _, _) in zip(f, tokens)]; sp = size * .28; tw = sum(ws) + sp * (len(ws) - 1); k = min(1, 800 / tw); pad = 50; w, h = int(tw) + pad * 2, int(max(s for _, _, s in tokens) * 1.2) + pad * 2; L = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     for off, st in (((0, 8), True), ((0, 0), True), ((0, 0), False)):
         x = pad
         for (t, c, s), q, ww in zip(tokens, f, ws): d.text((x + off[0], h / 2 + off[1]), t, font=q, anchor="lm", fill=DARK if st else c, stroke_width=int(s * .11) if st else 0, stroke_fill=DARK); x += ww + sp
@@ -25,7 +26,7 @@ def lay(img, tokens, cy, size, scale=1., cx=CX):
 def text_layer(p, t, shot, s):
     for a, b, g in T_:
         if a <= t < b and clean(g[0]["t"]) != "HAPPY":
-            big = clean(" ".join(x["t"] for x in g)) in BIG; tk = [(clean(x["t"]), GOLD if big else CREAM, (108 if shot != 'boom' else 84) if big else 88) for x in g]; lay(p, tk, CAPY[shot], 88 if shot != 'boom' else 70, (.80 + .20 * back((t - a) / .15)) * (1 + (.03 * np.sin(min((t - a) * 9, np.pi)) if big else 0)))
+            big = clean(" ".join(x["t"] for x in g)) in BIG; tk = [(clean(x["t"]), GOLD if big else CREAM, (108 if clean(g[0]['t']) != 'STAY' else 84) if big else 88) for x in g]; st_ = clean(g[0]['t']) == 'STAY'; lay(p, tk, CAPY[shot] if not st_ else 128, 88 if not st_ else 70, (.80 + .20 * back((t - a) / .15)) * (1 + (.03 * np.sin(min((t - a) * 9, np.pi)) if big else 0)))
 _v = None
 def setup():
     global _v
