@@ -102,10 +102,10 @@ class Fuse:
             for i in range(70): d = Vector(rs.normal(0, 1, 3)); d.z = abs(d.z) * 1.2; d.normalize(); r0, r1 = rs.uniform(.01, .09), rs.uniform(.10, .34); a = d.orthogonal().normalized() * .0040; b = d.cross(a); n = len(V); V += [d * r0 + a, d * r0 - a * .5 + b * .8, d * r0 - a * .5 - b * .8, d * r1]; F += [(n, n + 1, n + 3), (n + 1, n + 2, n + 3), (n + 2, n, n + 3)]
             s.S.append(anim(ghost(mesh("fs", V, F, m, False, e))))
         s.h = ghost(ball(halom((1., .62, .22), "fhalo", 4.2), .34, e, n=20)); SOCK["fhalo"].default_value = 1.8; ghost(ball(add_glow("fcore", (1., .85, .55), 40.), .022, e, n=10)); s.l = light("POINT", (0, 0, .16), 26, (1., .62, .24), .04, parent=e); s.sm = [anim(ghost(ball(softm((.60, .62, .72), .16, 2.), 1, None, (0, 0, -9), n=12))) for _ in range(9)]; s.tr = [anim(ghost(ball(add_glow("fember", (1., .42, .08), 9.), .008, None, (0, 0, -9), n=6))) for _ in range(26)]
-    def __call__(s, t, d, on=True, v=9.):
+    def __call__(s, t, d, on=True, puffs=9):
         """d: how far along the fuse the fire is."""
         p = fuseat(d) if on else Vector((0, 0, -9)); s.e.location = p; s.l.data.energy = (22 + 9 * math.sin(t * 61) + 6 * math.sin(t * 97)) if on else 0; [setattr(o, "scale", (1, 1, 1) if int(t * 24) % 3 == i else (0, 0, 0)) for i, o in enumerate(s.S)]
-        for i, o in enumerate(s.sm): q = d - .22 * i - .12; o.location = (fuseat(q) + Vector((.04 * math.sin(i * 5), .04 * math.cos(i * 3), .05 + .040 * i))) if on and q > 0 else (0, 0, -9); o.scale = (.04 + .018 * i,) * 3
+        for i, o in enumerate(s.sm): q = d - .22 * i - .12; o.location = (fuseat(q) + Vector((.04 * math.sin(i * 5), .04 * math.cos(i * 3), .05 + .040 * i))) if on and q > 0 and i < puffs else (0, 0, -9); o.scale = (.04 + .018 * i,) * 3
         for i, o in enumerate(s.tr): q = d - .055 * i; a = i * 2.4; u = i / 26; o.location = (fuseat(q) + Vector((.16 * u * math.cos(a), .16 * u * math.sin(a), max(.01, .10 * math.sin(u * 3.0 + (i % 5) * .2))))) if on and q > 0 else (0, 0, -9)
 COL = dict(g=(1., .60, .14), r=(1., .07, .04), b=(.10, .32, 1.), n=(.10, 1., .22), w=(1., .84, .60), p=(.95, .16, .62))
 HOLE = Whale.LOC + Vector((.42, 1.55, 3.42))
@@ -248,7 +248,7 @@ def s_fuse():
     sq, cr = base_(["jack", "ken", "keeperA", "keeperB", "lead", "partner", "cadet0", "cadet1", "captain", "teller", "shoemaker", "vicki", "wojtek", "whale", "inky", "swiss0", "swiss1"]); C = cr.C; lv = leverbox(); fu = Fuse(); cam = Cam(19, 0); D0, D1 = 1.95, float(FL_[-1]); av = lambda a, b: sum((ext(x) for x in np.linspace(a, b, 9)), Vector((0, 0, 0))) / 9; ext = lambda x: fuseat(x) if x >= 0 else FUSE[0] + (FUSE[0] - FUSE[3]).normalized() * (-x)
     def dist(t): return lerp(D0, D1, clamp(t / 1.0) ** 1.12)
     def f(t):
-        sq(t, 1.12, -.2); lv(-.30); d = dist(t); p = fuseat(d); cr(t, at=(p.x, p.y, 0), face="o", T=8.7, pos=dict(cadet0=(.38, 3.05), cadet1=(.42, 4.02), captain=(-.12, 4.75)), skip=("whale", "jack", "ken", "keeperA", "keeperB")); robbers(C, t, 3.25, 0, 0, yawA=-.5, yawB=.6, tip=0, headA=.4); fu(t, d, True)
+        sq(t, 1.12, -.2); lv(-.30); d = dist(t); p = fuseat(d); cr(t, at=(p.x, p.y, 0), face="o", T=8.7, pos=dict(cadet0=(.38, 3.05), cadet1=(.42, 4.02), captain=(-.12, 4.75)), skip=("whale", "jack", "ken", "keeperA", "keeperB")); robbers(C, t, 3.25, 0, 0, yawA=-.5, yawB=.6, tip=0, headA=.4); fu(t, d, True, 3)
         w = P0["ken"]; stand(C["jack"], *P0["jack"], .9, tgt=(p.x, p.y, 0), mouth="flat", brow=-.5, lid=0.); stand(C["ken"], w[0], w[1] - .10, .3, tgt=(p.x, p.y, 0), mouth="flat", lid=.42); stand(C["keeperA"], P0["keeperA"][0] - .15, P0["keeperA"][1] - .15, .5, tgt=(p.x, p.y, 0), mouth="o"); stand(C["keeperB"], P0["keeperB"][0] + .2, P0["keeperB"][1] - .05, .3, tgt=(p.x, p.y, 0), mouth="o"); [stickup(C[n].wt, C[n], "R") for n in ("keeperA", "keeperB")]
         C["whale"].pose(t, 0., (lerp(-.5, 0, t), -.35), .22); e = ss(.55, 1.05, t); c0 = av(d - 3.2, d - .5); c1 = av(d + .4, d + 3.6); c0 = c0 + Vector((.10 + .75 * e, -.35 * e, 0)); cam.at((c0.x, c0.y, .40 + .55 * e), (lerp(c1.x, 4.35, e), lerp(c1.y, 9.4, e), lerp(.55, 1.45, e)), None, t=t, shake=.006)
     return f
