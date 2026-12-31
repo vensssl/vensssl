@@ -66,14 +66,15 @@ def boom(d=2.4, f=44): t = T(d); return np.sin(2 * np.pi * (f * t + 6 * (1 - np.
 def crackle(d=1.1): t = T(d); return bp((rs.uniform(0, 1, len(t)) > .9988) * rs.uniform(-1, 1, len(t)), 1800, 9000) * 6 * np.interp(t, (0, .15, d), (0, 1, 0))
 def whistle(d=.32): t = T(d); return np.sin(2 * np.pi * np.cumsum(np.interp(t, (0, d), (900, 2300))) / SR) * np.sin(np.pi * t / d) * .5 + bp(wn(t), 1500, 6000) * .2 * np.sin(np.pi * t / d)
 B = ast.literal_eval("[" + ", ".join(re.findall(r"\((\d?\.\d+), (-?\d*\.?\d+), \d+", re.search(r"^BURST = (\[.*\])", open("../film/shots.py").read(), re.M).group(1)).__iter__().__next__() and ["(%s, %s)" % q for q in re.findall(r"\((\d?\.\d+), (-?\d*\.?\d+), \d+", re.search(r"^BURST = (\[.*\])", open("../film/shots.py").read(), re.M).group(1))]) + "]")
+B += [(q + 2.85 * k, x) for k in (1, 2, 3) for q, x in B if q + 2.85 * k < D - BOOM - .3]
 put(fx, boom(2.8, 38), BOOM, 1.15)
-for i, (q, x) in enumerate(B): put(fx, boom(1.5, 46 + (i * 7) % 22), BOOM + q, .50 if i else .3, x / 14); put(fx, crackle(), BOOM + q + .22, .22, x / 12); q > .5 and put(fx, whistle(), BOOM + q - .30, .07, x / 12)
+for i, (q, x) in enumerate(B): put(fx, boom(1.5, 46 + (i * 7) % 22), BOOM + q, (.50 if i else .3) * (1 if q < 2.6 else .45), x / 14); put(fx, crackle(), BOOM + q + .22, .22, x / 12); q > .5 and put(fx, whistle(), BOOM + q - .30, .07, x / 12)
 def cheer(d):
     """A crowd of invented voices: many detuned vowel sources, each with its own swell, plus clapping."""
     t = T(d); y = np.zeros((len(t), 2))
     for i in range(34): f0 = rs.choice((rs.uniform(120, 210), rs.uniform(230, 420))); dl = rs.uniform(0, .25); gl = f0 * (1 + .28 * np.exp(-((t - dl - .25) / .3) ** 2) + .02 * np.sin(2 * np.pi * rs.uniform(4, 7) * t + i)); ph = 2 * np.pi * np.cumsum(gl) / SR; s = sum(np.sin(k * ph) / k for k in range(1, 14)); s = bp(s, 620, 1250, 1) + .5 * bp(s, 2200, 3200, 1); e = np.clip((t - dl) / .12, 0, 1) * (.55 + .45 * np.sin(2 * np.pi * rs.uniform(.5, 1.3) * t + rs.uniform(0, 6)) ** 2); p = rs.uniform(-.9, .9); y += np.stack([s * e * np.cos((p + 1) * np.pi / 4), s * e * np.sin((p + 1) * np.pi / 4)], 1)
     n = bp(wn(t), 700, 3200)[:, None] * .8 * np.clip(t / .15, 0, 1)[:, None]; cl = np.zeros((len(t), 2)); [put(cl, bp(wn(T(.03)), 900, 4500) * np.exp(-T(.03) * 190), rs.uniform(.1, d - .1), rs.uniform(.3, .9), rs.uniform(-.9, .9)) for _ in range(int(d * 95))]; return y / 9 + n * .5 + cl * .8
-put(fx, cheer(D - BOOM - .06), BOOM + .06, .34)
+ch_ = cheer(D - BOOM - .06); ch_ *= np.interp(T(D - BOOM - .06)[:len(ch_)], (0, 2.3, 2.9, 8.6, 9.0), (1, 1, .38, .38, 1.))[:, None]; put(fx, ch_, BOOM + .06, .34)
 # ---------------- mix
 imp = T(1.1); room = np.stack([wn(imp) * np.exp(-imp * 6.5), wn(imp) * np.exp(-imp * 6.5)], 1); room = lp(hp(room, 250), 6500); room /= np.sqrt((room ** 2).sum(0)); wet = lambda b, g: b + g * np.stack([fftconvolve(b[:, i], room[:, i])[:N] for i in (0, 1)], 1)
 q0, q1 = int((SPARK + .03) * SR), int(BOOM * SR); m2, f2 = wet(mus, .16), wet(fx, .20); s_ = np.ones(N); s_[q0:q1] = np.linspace(1, .0, q1 - q0) ** 6; m2 *= s_[:, None]   # total silence: even the echo of the music dies
