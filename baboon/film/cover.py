@@ -1,0 +1,21 @@
+"""python cover.py [w] [spp] : the poster.  Jack at the lens, one fist on the lever, the engine charging behind him; own pose, own light, own lettering."""
+import sys, cv2; from stage import *; import rset; from PIL import Image, ImageDraw, ImageFont
+w, spp = int(sys.argv[1]) if len(sys.argv) > 1 else 360, int(sys.argv[2]) if len(sys.argv) > 2 else 8; O = os.path.join(HERE, "../out/cover"); os.makedirs(O, exist_ok=True)
+if "text" not in sys.argv:
+    reset(); CARDS.clear(); SWAY.clear(); LIFE.clear(); S = Station((.62, .55, .30), 6.5, crates=False, hut_=False, col=(1., .66, .34), hor=(1.2, .56, .20), amb=.55); J = Vector((-1.86, -1.15, .30)); S.po.location = J + Vector((.13, 0, 0)); S.po.rotation_euler = (0, 0, 0); k = jackb(); th = OUT; S.pull(0, th); pt = J + Vector((-.37, -.20, .06)) + Euler((th, 0, 0)).to_matrix() @ Vector((0, 0, .865)); gf = Vector((0, -1, 0)) * math.cos(th) - Vector((0, 0, math.sin(th)))
+    hold(k, dict(R=(pt, gf, Vector((1, 0, 0)), "bar")), loc=tuple(J), rz=.02, pR=(-1, .25, -.45), head=(-.05, .03, .04), look=(.03, .03), lid=.33, brow=-.15, mouth="flat"); tr = fulltrain(lambda s: (0., s), 2); Y = 1.15; tr.at(Y, 0.); en = tr.V[0]; cam = Cam(27, 7.); cam.at((-1.78, -3.32, 1.38), (-1.665, -1.15, 1.60), (J.x, J.y - .30, 1.45)); gale = Gale(k); gale(.16, (-.9, -.25, .15), 1.3)
+    for o in [o for o in bpy.context.scene.objects if o.type == 'EMPTY' and abs(o.location.x + 2.05) < .01 and abs(o.location.y - 6) < .01]:
+        for q in o.children: q.hide_render = True  # the clock would grow out of his cap
+    for e, q in zip(k.ears_, (-1, 1)): e.location.x -= q * .022
+    st = [Steam(60, lambda b: (en.stack + Vector((0, Y - 7 * b, 0)), (-.6, -3.4, 3.2)), 26, 2.3, .26, 2.0, .8, (-.7, .4, 0), 1.6, .85, tint=(.92, .84, .76), sun=(1., .72, .38), sky=(.30, .22, .24), k=1.9)] + [Steam(34, lambda b, c=c: (c + Vector((0, Y - 7 * b, 0)), (math.copysign(3.0, c.x), -2.2, .3)), 26, 1.1, .08, .95, .45, (0, 0, 0), 2.4, .50, seed=i + 1, wisp=True, tint=(1.1, .90, .66), k=1.4) for i, c in enumerate(en.cocks)]; [s(0., cam) for s in st]
+    light("AREA", (-3.1, -3.2, 2.5), 60, (1., .84, .64), .9, target=(J.x, J.y, 1.4)); light("AREA", (-2.6, .5, 2.6), 90, (1., .62, .28), .6, target=(J.x, J.y, 1.5)); light("AREA", (.4, -3.2, 1.0), 14, (.60, .74, 1.), 1.2, target=(J.x, J.y, 1.2)); light("SPOT", tuple(en.lamp + Vector((0, Y - .2, 0))), 420, (1., .74, .38), .15, target=(-.9, -3.4, 1.0), spread=1.2)
+    rset.setup(w, w * 16 // 9, spp, .02, .30); rset.shoot(O + "/raw.png")
+im = cv2.imread(O + "/raw.png").astype(np.float32) / 255; W, H = 1080, 1920
+if im.shape[1] != W: im = np.clip(cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4), 0, 1)
+im = im + np.clip(.45 * (im - cv2.GaussianBlur(im, (0, 0), 1.6)), -.08, .05); hot = cv2.resize(im * np.clip((im.max(2, keepdims=True) - .80) / .2, 0, 1), (W // 6, H // 6), interpolation=cv2.INTER_AREA); im = im + cv2.resize(cv2.GaussianBlur(hot, (0, 0), 4) * .25 + cv2.GaussianBlur(hot, (0, 0), 20) * .55, (W, H)) * np.array([.45, .82, 1.15], np.float32); l = (im @ np.array([.114, .587, .299], np.float32))[..., None]; im = np.clip(l + (im - l) * 1.20, 0, 1); im = im * .5 + im * im * (3 - 2 * im) * .5; y, x = np.mgrid[0:H, 0:W].astype(np.float32); im = im * (1 - .42 * np.clip(np.hypot((x - 540) / 860, (y - 1080) / 1300) - .45, 0, 1) ** 1.4)[..., None]
+p = Image.fromarray((np.clip(im[..., ::-1], 0, 1) * 255 + .5).astype(np.uint8)); F = lambda s: ImageFont.truetype(FONT + "caption.ttf", s)
+def line(t, cy, width, col):
+    s = 320
+    while F(s).getlength(t) > width: s -= 1
+    f = F(s); L = Image.new("RGBA", (int(f.getlength(t)) + 140, int(s * 1.5)), (0, 0, 0, 0)); d = ImageDraw.Draw(L); [d.text((70, L.height / 2 + o), t, font=f, anchor="lm", fill=(30, 14, 8), stroke_width=int(s * .09), stroke_fill=(30, 14, 8)) for o in (13, 6, 0)]; d.text((70, L.height / 2), t, font=f, anchor="lm", fill=col); L = L.crop(L.getbbox()); p.paste(L, (int(540 - L.width / 2), int(cy - L.height / 2)), L); print(t, "size", s, "y", int(cy - L.height / 2), int(cy + L.height / 2), "x", int(540 - L.width / 2), int(540 + L.width / 2))
+line("HE WORKS", 385, 960, (255, 250, 236)); line("HERE", 575, 640, (255, 206, 40)); p.save(os.path.join(HERE, "../../output/baboon_railway_cover.png"))
