@@ -1,7 +1,8 @@
 """Every shot: build() returns f(t), t in seconds from the start of that shot.  CUT = the edit, taken from the real narration.  One set for everything."""
 from guests import *
-CUT = [("plane", 0, 3.25), ("ken", 3.25, 5.25), ("cake", 5.25, 7.375), ("lever", 7.375, 8.75), ("fuse", 8.75, 9.875), ("whale", 9.875, 11.0), ("boom", 11.0, 14.25)]
-MB = dict(plane=.35, fuse=.16, boom=.3)
+import json
+CUT = [("plane", 0, 3.25), ("ken", 3.25, 5.25), ("cake", 5.25, 7.375), ("lever", 7.375, 8.75), ("fuse", 8.75, 9.875), ("whale", 9.875, 11.0), ("boom", 11.0, 13.6), ("world", 13.6, 21.1)]
+MB = dict(plane=.35, fuse=.16, boom=.3, world=.2)
 PALM = lambda sd: Vector((-sd * .029, 0, -.055))
 # ================================================================= who is who
 def who(names):
@@ -188,7 +189,7 @@ def s_plane():
             v0 = (yof(t0 - .02) - yof(t0 + .02)) / .04; p = Vector((PLX + sd * 1.0 + r[0] * .08, yof(t0) - .28, .06)) + Vector((sd * (.4 + .9 * abs(r[0])) * (.3 + v0 * .16), -v0 * (.55 + .30 * r[1]), 1.0 + v0 * .22 * (1 + r[2]))) * d - Vector((0, 0, 4.9 * d * d)); o.location = p if p.z > -.02 else (p.x, p.y, -9); o.scale = (s_,) * 3
         for o, t0, sd, r in pf: d = t - t0 * .9; o.location = (PLX + sd * (1.0 + (.2 + .4 * abs(r[0])) * d), yof(t0 * .9) - .15 - 1.6 * d * (1 - t0), .12 + .45 * d) if 0 < d < 1. else (0, 0, -9); o.scale = ((.12 + .55 * d) * (1 - max(0, d - .5) * 2),) * 3 if 0 < d < 1. else (0, 0, 0)
         for o in pile: o.location.y = y - .36
-        z0 = Vector((PLX, ny - .010 - .0, nz_)); u1 = ss(.98, 1.42, t); u2 = ss(1.95, 3.05, t); pos = Vector((PLX, ny - .012, nz_)).lerp(Vector((PLX + .30, PLY - 2.75, 3.02)), u1) + Vector((0, -.55 * math.sin(u1 * pi), .10 * math.sin(u1 * pi))); pos = pos.lerp(Vector((PLX + 1.55, PLY - .55, 3.80)), u2); hd = Vector((PLX, PLY + .36, 3.18)); tg = Vector((PLX, 3., nz_ + .0)).lerp(hd, u1).lerp(Vector((.50, 5.5, 1.75)), u2); cam.at(pos, tg, None, t=t, shake=.010 * k, lens=lerp(lerp(21, 34, u1), 26, u2)); cam.o.location = pos if t < 1. else cam.o.location; ns(t)
+        z0 = Vector((PLX, ny - .010 - .0, nz_)); u1 = ss(.98, 1.42, t); u2 = ss(1.95, 3.05, t); pos = Vector((PLX, ny - .012, nz_)).lerp(Vector((PLX + .30, PLY - 2.75, 3.02)), u1) + Vector((0, -.55 * math.sin(u1 * pi), .10 * math.sin(u1 * pi))); pos = pos.lerp(Vector((PLX + 1.55, PLY - .55, 3.80)), u2); hd = Vector((PLX, PLY + .36, 3.18)); tg = Vector((PLX, 3., nz_ + .0)).lerp(hd, u1).lerp(Vector((.50, 5.5, 1.75)), u2); cam.at(pos, tg, None, t=t, shake=.010 * k, lens=lerp(lerp(21, 34, u1), 23, u2)); cam.o.location = pos if t < 1. else cam.o.location; ns(t)
     return f
 def peek(c, t):
     """Ken behind the wall: only the bored eyes and the tiny hat."""
@@ -270,22 +271,43 @@ def hug(C, t, J=1.):
     b.pose(loc=(bx, by, Zs), rz=-.05, lean=(0, -.07 + sway_, 0), fL=(wb, 0, 0), fR=(-wb, 0, 0), hz=-.02, R=(-.13, -.42, .12), L=(.42 + .04 * math.sin(t * 9), -.12, .62), gl="wide", gr="fist", head=(-.10, -.12 + sway_, -.10), mouth="laugh", brow=.8, lid=blink(t, 1.3, 2.6), br=t * 3); stickup(b.wt, b, "R")
     z = lambda c, h: Zs + c.hipz + c.shz + h; H = dict(R=(Vector((ax - .175, ay - .075, z(a, -.10))), (.25, -.88, -.30), (.75, .55, -.1), "hold", Vector((-.040, 0, -.075)) * 1), L=(Vector((bx + .23, by - .17, z(b, .015))), (-.10, -.92, -.35), (-.35, .55, -.75), "hold", Vector((.040, 0, -.075)) * -1)); wk = shell_(k); hold(k, H, loc=(kx, ky + .05, Zs), rz=0, lean=(0, sway_, 0), fL=(wk, 0, 0), fR=(-wk, 0, 0), head=(-.06, .05 * math.sin(t * 2.6), 0), look=(0, .02), lid=.44 + blink(t, 1.7), brow=.1, mouth="smile", pL=(.3, 1, .2), pR=(-.3, 1, .2), br=t * 2)
 def wearhat(c): c.root.parent = None; ANIM.discard(c.ph); c.ph.parent = c.head; c.ph.rotation_mode = 'XYZ'; c.ph.location = (0, .0, headtop(c) + .030); c.ph.rotation_euler = (0, .10, 0)
-def s_boom():
+def s_boom(world=False):
     sq, cr = base_(crowd_all()); C = cr.C; pk = Parked(); pl = pk.c; wearhat(pl); lv = leverbox(); fw = Fireworks(); TX_ = words3d(); cam = Cam(27, 0); ns = Snow((-3.5, -8.2, 1.0), (3.8, -5.6, 8.), 130, .010, 1.1, 3, .3, 6, .5, 12); j = C["jack"]
+    hv = lambda t: .36 * max(0., t - 2.6)
     def f(t):
-        sq(t, 1.12, .02 + t * .004); ns(t); fw(t + .02); lv(-.30); J = ss(.05, .40, t); cr(t, joy=J, at=(0, -12, 4), T=11., skip=("whale", "jack", "ken", "keeperA", "keeperB"), pos=dict(runner=(-26.4, 0), beaver0=(1.0, .6, 3.0), beaver1=(-6.2, -1.6, 2.6), beaver2=(-1.0, -.4, 2.8), cadet0=(-1.55, 3.55), cadet1=(-.62, 3.35), captain=(-1.12, 4.45), swiss0=(-3.60, 4.35), swiss1=(-2.62, 4.42), emu=(-3.45, 2.30), digger=(-4.15, 3.05)))
+        sq(t, 1.12, .02 + t * .004); ns(t); fw(t + .02); lv(-.30); J = ss(.05, .40, t); cr(t, joy=J, at=(0, -12, 4), T=11., skip=("whale", "jack", "ken", "keeperA", "keeperB"), pos=dict(runner=(-26.4, 0), beaver0=(1.0, .6, 3.0 + hv(t)), beaver1=(-6.2, -1.6, 2.6 + hv(t)), beaver2=(-1.0, -.4, 2.8 + hv(t)), cadet0=(-1.55, 3.55), cadet1=(-.62, 3.35), captain=(-1.12, 4.45), swiss0=(-3.60, 4.35), swiss1=(-2.62, 4.42), emu=(-3.45, 2.30), digger=(-4.15, 3.05)))
         C["whale"].pose(t, 1.02, (-.25 * ss(.8, 1.5, t), 0), .04 + blink(t, 1.6)); robbers(C, t, 3.35, 0., wink=ss(1.9, 2.0, t) * (1 - ss(2.35, 2.5, t)), yawA=-1.50, yawB=.80, tip=0, y=1.95); hug(C, t)
         nd = .30 * math.exp(-((t - 2.05) / .13) ** 2); stand(j, *P0["jack"], .15, mouth="flat", lid=0., brow=-.5, brang=.18, head=(nd, 0, 0), L=(.05, .30, .08) if 0 else (.24, -.04, .06), R=(-.24, -.04, .06), gl="fist", gr="fist")
-        wv = math.sin(t * 8.5); c = pl; pk.pose(t, -4.8, pi / 2, 0., px=-4.95); w = shell_(c); c.pose(loc=(-1.02, -.50, Zs), rz=.12, fL=(w, 0, 0), fR=(-w, .02, 0), hz=-.012 - .02 * abs(wv) * J, mouth="smile", lid=.44 + blink(t, 1.2), brow=.2, head=(-.10, .05 * wv, .05), R=(-.52 + .05 * wv, -.10, lerp(.1, .71, J)), gr="wide", L=(.24, -.03, .02), gl="flat")
+        wv = math.sin(t * 8.5); c = pl; pk.pose(t, -4.8, pi / 2, 0., px=-6.6); w = shell_(c); c.pose(loc=(-2.82, -.15, Zs), rz=.22, fL=(w, 0, 0), fR=(-w, .02, 0), hz=-.012 - .02 * abs(wv) * J, mouth="smile", lid=.44 + blink(t, 1.2), brow=.2, head=(-.10, .05 * wv, .05), R=(-.52 + .05 * wv, -.10, lerp(.1, .71, J)), gr="wide", L=(.24, -.03, .02), gl="flat")
         for i, (e, t0) in enumerate(zip(TX_, (.16, .42, .74))): q = clamp((t - t0) / .34); s_ = max(.001, back(q)) if t > t0 else 0.; e.scale = (s_,) * 3; e.rotation_euler = (.35 * (1 - ss(0, 1, q)), 0, .02 * math.sin(t * 1.4 + i)); e.location.y = .6 + 1.4 * (1 - ss(0, 1, q))
         q = ss(-.25, 2.15, t); cam.at(lerp3((.75, -3.3, 1.75), (.15, -9.35, 4.42), q), lerp3((.55, 3., 2.05), (.05, 6., 6.10), q), None, t=t, shake=.05 * math.exp(-t * 6), lens=lerp(27, 25.5, q))
+    f.pl, f.cam = pl, cam; return f
+TALK = json.load(open(os.path.join(HERE, "../audio/talk.json"))); WORDS = json.load(open(os.path.join(HERE, "../audio/words.json")))
+def s_world():
+    """The pilot wishes a happy new year in five languages, Jack stands next to him and does not blink; then back to the whole square."""
+    global BURST; b0 = BURST; BURST = b0 + [(t0 + 2.85 * k, *r) for k in (1, 2, 3) for t0, *r in b0 if t0 + 2.85 * k < 10.0]; fb = s_boom(True); BURST = b0; c, cam = fb.pl, fb.cam; T0 = dict((n, a) for n, a, _ in CUT)["world"]; light("AREA", (-3.6, -3.4, 2.6), 60, (1., .78, .54), 1.3, target=(-2.8, -.15, 1.5))
+    st = [w["s"] - T0 for w in WORDS if w["t"] in ("¡Feliz", "С", "Frohes", "Bonne", "Buon")]; ed = [w["e"] - T0 for w in WORDS if w["t"] == "Anno!"][0]
+    UP, DN = (.46, -.14, .72), (.25, -.04, .02); m_ = lambda p: (-p[0], p[1], p[2])
+    PL = [(st[0], UP), (st[1], DN), (st[2], (.25, -.02, .04)), (st[3], (.42, -.26, .44)), (st[4], (.17, -.40, .36)), (ed + .15, DN)]; PR = [(st[0], m_(UP)), (st[1], (-.03, -.27, .27)), (st[2], (-.40, -.17, .80)), (st[3], (-.42, -.26, .44)), (st[4], (-.17, -.40, .40)), (ed + .15, (-.52, -.10, .71))]
+    GL = ["wide", "open", "fist", "wide", "pinch", "flat"]; GR = ["wide", "flat", "flat", "wide", "pinch", "wide"]; HY = [.0, .10, -.02, .14, -.12, .05]; HX = [-.10, .06, -.06, -.04, -.02, -.08]
+    def at_(K, t):  # each gesture is reached a little before its words
+        v = K[0][1]
+        for (a, p), (b, q) in zip(K, K[1:]): v = lerp3(v, q, ss(b - .20, b + .06, t))
+        return v
+    def f(t):
+        fb(t + 2.6); k = max([0] + [i for i, x in enumerate(st + [ed + .15]) if t >= x - .07]); i = int(round((t + T0 - TALK["start"]) * 24)); E_ = TALK["env"]; e = E_[i] if 0 <= i < len(E_) else 0.; w = shell_(c); bt = .5 + .5 * math.sin(t * 9); L, R = at_(PL, t), at_(PR, t)
+        if k == 5: R = (R[0] + .05 * math.sin(t * 8.5), R[1], R[2])
+        if k == 4: L, R = (L[0], L[1], L[2] + .05 * math.sin(t * 15)), (R[0], R[1], R[2] + .05 * math.sin(t * 15))
+        mth = "smile" if e < .13 else "o" if (i // 3) % 4 == 1 else "open"
+        c.pose(loc=(-2.82, -.15, Zs), rz=.22, fL=(w, 0, 0), fR=(-w, .02, 0), hz=-.014 - .014 * e, lean=(.02, .03 * math.sin(t * 2.3), 0), mouth=mth, mo=clamp(.45 + .60 * e, .4, 1.), lid=.34 + blink(t, .95, 2.75, 4.35, 6.4), brow=.25 + .45 * e, head=(sum(HX[j] * (1 if j == k else 0) for j in range(6)) * .8 - .05 * e, .05 * math.sin(t * 3.1), at_([(x, (v, 0, 0)) for x, v in zip(st + [ed + .15], HY)], t)[0]), look=(0, 0), L=L, R=R, gl=GL[k], gr=GR[k], br=t * 2)
+        q = ss(ed - .25, ed + 1.05, t); d = t / 6.; a, g = (-2.46 + .08 * d, -2.86 + .28 * d, 1.52), (-2.52 + .02 * d, 1.5, 1.66); cam.c.dof.use_dof = False; cam.at(lerp3(a, (.15, -9.35, 4.42), q), lerp3(g, (.05, 6., 6.10), q), None, t=t, lens=lerp(30, 25.5, q))
     return f
 def s_cover():
     """Group photo."""
-    sq, cr = base_(crowd_all()); C = cr.C; pk = Parked(); wearhat(pk.c); lv = leverbox(); fw = Fireworks(); cam = Cam(27, 0); j = C["jack"]
+    sq, cr = base_(crowd_all()); C = cr.C; pk = Parked(); wearhat(pk.c); lv = leverbox(); fw = Fireworks(); TX_ = words3d(); cam = Cam(27, 0); j = C["jack"]
     def f(t):
-        t = 1.55; sq(t, 1.12, .02); fw(t); lv(-.30); cr(t, joy=1., at=(0, -8, 3), T=11., skip=("whale", "jack", "ken", "keeperA", "keeperB"), pos=dict(runner=(-27.5, 0), beaver0=(1.7, .2, 2.7), beaver1=(-6.4, -1.6, 3.0), beaver2=(-2.4, -.4, 2.3), cadet0=(-1.55, 3.35), cadet1=(-.72, 3.20), captain=(-1.12, 4.25)))
-        C["whale"].pose(t, 1.02, (-.22, 0), .04); robbers(C, t, 3.05, 0., wink=1., yawA=-1.45, yawB=.85, tip=0, y=1.75); hug(C, t); stand(j, *P0["jack"], .15, mouth="flat", lid=0., brow=-.5, brang=.18, L=(.24, -.04, .06), R=(-.24, -.04, .06), gl="fist", gr="fist")
-        c = pk.c; pk.pose(t, -1.9, pi / 2, 0., px=-5.1); w = shell_(c); c.pose(loc=(-1.02, -.50, Zs), rz=.12, fL=(w, 0, 0), fR=(-w, .02, 0), mouth='smile', lid=.44, brow=.2, head=(-.06, .05, .05), R=(-.52, -.10, .71), gr='wide', L=(.24, -.03, .02), gl='flat'); cam.at((.45, -7.1, 2.75), (.45, 5., 3.75), None, t=0, lens=27)
+        t = 1.36; sq(t, 1.12, .02); fw(t); lv(-.30); cr(t, joy=1., at=(0, -8, 3), T=11., skip=("whale", "jack", "ken", "keeperA", "keeperB"), pos=dict(runner=(-27.5, 0), beaver0=(1.7, .2, 2.7), beaver1=(-6.4, -1.6, 3.0), beaver2=(-2.4, -.4, 2.3), cadet0=(-1.55, 3.35), cadet1=(-.72, 3.20), captain=(-1.12, 4.25), emu=(-3.55, 2.60), digger=(-4.25, 3.35)))
+        C["whale"].pose(t, 1.02, (-.22, 0), .04); robbers(C, t, 2.72, 0., wink=1., yawA=-1.60, yawB=.85, tip=0, y=1.75); hug(C, t); stand(j, *P0["jack"], .15, mouth="flat", lid=0., brow=-.5, brang=.18, L=(.24, -.04, .06), R=(-.24, -.04, .06), gl="fist", gr="fist")
+        c = pk.c; pk.pose(t, -1.9, pi / 2, 0., px=-7.6); w = shell_(c); c.pose(loc=(-2.42, .05, Zs), rz=.18, fL=(w, 0, 0), fR=(-w, .02, 0), mouth='smile', lid=.44, brow=.2, head=(-.06, .05, .05), R=(-.52, -.10, .71), gr='wide', L=(.24, -.03, .02), gl='flat'); [(setattr(e, 'location', (.12, .6, z)), setattr(e, 'scale', (1.02,) * 3)) for e, z in zip(TX_, (8.86, 7.62, 6.27))]; cam.at((.10, -8.7, 3.25), (.10, 6., 4.95), None, t=0, lens=27)
     return f
 SHOTS = {n: ((a, b), globals()["s_" + n]) for n, a, b in CUT}; SHOTS["cover"] = ((0, .1), s_cover)
