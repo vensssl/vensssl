@@ -36,7 +36,7 @@ def s_market():
         q = ss(.80, 1.75, t); cam.at(lerp3((-.22, -2.50, 1.38), (-.10, .10, 1.13), q), lerp3((.10, .9, 1.20), (0, jy, 1.05), ss(.5, 1.4, t)), lerp((Vector((.5, 0, 1.5)) - Vector((-.12, -2.35, 1.42))).length, max(.6, jy - .30 - .10), ss(.62, 1.15, t)), t=t, lens=lerp(27, 33, q))
     return f
 def s_whis():
-    S = Station((.80, -.52, .40)); tr = fulltrain(straight, 3, (("fez", 0, 1, 1), ("granny", 0, 3, 1), ("boer", 1, 2, 1))); V = 7.; Sf = lambda t: 8.2 - V * t; sm = Smoke_(tr, Sf, .55, 19, 48, ((.10, 1.05),)); cam = Cam(28, 5.6)
+    S = Station((.80, -.52, .40)); tr = fulltrain(straight, 3, (("fez", 0, 1, 1), ("granny", 0, 3, 1), ("boer", 1, 2, 1))); V = 7.; Sf = lambda t: 8.2 - V * t; sm = Smoke_(tr, Sf, .55, 19, 48, ((.10, 1.05),), side=1); cam = Cam(28, 5.6)
     def f(t):
         wind(t); y = Sf(t); tr.at(y, t); S.setpoints(1); q = ss(0, 1.3, t); cam.at((lerp(2.75, 2.15, q), y - lerp(1.5, 3.4, q), lerp(2.85, .80, q)), lerp3((.1, y + 2.4, 2.72), (.05, y + 1.5, 1.85), q), (0, y + 1.2, 2), t=t, shake=.014, lens=lerp(33, 25, q)); sm(t, cam)
     return f
@@ -62,8 +62,14 @@ def s_lady():
         wind(t); go(t); u = ss(.35, .82, t); j = .006 * math.sin(t * 17); a = ladyseat(c, t, head=(-.03 - .05 * u, .02 + j, .22), look=(.18 * (1 - u), .02), lid=.42 - .2 * u, brow=.5 + .3 * u, R=(-.17, -.27, .20), mouth="press", lean=(.02 + .05 * u, 0, 0)); c.pose(**a); M = headm(c); ez = c.eyes["L"].location.z; E_ = M @ Vector((0, -c.D - .105, ez)); Dn = Vector((.42, -.06, 1.10)); G = Dn.lerp(E_, u); R = M.to_3x3(); hold(c, dict(L=(G + R @ Vector((.050, .0, -.012)), R @ Vector((-.18, -.15, 1.)), R @ Vector((-1., 0, -.1)), "hold", Vector((-.030, 0, -.075)))), pL=(.7, .2, -.9), **a); og.rotation_mode = "QUATERNION"; og.rotation_quaternion = R.to_quaternion(); og.location = G; [setattr(p, "rotation_euler", (.62 + .03 * math.sin(t * 6 + i), .03 * math.sin(t * 5 + i), p.rotation_euler.z)) for i, p in enumerate(c.plumes)]; anim(og)
         q = ss(0, 1.35, t); cam.at(lerp3((.02, -1.42, 1.62), (.05, -1.24, 1.64), q), (.44, .42, 1.74), M @ Vector((0, -.15, 0)), t=t)
     return f
+def noneck(k):
+    """He looks right round over his back: sink the bare neck peg into the shoulders so the ruff closes over it."""
+    for o in k.root.children_recursive:
+        if o.type != "MESH" or len(o.data.vertices) != 4144: continue
+        V = o.data.vertices; z = min(v.co.z for v in V[4032:])
+        for v in V[4032:]: v.co.z = z - .02
 def s_glass():
-    S = Station((-.55, .62, .42), crates=False); k = jackb(); m = signalman(); chair(-2.9, -.95, .30, -pi / 2 + .3); cam = Cam(70, 5.); bounce((.6, -1.6, 2.2), (-2, 0, 1.2), 90, (1., .82, .60), 1.4)
+    S = Station((-.55, .62, .42), crates=False); k = jackb(); m = signalman(); chair(-2.9, -.95, .30, -pi / 2 + .3); noneck(k); cam = Cam(70, 5.); bounce((.6, -1.6, 2.2), (-2, 0, 1.2), 90, (1., .82, .60), 1.4)
     def f(t):
         wind(t); S.motes(t); q = ss(.55, 1.25, t); m.pose(loc=(-2.88, -.95, .30), rz=-pi / 2 + .3, head=(.05, 0, .1), mouth="smile", br=t * 2, **seat(m, .605, .34)); S.pull(0, OUT); rz = -pi / 2 + .62 * q; hold(k, dict(R=(LP(0, OUT), GF(OUT), MED, "bar")), loc=tuple(LEV), rz=rz, twist=0., head=(-.02, 0, 0), lid=.3 + blink(t, .8), mouth="flat", br=t * 2); hd = lerp(0, 2.12, q); k.head.rotation_euler = (.02, 0, hd); [setattr(k.eyes[e], "rotation_euler", (0, 0, .10 * q)) for e in "LR"]; y = -1.5 + .16 * t; cam.at((2.25, y + .012 * math.sin(t * 9), 1.72 + .008 * math.sin(t * 13)), (-2.05, -.16, 1.20 + .02 * q), (-1.95, 0, 1.3), t=t, lens=lerp(62, 78, ss(.9, 1.7, t)))
     return f
@@ -120,7 +126,7 @@ def _peach():
     try: return lev_shot(1., 0, .42, .15, True)
     finally: stage.grips = g0; Toon.grips = {}
 def s_w1():
-    S = Station(); tr = fulltrain(straight, 1); V = 2.; Sf = lambda t: 1.2 - V * t; sm = Smoke_(tr, Sf, .55, 10, 26, ((.02, .62),), False); cam = Cam(38, 4.)
+    S = Station(); tr = fulltrain(straight, 1); V = 2.; Sf = lambda t: 1.2 - V * t; sm = Smoke_(tr, Sf, .55, 10, 26, ((.02, .62),), False, near=.72); cam = Cam(38, 4.)
     def f(t): wind(t); y = Sf(t); tr.at(y, t); w = Vector((.17, y + 2.72, 2.62)); cam.at(w + Vector((-1.75, -1.55, .28)), w + Vector((0, 0, .22)), w, t=t, shake=.012 * (t < .6)); sm(t, cam)
     return f
 def s_w2():

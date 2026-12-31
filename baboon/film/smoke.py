@@ -24,8 +24,8 @@ def cardm(i, sun, sky, k):
 CARDS = []
 class Steam:
     """n cards.  src(b) -> (position, velocity) of the nozzle at birth time b; rate per second; every card lives `life`, swells from r0 to r1, drifts with the wind and thins out."""
-    def __init__(s, n, src, rate=14., life=1.8, r0=.16, r1=.95, rise=.9, wind_=(.5, .2, 0), drag=2.2, a=.75, tint=(1, 1, 1), sun=(1., .80, .54), sky=(.20, .20, .27), k=1.25, seed=0, wisp=False, on=None, jit=.10):
-        s.__dict__.update(src=src, rate=rate, life=life, r0=r0, r1=r1, rise=rise, w=Vector(wind_), drag=drag, a=a, tint=tint, on=on, jit=jit); rs = random.Random(seed); s.o = []; s.n = n; s.seed = seed; bake()
+    def __init__(s, n, src, rate=14., life=1.8, r0=.16, r1=.95, rise=.9, wind_=(.5, .2, 0), drag=2.2, a=.75, tint=(1, 1, 1), sun=(1., .80, .54), sky=(.20, .20, .27), k=1.25, seed=0, wisp=False, on=None, jit=.10, near=1.):
+        s.__dict__.update(src=src, rate=rate, life=life, r0=r0, r1=r1, rise=rise, w=Vector(wind_), drag=drag, a=a, tint=tint, on=on, jit=jit, near=near); rs = random.Random(seed); s.o = []; s.n = n; s.seed = seed; bake()
         for i in range(n):
             o = mesh("card", [(-1, 0, -1), (1, 0, -1), (1, 0, 1), (-1, 0, 1)], [(0, 1, 2, 3)], cardm(i % 10 if not wisp else 'w%d' % (i % 5), sun, sky, k), False); uv = o.data.uv_layers.new(name="u"); [setattr(uv.data[j], "uv", q) for j, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; ghost(o); anim(o); o.rotation_mode = "QUATERNION"; CARDS.append(o); s.o.append(o)
     def __call__(s, t, cam):
@@ -35,4 +35,5 @@ class Steam:
             j = k0 - ((k0 - i) % s.n); b = j / s.rate; r = random.Random(j * 131 + s.seed); b += r.uniform(0, .6) / s.rate; u = (t - b) / (s.life * r.uniform(.75, 1.15)); g = s.on(b) if s.on else 1.
             if not 0 < u < 1 or g <= 0: o.scale = (0, 0, 0); o.location = (0, 0, -9); o.color = (1, 1, 1, 0); continue
             p, v = s.src(b); age = t - b; tr = (1 - math.exp(-s.drag * age)) / s.drag; q = Vector(p) + Vector(v) * tr + s.w * (age - tr) + Vector((0, 0, s.rise * (age ** .85) * .8)) + Vector([r.gauss(0, 1) for _ in range(3)]) * s.jit * (1 + 3.2 * u); sz = lerp(s.r0, s.r1, u ** .62) * r.uniform(.78, 1.28); al = s.a * g * ss(0, .06, u) * (1 - ss(.35, 1., u)) ** 1.1; c = r.uniform(.90, 1.06)
+            if s.near != 1.: C = cam.o.location; q = C + (q - C) * s.near; sz *= s.near  # same size on screen, but clear of whatever stands behind it
             o.location = q; o.rotation_quaternion = cq @ Quaternion((0, 1, 0), r.uniform(-.55, .55) + r.uniform(-.35, .35) * age); f = -1 if False else 1; o.scale = (sz * f, sz, sz); o.color = (s.tint[0] * c, s.tint[1] * c, s.tint[2] * c, al)

@@ -77,8 +77,8 @@ def fulltrain(path, cars=3, folk=(), drv=True):
     return tr
 class Smoke_:
     """Everything the engine breathes out, tied to its real position along the line."""
-    def __init__(s, tr, Sf, dark=.62, rate=17, n=52, whistle=(), cocks=True, wind_=(.45, .25, 0), r1=1.7, a=.82, seed=0):
+    def __init__(s, tr, Sf, dark=.62, rate=17, n=52, whistle=(), cocks=True, wind_=(.45, .25, 0), r1=1.7, a=.82, seed=0, near=1., side=0):
         en = tr.V[0]; s.W = whistle; pos = lambda v, b: (lambda S: Vector((tr.path(S + v.y)[0] + v.x, tr.path(S + v.y)[1], v.z)))(Sf(b)); vel = lambda b: Vector((0, (Sf(b + .02) - Sf(b - .02)) / .04, 0)); s.c = [Steam(n, lambda b: (pos(en.stack, b), vel(b) * .55 + Vector((0, 0, 3.0))), rate, n / rate * .92, .20, r1, .8, wind_, 1.7, a, tint=(dark, dark * .96, dark * .93), seed=seed)]
-        if cocks: s.c += [Steam(20, lambda b, c=c: (pos(c, b), vel(b) * .35 + Vector((math.copysign(2.6, c.x), -.6, .1))), 24, .78, .06, .62, .25, (0, 0, 0), 3.2, .42, seed=seed + i + 1, wisp=True, jit=.05) for i, c in enumerate(en.cocks)]
-        if whistle: s.c.append(Steam(40, lambda b: (pos(en.whistle, b), vel(b) * .5 + Vector((.3, 0, 5.2))), 46, .85, .05, .70, .4, wind_, 3.0, .85, tint=(1.08, 1.05, 1.02), seed=seed + 9, jit=.035, on=lambda b: 1. if any(x <= b < y for x, y in whistle) else 0.))
+        if cocks: s.c += [Steam(20, lambda b, c=c: (pos(c, b), vel(b) * .35 + Vector((math.copysign(2.6, c.x), -.6, .1))), 24, .78, .06, .62, .25, (0, 0, 0), 3.2, .42, seed=seed + i + 1, wisp=True, jit=.05) for i, c in enumerate(en.cocks) if c.x * side >= 0]
+        if whistle: s.c.append(Steam(40, lambda b: (pos(en.whistle, b), vel(b) * .5 + Vector((.3, 0, 5.2))), 46, .85, .05, .70, .4, wind_, 3.0, .85, tint=(1.08, 1.05, 1.02), seed=seed + 9, jit=.035, near=near, on=lambda b: 1. if any(x <= b < y for x, y in whistle) else 0.))
     def __call__(s, t, cam): [c(t, cam) for c in s.c]
