@@ -1,3 +1,5 @@
 out/
 __pycache__/
 *.blend
+audio/mix.wav
+audio/voice.wav

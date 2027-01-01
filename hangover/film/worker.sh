@@ -1,5 +1,6 @@
 #!/bin/bash
-# helper machine: ./worker.sh <branch> <dir> shot ...   renders draft frames of the shots (resumable), packs each one into baboon/<dir>/ and pushes it to <branch>
-cd "$(dirname "$0")"; bash setup.sh || exit 1; export BR=$1 PD=$2; shift 2
-one() { s=$1; for t in 1 2 3; do ./draft.sh $s | grep -q READY && break; done; ( flock 9; $HOME/bl/bin/python pack.py pack ../out/draft ../$PD $s || { echo "PROBLEM $s"; exit 1; }; cd ../..; git add -f baboon/$PD; git commit -qm "Draft frames: $s"; for i in 1 2 3 4 5; do git pull -q --rebase origin $BR && git push -q origin HEAD:$BR && echo "PUSHED $s" && break; sleep 6; done ) 9> /tmp/push.lock; }; export -f one
-printf '%s\n' "$@" | xargs -P 2 -I{} bash -c 'one {}'; echo WORKER DONE
+# helper machine: ./worker.sh <branch> <dir> <w> <spp> <step> shot ...   renders the shots (two halves side by side, resumable), packs each into hangover/<dir>/<shot>.mkv and pushes it to <branch>
+cd "$(dirname "$0")"; bash setup.sh || exit 1; BR=$1 PD=$2 WW=$3 SP=$4 ST=$5; shift 5; PY=$HOME/bl/bin/python; R=$(cd ../..; pwd); mkdir -p ../$PD
+for s in "$@"; do O=../out/$PD/$s; mkdir -p $O; for t in 1 2 3; do for k in 0 1; do $PY render.py $s --step $ST --part $k/2 --w $WW --spp $SP --threads 2 --out $O > $O.$k.log 2>&1 & done; wait; n=$(ls $O/*.png 2>/dev/null | grep -vc tmp); w=$($PY -c "import re,math;src=open('shots.py').read();c=eval(re.search(r'^_c = (\[.*?\])',src,re.M).group(1));n=('wake','egg','forum','nest','plop','eel','home','again').index('$s');f=[round(x*24) for x in c];print(math.ceil((f[n+1]-f[n])/$ST))"); [ "$n" -ge "$w" ] && break; done
+  echo "$s: $n of $w frames"; [ "$n" -ge "$w" ] || { echo "PROBLEM $s"; tail -5 $O.0.log $O.1.log; continue; }
+  ffmpeg -v error -y -framerate 24 -pattern_type glob -i "$O/????.png" -c:v libx264 -preset slow -crf 12 -pix_fmt yuv444p ../$PD/$s.mkv; git -C $R add -f hangover/$PD/$s.mkv; git -C $R commit -qm "Rendered frames: $PD $s"; for i in 1 2 3 4 5 6 7 8; do git -C $R pull -q --no-rebase --no-edit origin $BR && git -C $R push -q origin HEAD:$BR && echo "PUSHED $s" && break; sleep $((RANDOM % 8 + 3)); done; done; echo WORKER DONE

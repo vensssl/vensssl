@@ -259,14 +259,17 @@ def egg(k=1.): m = MATS.get("eggshell") or eggm(); return anim(ball(m, 1, None, 
 def scroll_(W_=.62):
     """Papyrus on turned rods; set(L) lets a given length hang from the top roller, run down and spill along the ground."""
     e = anim(empty()); rod = woodm((.24, .115, .05), 0, .35, .4); br = BR(); join([tube(rod, [(-W_ / 2 - .07, 0, 0), (W_ / 2 + .07, 0, 0)], .016, e, n=14)] + [ball(br, 1, e, (q * (W_ / 2 + .085), 0, 0), None, (.030, .027, .027), n=18) for q in (-1, 1)] + [tube(mat("papr", (.76, .58, .33), .85), [(-W_ / 2, 0, 0), (W_ / 2, 0, 0)], .034, e, n=24)]); pm = imgmat("scrollm", "scroll.png", .86, bump=.25)
-    def sheet_(zg, L_=2.6, run=1.15, y0=-.036):
-        """zg: height of the roller above the ground."""
-        dn = zg - .03; tot = dn + run
-        def f(u, v):
-            s_ = (1 - v) * tot; x = (u - .5) * W_; cv = .012 * math.sin(s_ * 5.) + .016 * (2 * u - 1) ** 2
-            if s_ < dn - .18: return Vector((x, y0 - .03 * math.sin(s_ / dn * pi) - cv, -s_))
-            a = min(1., (s_ - dn + .18) / .28) * pi / 2; r = .178
-            if s_ < dn + .10: return Vector((x, y0 - r * (1 - math.cos(a)) - cv * math.cos(a), -(dn - .18) - r * math.sin(a) + .01 * math.sin(a) * abs(2 * u - 1)))
-            q = s_ - dn - .10; return Vector((x + .10 * q * q, y0 - r - q, -(dn - .18) - r + .012 * abs(math.sin(q * 7)) + .03 * (2 * u - 1) ** 2 * abs(math.sin(q * 3))))
-        o = uvpatch(pm, f, 22, 150, e, .0016); g_ = tube(mat("papr", (.76, .58, .33), .85), [(-W_ / 2 + .10 * (run - .1) ** 2, y0 - .178 - run + .07, -(dn - .0) + .012), (W_ / 2 + .10 * (run - .1) ** 2, y0 - .178 - run + .07, -(dn - .0) + .012)], .042, e, n=24); return o
+    def sheet_(zg, run=1.15, y0=-.036):
+        """zg: height of the roller above the ground.  Returns set(k): k = 0 rolled up .. 1 fully unrolled."""
+        dn = zg - .03; tot = dn + run; nu, nv = 22, 150
+        def f(x, s_):
+            u = x / W_ + .5; cv = .012 * math.sin(s_ * 5.) + .016 * (2 * u - 1) ** 2
+            if s_ < dn - .18: return (x, y0 - .03 * math.sin(s_ / dn * pi) - cv, -s_)
+            a = min(1., (s_ - dn + .18) / .28) * pi / 2; r_ = .178
+            if s_ < dn + .10: return (x, y0 - r_ * (1 - math.cos(a)) - cv * math.cos(a), -(dn - .18) - r_ * math.sin(a) + .01 * math.sin(a) * abs(2 * u - 1))
+            q = s_ - dn - .10; return (x + .10 * q * q, y0 - r_ - q, -(dn - .18) - r_ + .012 * abs(math.sin(q * 7)) + .03 * (2 * u - 1) ** 2 * abs(math.sin(q * 3)))
+        S_ = [(1 - jv / (nv - 1)) * tot for jv in range(nv)]; XS = [(iu / (nu - 1) - .5) * W_ for iu in range(nu)]; full = np.array([f(x, s_) for s_ in S_ for x in XS]).reshape(nv, nu, 3); o = uvpatch(pm, lambda u, v: Vector(full[round(v * (nv - 1)), round(u * (nu - 1))]), nu, nv, e, .0016); g_ = anim(tube(mat("papr", (.76, .58, .33), .85), [(-W_ / 2, 0, 0), (W_ / 2, 0, 0)], 1., e, n=28)); g_.data.transform(Matrix.Identity(4)); g0 = np.empty(len(g_.data.vertices) * 3); g_.data.vertices.foreach_get("co", g0); g0 = g0.reshape(-1, 3)
+        def set_(k):
+            L = .10 + (tot - .10) * k; P = full.copy(); hid = np.array(S_) > L; end = np.array([f(x, L) for x in XS]); P[hid] = end[None]; o.data.vertices.foreach_set("co", P.astype(np.float32).ravel()); o.data.update(); rr = math.sqrt(.016 ** 2 + .0011 * (tot - L) * .9) + .016; m = end[nu // 2]; hang = L < dn - .1; g_.location = (end[:, 0].mean(), m[1] + (-rr * .6 if hang else 0), m[2] + (0 if hang else rr * .8)); g_.scale = (1, rr, rr)
+        set_(1.); return set_
     return e, sheet_
