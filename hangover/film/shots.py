@@ -5,7 +5,7 @@ FPS = 24
 CUT = [("wake", 0., 5.), ("egg", 5., 9.), ("forum", 9., 15.), ("nest", 15., 20.), ("plop", 20., 26.), ("eel", 26., 31.), ("home", 31., 40.)]
 MB, PROPS = {}, []
 STILL = dict(wake=3.4, egg=3.2, forum=4.2, nest=3.2, plop=4.5, eel=1.22, home=4.4)
-EXPO = dict(wake=.10, egg=.10, forum=.05, nest=.14, plop=.20, eel=.20, home=.10)
+EXPO = dict(wake=.10, egg=.10, forum=-.34, nest=.14, plop=.20, eel=.20, home=.10)
 V3 = Vector
 # ---------------------------------------------------------------- staging
 def lying(c, x0=1.00, y=-.20, z=.632):
@@ -24,7 +24,7 @@ def nightstand(x, y, glass=True, fill=.72):
     sidetable(x, y); return waterglass(x, y, .441, fill) if glass else None
 # ---------------------------------------------------------------- 1  the alarm
 def s_wake():
-    mo = living(); sofa2(0, .10, 0, (0, 1)); g = guy(); lying(g, z=.606); press([(-.66, -.24, .27, .30, .045), (.12, -.30, .52, .26, .040)]); sidetable(-.80, -1.10, .40); waterglass(-.845, -1.045, .401); ph = phone_(); ph.scale = (1.12,) * 3; cam = Cam(30, 3.6); key2((-1.35, -1.45, 1.65), (-.66, -.30, .65), 17, (1., .82, .62), .35)
+    mo = living(); sofa2(0, .10, 0, (0, 1)); g = guy(); lying(g, z=.592); press([(-.66, -.24, .27, .30, .045), (.12, -.30, .52, .26, .040)]); sidetable(-.80, -1.10, .40); waterglass(-.845, -1.045, .401); ph = phone_(); ph.scale = (1.12,) * 3; cam = Cam(30, 3.6); key2((-1.35, -1.45, 1.65), (-.66, -.30, .65), 17, (1., .82, .62), .35)
     def f(t):
         wind(t); mo(t); bz = (1 if (t * 1.25) % 1. < .62 else 0); op = ss(1.9, 2.5, t); j = .004 * bz * math.sin(t * 190); ph.location = (-.775 + j, -1.135 + .002 * bz * math.sin(t * 230), .503 + .002 * bz * abs(math.sin(t * 170))); ph.rotation_euler = (1.20, .03 * bz * math.sin(t * 210), -.06 + j * 4)
         k = dict(loc=(0, 0, 0), head=(-.10, .10, 1.36), nod=(0, .070, .015), lid=1., lidl=1 - .74 * op, brow=-.3, brow2=.7 * op, brang=-.10, look=(.05 * op, -.10 * op), mouth="wavy" if t < 1.2 else "frown", L=(.38, -.405, .48), gl="open", pL=(1, .2, .1), pR=(-.3, -.2, 1.), fL=(.10, .30, .30, 1.2), fR=(-.13, .22, .22, 1.2), kn=((.1, -.4, 1), (-.1, -.4, 1)), br=t * 2); hold(g, dict(R=(V3((-.505, -.500, .514)), (-.90, -.45, -.14), (0, -.1, -1.), "open", V3((0, 0, -.055)))), **k); hatwob(g, t, .03 * bz)
@@ -43,7 +43,7 @@ def s_egg():
 # ---------------------------------------------------------------- 3  the Forum
 def s_forum():
     forum(); sofa2(-.10, .45, 0, (1, 0)); press([(-.42, -.18, .24, .26, .050)]); g, p = guy(), pliny(); o = Owl(); sc, sheet_ = scroll_(.60); ROLL = V3((.60, -1.02, 1.50)); sheet_(ROLL.z, run=1.00); W_ = {n: CAST[n]() for n in ("kid", "baker", "matron", "soldier", "elder", "merchant2")}; FAR = [CAST[n]() for n in ("matron", "merchant2", "baker", "soldier", "elder")]; cam = Cam(27, 6.5); key2((-2.2, -3.0, 2.2), (0, -.4, 1.2), 46, (1., .84, .62), 1.2); mo = Motes(40, (-1.6, -2, .3), (1.8, 2.5, 2.6), .0024, (1., .84, .56), 1.)
-    PL = dict(kid=(-.98, 1.35, .35), baker=(-1.42, 2.2, .45), matron=(.30, 2.05, -.15), soldier=(1.30, 2.5, -.50), elder=(-.55, 2.75, .10), merchant2=(1.72, 3.4, -.5)); FP = ((-1.9, 6.2, 1.2), (1.6, 7.2, -1.3), (.2, 8.2, .4), (-.9, 9.6, 2.6), (.9, 5.2, -.8))
+    PL = dict(kid=(-.98, 1.35, .35), baker=(-1.42, 2.2, .45), matron=(.30, 2.05, -.15), soldier=(2.25, 2.6, -.60), elder=(-.55, 2.75, .10), merchant2=(2.75, 3.6, -.6)); FP = ((-1.9, 6.2, 1.2), (2.3, 7.2, -1.3), (.2, 8.2, .4), (-.9, 9.6, 2.6), (.35, 5.4, -.8))
     def f(t):
         wind(t); mo(t); sc.location = ROLL; sc.rotation_euler = (0, .01 * math.sin(t * 2), 0); up = V3((0, 0, 1)); hw = .305
         hold(p, dict(L=(ROLL + V3((hw, .0, 0)), (.05, -.35, 1.), (-.25, -1., .1), "hold", V3((-.030, 0, -.075))), R=(ROLL + V3((-hw, .0, 0)), (-.05, -.35, 1.), (.25, -1., .1), "hold", V3((.030, 0, -.075)))), loc=(.60, -.52, 0), rz=-.02, head=(-.14, .0, -.12), look=(-.05, .02), lid=.22, brow=.25, brang=.10, mouth="smile", br=t * 1.5, pL=(1, .3, -.6), pR=(-1, .3, -.6))
@@ -55,7 +55,7 @@ def s_forum():
 # ---------------------------------------------------------------- 4  the nest
 def s_nest():
     N_ = nestset(); g = guy(); o = Owl(1.15); eg = [egg(1.02) for _ in range(3)]; cam = Cam(33, 5.); key2((-1.3, -2.1, 1.5), (-.5, -.2, .8), 52, (1., .82, .60), .8); key2((.9, -1.5, .5), (-.3, -.2, .7), 16, (.66, .80, 1.), 1.)
-    for e, (x, y, rx, rz) in zip(eg, ((.10, -.15, 1.2, .3), (.17, -.07, 1.35, 1.6), (.03, -.185, 1.3, -.7))): e.location = N_ + V3((x, y, .092)); e.rotation_euler = (rx, 0, rz)
+    for e, (x, y, rx, rz) in zip(eg, ((.120, -.165, .5, .3), (.195, -.105, .9, 1.2), (.045, -.190, .8, -.7))): e.location = N_ + V3((x, y, .158)); e.rotation_euler = (rx, 0, rz)
     def f(t):
         wind(t); rise = ss(.2, 1.5, t); B_ = V3((-.80, -.26, -1.045 - .42 * (1 - rise))); HR_ = V3((-.705, -.595, .238)); HL = V3((-.445, -.232, .246))
         hold(g, dict(R=(HR_, (.80, -.56, -.25), (-.1, .1, -1.), "hold", V3((.0, 0, -.06))), L=(HL, (.80, -.56, -.25), (-.1, .1, -1.), "hold", V3((-.0, 0, -.06)))), pL=(.9, .3, -.5), pR=(-.9, .3, -.5), loc=tuple(B_), rz=.95, lean=(.05, 0, 0), head=(.04, -.04, -.12), look=(.36, -.05), lid=0, lidl=None, brow=1.3, brang=-.30, mouth="press" if t < 2.4 else "wavy", br=t * 3); g.lidbase = .02; hatwob(g, t)
