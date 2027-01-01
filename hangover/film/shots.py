@@ -5,8 +5,8 @@ FPS = 24
 _c = [0., 5.90, 10.70, 15.58, 19.52, 27.50, 35.30, 43.10, 44.10]; _f = [round(x * FPS) / FPS for x in _c]
 CUT = list(zip(("wake", "egg", "forum", "nest", "plop", "eel", "home", "again"), _f, _f[1:]))
 MB, PROPS = dict(egg=.5, forum=.5), []
-STILL = dict(wake=3.4, egg=3.9, forum=3.9, nest=3.0, plop=6.2, eel=3.45, home=5.2, again=.5)
-EXPO = dict(again=.10, wake=.10, egg=.10, forum=-.34, nest=.14, plop=.20, eel=.20, home=.10)
+STILL = dict(wake=3.4, egg=3.9, forum=3.9, nest=3.0, plop=6.2, eel=3.45, home=5.2, again=.5, cover=0.)
+EXPO = dict(cover=.12, again=.10, wake=.10, egg=.10, forum=-.34, nest=.14, plop=.20, eel=.20, home=.10)
 V3 = Vector
 # ---------------------------------------------------------------- staging
 def lying(c, x0=1.00, y=-.20, z=.632):
@@ -98,4 +98,13 @@ def s_home():
         hold(g, dict(**HR, L=(C_, rot @ V3((lerp(-.42, -.80, dk), lerp(-.88, -.60, dk), .10)), rot @ V3((lerp(-.90, -.60, dk), lerp(.42, .80, dk), .0)), "glass")), pL=(1, .1, -.8), **k); wg.rotation_euler = (tl, 0, hz_ * dk); wg.location = P_; hatwob(g, t)
         o.pose((.40, .475, 1.005), -.12, head=(.08, .0, lerp(.10, -.38, ss(5.2, 5.7, t))), look=(-.12, -.06), rage=1., puff=.25 + .1 * math.sin(t * 2)); q = ss(2.8, 4.8, t); cam.at(lerp3((-.52, -1.95, 1.34), (-.08, -2.95, 1.30), q), lerp3((-.50, -.1, 1.20), (-.03, -.12, 1.08), q), lerp3((-.30, -.4, 1.3), (-.15, -.4, 1.2), q), t=t)
     return f
+# ---------------------------------------------------------------- cover: an egg, and the owner of the egg
+def s_cover():
+    mo = living(); sofa2(0, .10, 0, (1, 0)); Toon.grips = dict(egg=.056); g = guy(); Toon.grips = {}; o = Owl(1.5); eg = egg(1.66); cam = Cam(36, 5.6); key2((-1.2, -2.2, 1.9), (-.1, -.2, 1.2), 34, (1., .84, .64), .7); key2((1.5, -.6, 1.9), (.25, .2, 1.3), 22, (1., .62, .34), .5)
+    def f(t):
+        wind(t); mo(t); E_ = V3((-.01, -.67, 1.045)); k = dict(**sit(g, -.27, -.10, .10, hip=.585, slump=.10), head=(-.02, .10, .16), look=(.30, -.16), lid=.02, brow=1.05, brang=-.25, gape=(.036, .012, .034, .018), br=0.)
+        hold(g, {**laps(g, "R", k), "L": (E_, (-.34, -.30, .89), (-.10, -.98, .16), "egg")}, pL=(.9, .2, -.7), **k); eg.location = E_; eg.rotation_euler = (.06, .14, .4)
+        o.pose((.36, .44, 1.005), -.42, lean=(.10, 0, 0), head=(.14, .04, -.16), look=(-.16, -.10), rage=1., puff=.6); cam.at((.05, -2.42, 1.30), (.02, -.10, 1.455), (-.16, -.45, 1.25), t=0)
+    return f
 SHOTS = {n: ((a, b), globals()["s_" + n]) for n, a, b in CUT}
+SHOTS["cover"] = ((0., 1 / 24), s_cover)
