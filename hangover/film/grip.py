@@ -1,0 +1,3 @@
+"""close look at a contact: python grip.py shot frame x,y,z dist out.png [dx,dy,dz]"""
+import sys; import shots as Q; from shots import *; import rset
+n, f, p, d, out = sys.argv[1:6]; reset(); fn = SHOTS[n][1](); fn(int(f) / 24); g = Vector(tuple(map(float, p.split(",")))); v = Vector(tuple(map(float, sys.argv[6].split(",")))) if len(sys.argv) > 6 else Vector((-1, -.4, .25)); c = bpy.context.scene.camera; c.location = g + v.normalized() * float(d); c.rotation_quaternion = (-v).to_track_quat("-Z", "Y"); c.data.lens = 50; c.data.dof.use_dof = False; rset.setup(420, 420, 12, expo=.3, threads=2); rset.shoot(out)
