@@ -1,6 +1,7 @@
 """The cast of the hangover film: the Guy, Pliny, the Owl, the eel and a street full of Romans."""
 from sets2 import *
 from flex import *
+from mouth import *
 from kit import _patch
 Toon.grips = {}
 # ================================================================= cloth
@@ -68,7 +69,7 @@ def guy():
         for q in "LR": add_cuff(s, s.arms[q][1], s.al[1], navy, 1.13)
         [veins(s.eyes[q]) for q in "LR"]; mop(s); partyhat(s)
     Toon.hump_ = .06; Toon.bone_ = 1.
-    g = shod(sock_, lambda: Toon("guy", head=(.208, .232, .288), jaw=.17, crown=-.03, cheek=.03, chin=.07, box_=1.04, eyes=(.076, .024, .0530), eye=(.12, .27, .36), lids=.20, nose=("natural", 1.04), mouth=(-.475, .98), tone=(.78, .49, .36), blush=.50, stubble=(.42, .25, .17), hair=(.120, .052, .022), style="slick", hairn=300, brow=(.62, (.085, .040, .018)), ears=.95, seed=12, body=((-.16, .176, .148), (-.06, .194, .164), (.10, .200, .168), (.30, .206, .162), (.47, .196, .140), (.56, .140, .105), (.63, .066, .066)), leg=.86, hip=(.078, .14), th=(.088, .070), sh=(.170, .505), arm=(.285, .275), ar=(.072, .058), hand=1.10, neck=.066, top=tp, sleeve=tl, trous=tq, extra=(dress,), foot=1.0)); Toon.bone_ = .55; Toon.hump_ = 0.; return onepiece(g, flexmat(tl, 9), flexmat(tl, 11))
+    g = shod(sock_, lambda: Toon("guy", head=(.208, .232, .288), jaw=.17, crown=-.03, cheek=.03, chin=.07, box_=1.04, eyes=(.076, .024, .0530), eye=(.12, .27, .36), lids=.20, nose=("natural", 1.04), mouth=(-.475, .98), tone=(.78, .49, .36), blush=.50, stubble=(.42, .25, .17), hair=(.120, .052, .022), style="slick", hairn=300, brow=(.62, (.085, .040, .018)), ears=.95, seed=12, body=((-.16, .176, .148), (-.06, .194, .164), (.10, .200, .168), (.30, .206, .162), (.47, .196, .140), (.56, .140, .105), (.63, .066, .066)), leg=.86, hip=(.078, .14), th=(.088, .070), sh=(.170, .505), arm=(.285, .275), ar=(.072, .058), hand=1.10, neck=.066, top=tp, sleeve=tl, trous=tq, extra=(dress,), foot=1.0)); Toon.bone_ = .55; Toon.hump_ = 0.; Gape(g); return onepiece(g, flexmat(tl, 9), flexmat(tl, 11))
 def mop(s, n=17000, K=10):
     """Slept-on hair: fine strands gathered in some ninety locks, each with its own direction, lift and curl; a fringe falls on the forehead."""
     rs = np.random.RandomState(s.seed + 1); hm = hair_mat(s.hairc); C = []
