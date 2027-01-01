@@ -1,6 +1,6 @@
 """Grade, word-by-word captions, sound.  python finish.py --out file.mp4 [--h 1280] [--stills t,t] [--fps 24]   DST=folder with rendered frames (missing odd frames are held)"""
 import sys, os, json, re, subprocess, argparse, numpy as np, cv2; from concurrent.futures import ProcessPoolExecutor; from PIL import Image, ImageDraw, ImageFont
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); from grade import grade
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); from grade import grade; cv2.setNumThreads(1)
 R = os.path.join(HERE, ".."); W, H, FPS = 1080, 1920, 24; DST = os.environ.get("DST", os.path.join(R, "out/final")); _c = eval(re.search(r"^_c = (\[.*?\])", open(os.path.join(HERE, "shots.py")).read(), re.M).group(1)); f_ = [round(x * FPS) / FPS for x in _c]; SH = list(zip(("wake", "egg", "forum", "nest", "plop", "eel", "home", "again"), f_, f_[1:])); END = f_[-1]
 CAPY = dict(wake=330, egg=152, forum=190, nest=300, plop=1092, eel=185, home=178, again=330); CX = 500; CREAM, GOLD, DARK = (255, 246, 226), (255, 203, 52), (30, 17, 12); F = lambda s: ImageFont.truetype(os.path.join(R, "fonts/caption.ttf"), s); clean = lambda t: re.sub(r"[.,:“”?]", "", t).upper() + ("?" if t.endswith("?") else "")
 words = json.load(open(os.path.join(R, "audio/words.json"))); G, cur = [], []
