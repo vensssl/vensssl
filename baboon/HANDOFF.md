@@ -7,3 +7,9 @@ Absurd Archive short, 9:16, 24 fps, 988 frames (41.2 s) and a 20.8 s YouTube cut
 - State: draft sent for approval (every second frame, 396 px wide). Not started before approval: full render, cover.
 
 For the final: half-full level of the bottle is hidden by the hand; steam of the second whistle hides behind the chimney; the post that wipes the seasons shot stays in frame about half a second; small neck stub when Jack turns in the opera glasses; run a collision check on every shot.
+
+## Final (done)
+- `output/baboon_railway.mp4` (988 frames, 41.17 s, crf 20.5 so it stays under GitHub's 100 MB), `output/baboon_railway_yt.mp4` (500 frames, 20.83 s), `output/baboon_railway_cover.png`. 1080x1920, 24 fps, about -15 LUFS, peak -1.1 dB.
+- Rebuild without rendering: `cd baboon/film; ~/bl/bin/python unit.py unpack`, then `DST=$PWD/../out/final ~/bl/bin/python finish.py --crf 20.5 --out ../../output/baboon_railway.mp4` (and `--yt`).
+- Retake a shot: delete its `finalpack/<shot>.*`, list its units in `film/units.txt`, run `film/queue.sh <branch> <name>` (any number of machines).
+- Late fixes: steam cards pulled towards the camera (`near`), far-side steam off in whis (`side`), point rods end inside the rail, `noneck` in the opera-glass shot, coins side by side.

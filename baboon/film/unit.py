@@ -6,4 +6,4 @@ if sys.argv[1] == "pack":
     if miss: print("INCOMPLETE", sys.argv[2], len(miss)); sys.exit(1)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-start_number", str(a), "-i", f"{F}/{s}/%04d.png", "-frames:v", str(b - a), "-c:v", "libx264", "-preset", "slow", "-crf", "12", "-pix_fmt", "yuv444p10le", f"{P}/{s}.{a}-{b}.mkv"], check=True); print("packed", sys.argv[2], os.path.getsize(f"{P}/{s}.{a}-{b}.mkv") // 1024, "KB")
 else:
-    for m in sorted(glob.glob(P + "/*.mkv")): s, r = os.path.basename(m)[:-4].split("."); a, b = map(int, r.split("-")); os.makedirs(f"{F}/{s}", exist_ok=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", m, "-pix_fmt", "rgb48be", "-start_number", str(a), f"{F}/{s}/%04d.png"], check=True)
+    for m in sorted(glob.glob(P + "/*.mkv")): s, r = os.path.basename(m)[:-4].split("."); a, b = map(int, r.split("-")); os.makedirs(f"{F}/{s}", exist_ok=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", m, "-pix_fmt", "rgb24", "-start_number", str(a), f"{F}/{s}/%04d.png"], check=True)
